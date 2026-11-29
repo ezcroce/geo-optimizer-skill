@@ -1,5 +1,5 @@
 // Personaggi di "L'Ombra di Leo": LEO, L'OMBRA (silhouette nera di Leo), NONNA ADA, BRICIOLA (gatta grigia).
-import { OUT, TAU, tone, flat, ellipse, circle, rrect, blob, fluffy, limb, line, curve, clamp, lerp, glow } from './draw.js';
+import { OUT, TAU, tone, toneU, flat, ellipse, circle, rrect, blob, fluffy, limb, line, curve, clamp, lerp, glow } from './draw.js';
 import { face, legsAndShoes, arms } from './kit.js';
 
 export const PAL = {
@@ -9,10 +9,67 @@ export const PAL = {
 };
 export const SHADOW = '#0d0a14';
 
+// ---------------------------------------------------------------- COMPAGNI DI CLASSE (stesso corpo di Leo, palette e capelli diversi)
+export const KIDS = {
+  sofia: { hair: 'pigtails', lash: true, pal: { skin: '#f9d3b4', skinS: '#e9ad8c', hair: '#8a4a26', hairS: '#653218', hood: '#ff8fb8', hoodS: '#e06a96', jeans: '#7b5cc9', jeansS: '#5e43a3', iris: '#3f8a4a', stripe: '#ff8fb8' } },
+  tommaso: { hair: 'curly', glasses: '#3d6fd1', pal: { skin: '#ffe0c8', skinS: '#f0b898', hair: '#e8742e', hairS: '#c45618', hood: '#5cc98a', hoodS: '#3ea56c', jeans: '#a8774a', jeansS: '#84593a', iris: '#4a6ab8', stripe: '#5cc98a' } },
+  marta: { hair: 'bob', lash: true, pal: { skin: '#c98e63', skinS: '#a86f48', hair: '#1f1a26', hairS: '#0e0c14', hood: '#7fd0ff', hoodS: '#55aee6', jeans: '#3f63b8', jeansS: '#2f4b8f', iris: '#5a3420', stripe: '#7fd0ff' } },
+  gio: { hair: 'short', pal: { skin: '#f3c9a6', skinS: '#dda57f', hair: '#6a4630', hairS: '#4b2f1f', hood: '#ff7a6b', hoodS: '#e0574a', jeans: '#4a4f6a', jeansS: '#363a52', iris: '#6a4a2a', stripe: '#ff7a6b' } },
+};
+function pigtails(ctx, hx, hy, r, sway, P) {
+  for (const q of [-1, 1]) {
+    ctx.save(); ctx.translate(hx + q * r * 1.0, hy - r * 0.42); ctx.rotate(q * (0.95 + sway * 2));
+    tone(ctx, blob([[-34, -10], [34, -10], [46, 90], [20, 170], [-20, 170], [-46, 90]], 0.7), P.hair, P.hairS, q * 8, 0, 6);
+    ctx.restore();
+    flat(ctx, circle(hx + q * r * 0.98, hy - r * 0.46, 22), '#ffd34d', 5);
+  }
+}
+function kidHair(ctx, HS, hx, hy, r, tn, t, sw, P, back) {
+  const sway = Math.sin(t * 2.6) * 0.08 * sw;
+  if (HS === 'pigtails') {
+    // due codini che oscillano + frangia
+    if (back) pigtails(ctx, hx, hy, r, sway, P);
+    const h = back ? blob([[hx - r * 1.02, hy + r * 0.3], [hx - r, hy - r * 0.55], [hx - r * 0.45, hy - r * 1.02], [hx + r * 0.45, hy - r * 1.02], [hx + r, hy - r * 0.55], [hx + r * 1.02, hy + r * 0.3], [hx, hy + r * 0.6]], 0.55)
+      : blob([[hx - r * 1.03, hy + r * 0.05], [hx - r * 1.0, hy - r * 0.55], [hx - r * 0.55, hy - r * 0.98], [hx + r * 0.55, hy - r * 0.98], [hx + r * 1.0, hy - r * 0.55], [hx + r * 1.03, hy + r * 0.05], [hx + r * 0.8, hy - r * 0.32], [hx + r * 0.35 + tn, hy - r * 0.44], [hx + tn, hy - r * 0.36], [hx - r * 0.35 + tn, hy - r * 0.46], [hx - r * 0.8, hy - r * 0.32]], 0.5);
+    tone(ctx, h, P.hair, P.hairS, -12, -10, 6.5);
+  } else if (HS === 'curly') {
+    // ricci rossi: tanti cerchi uniti
+    const pth = new Path2D(); const R = [[-0.95, -0.15, 0.32], [-0.85, -0.55, 0.36], [-0.5, -0.88, 0.4], [0, -1.0, 0.42], [0.5, -0.88, 0.4], [0.85, -0.55, 0.36], [0.95, -0.15, 0.32]];
+    if (back) R.push([-0.5, -0.3, 0.5], [0.5, -0.3, 0.5], [0, -0.2, 0.55], [-0.75, 0.2, 0.32], [0.75, 0.2, 0.32], [0, 0.35, 0.45]);
+    else R.push([-0.35, -0.55, 0.3], [0.3, -0.6, 0.3]);
+    R.forEach(([dx, dy, rr], i) => pth.addPath(circle(hx + dx * r + (dy < -0.5 ? tn * 0.3 : 0), hy + dy * r + Math.sin(t * 3 + i) * 2 * sw, rr * r)));
+    toneU(ctx, pth, P.hair, P.hairS, -12, -10, 6);
+  } else if (HS === 'bob') {
+    const h = back ? blob([[hx - r * 1.08, hy + r * 0.55], [hx - r * 1.04, hy - r * 0.55], [hx - r * 0.5, hy - r * 1.04], [hx + r * 0.5, hy - r * 1.04], [hx + r * 1.04, hy - r * 0.55], [hx + r * 1.08, hy + r * 0.55], [hx, hy + r * 0.62]], 0.5)
+      : blob([[hx - r * 1.1, hy + r * 0.55], [hx - r * 1.06, hy - r * 0.5], [hx - r * 0.55, hy - r * 1.04], [hx + r * 0.55, hy - r * 1.04], [hx + r * 1.06, hy - r * 0.5], [hx + r * 1.1, hy + r * 0.55], [hx + r * 0.84, hy + r * 0.55], [hx + r * 0.8, hy - r * 0.3], [hx + tn, hy - r * 0.42], [hx - r * 0.8, hy - r * 0.3], [hx - r * 0.84, hy + r * 0.55]], 0.4);
+    ctx.save(); ctx.translate(hx, hy - r); ctx.rotate(sway * 0.3); ctx.translate(-hx, -(hy - r)); tone(ctx, h, P.hair, P.hairS, -12, -10, 6.5); ctx.restore();
+    flat(ctx, rrect(hx + r * 0.35, hy - r * 0.8, 70, 26, 13), '#ffd34d', 5);
+  } else {
+    // corti castani con ciuffetto laterale
+    const h = back ? blob([[hx - r, hy + r * 0.2], [hx - r * 0.98, hy - r * 0.5], [hx - r * 0.45, hy - r * 1.02], [hx + r * 0.45, hy - r * 1.02], [hx + r * 0.98, hy - r * 0.5], [hx + r, hy + r * 0.2], [hx, hy + r * 0.6]], 0.55)
+      : blob([[hx - r * 1.03, hy - r * 0.05], [hx - r * 1.0, hy - r * 0.55], [hx - r * 0.55, hy - r * 1.0], [hx + r * 0.3, hy - r * 1.06], [hx + r * 1.0, hy - r * 0.6], [hx + r * 1.03, hy - r * 0.05], [hx + r * 0.84, hy - r * 0.3], [hx + r * 0.2 + tn, hy - r * 0.58], [hx - r * 0.5 + tn, hy - r * 0.42], [hx - r * 0.86, hy - r * 0.3]], 0.5);
+    tone(ctx, h, P.hair, P.hairS, -12, -10, 6.5);
+  }
+}
+/** volto che diventa "ombra": velo scuro + occhi bianchi a mandorla (k 0..1) */
+function shadowFace(ctx, hx, hy, r, turn, k, blink = 0) {
+  ctx.save(); ctx.clip(ellipse(hx, hy, r + 2, r * 0.95 + 2));
+  ctx.globalAlpha = k * 0.96; ctx.fillStyle = SHADOW; ctx.fillRect(hx - r - 10, hy - r - 10, r * 2 + 20, r * 2 + 20); ctx.restore();
+  ctx.save(); ctx.globalAlpha = k;
+  for (const s of [-1, 1]) {
+    const ex = hx + s * r * 0.36 + turn * r * 0.22, ey = hy + r * 0.1, w = 44, h = 26 * (1 - clamp(blink));
+    ctx.save(); ctx.translate(ex, ey); ctx.rotate(s * 0.18);
+    const a = new Path2D(); a.moveTo(-w, 0); a.quadraticCurveTo(0, -h * 2, w, 0); a.quadraticCurveTo(0, h * 1.4, -w, 0); a.closePath();
+    glow(ctx, 0, 0, 90, 'rgba(255,255,255,0.35)', 0.5); ctx.fillStyle = '#fff'; ctx.fill(a); ctx.restore();
+  }
+  ctx.restore();
+}
+
 // ---------------------------------------------------------------- LEO
 /** p: { t, expr, mouth, blink, look, turn, headTilt, hands, armsFront, walk, lean, back (di spalle), tears, extra, bounce, flip } */
 export function drawLeo(ctx, x, y, sc, p = {}) {
-  const P = PAL.leo, t = p.t || 0;
+  const K = p.kid ? KIDS[p.kid] : null;
+  const P = K ? { ...PAL.leo, ...K.pal } : PAL.leo, t = p.t || 0, HS = K ? K.hair : 'spiky';
   ctx.save(); ctx.translate(x, y); ctx.scale(sc * (p.flip ? -1 : 1), sc);
   const br = Math.sin(t * 2.3) * (p.breathe ?? 1);
   const walking = p.walk !== undefined && !Number.isNaN(p.walk);
@@ -45,6 +102,7 @@ export function drawLeo(ctx, x, y, sc, p = {}) {
   const hx = 0, hy = -585 + br * 3 + (p.slump || 0) * 24, r = 176;
   ctx.save(); ctx.translate(hx, hy + 120); ctx.rotate(p.headTilt || 0); ctx.translate(-hx, -(hy + 120));
   const turn = p.turn || 0;
+  if (HS === 'pigtails' && !p.back) pigtails(ctx, hx, hy, r, Math.sin(t * 2.6) * 0.08 * (p.sway ?? 1), P);
   for (const s of [-1, 1]) tone(ctx, ellipse(hx + s * r * 0.98 + turn * -12, hy + r * 0.18, 30, 38), P.skin, P.skinS, s * 6, 0, 6);
   tone(ctx, ellipse(hx, hy, r, r * 0.95), P.skin, P.skinS, turn * -10 + 14, 10, 6.5);
   const sw = p.sway ?? 1, tn = turn * 26;
@@ -55,17 +113,21 @@ export function drawLeo(ctx, x, y, sc, p = {}) {
   } else {
     // capelli neri corti con punte
     const hair = blob([[hx - r * 1.03, hy + r * 0.0], [hx - r * 1.0, hy - r * 0.55], [hx - r * 0.6, hy - r * 0.95], [hx, hy - r * 1.05], [hx + r * 0.6, hy - r * 0.95], [hx + r * 1.0, hy - r * 0.55], [hx + r * 1.03, hy + r * 0.0], [hx + r * 0.86, hy - r * 0.2], [hx + r * 0.62 + tn, hy - r * 0.42], [hx + r * 0.42 + tn, hy - r * 0.3], [hx + r * 0.2 + tn, hy - r * 0.5], [hx - r * 0.05 + tn, hy - r * 0.32], [hx - r * 0.3 + tn, hy - r * 0.52], [hx - r * 0.55 + tn, hy - r * 0.34], [hx - r * 0.86, hy - r * 0.2]], 0.45);
-    tone(ctx, hair, P.hair, P.hairS, -12, -10, 6.5);
+    if (HS === 'spiky') tone(ctx, hair, P.hair, P.hairS, -12, -10, 6.5);
+    else kidHair(ctx, HS, hx, hy, r, tn, t, sw, P, false);
   }
+  if (p.back && HS !== 'spiky') kidHair(ctx, HS, hx, hy, r, tn, t, sw, P, true);
   // ciuffo a punta che oscilla
   const tf = Math.sin(t * 3.1) * 0.12 * sw + (p.tuftKick || 0);
-  for (const [dx, a0, k] of [[-40, -0.5, 0.8], [30, 0.15, 1.15], [90, 0.6, 0.75]]) {
+  if (HS === 'spiky') for (const [dx, a0, k] of [[-40, -0.5, 0.8], [30, 0.15, 1.15], [90, 0.6, 0.75]]) {
     ctx.save(); ctx.translate(hx + dx * (p.back ? 1 : 1) + tn * 0.4, hy - r * 0.9); ctx.rotate(a0 + tf * k); ctx.scale(k, k);
     tone(ctx, blob([[-26, 14], [-12, -40], [8, -96], [22, -36], [26, 14]], 0.5), P.hair, P.hairS, 0, 0, 5.5);
     ctx.restore();
   }
   ctx.save(); ctx.globalAlpha = 0.18; curve(ctx, hx - r * 0.55, hy - r * 0.66, hx - r * 0.25, hy - r * 0.92, hx + r * 0.15, hy - r * 0.92, 12, '#fff'); ctx.restore();
-  if (!p.back && !p.noFace) face(ctx, hx, hy, r, p, P, { noLash: true });
+  if (!p.back && !p.noFace) face(ctx, hx, hy, r, p, P, { noLash: !(K && K.lash) });
+  if (!p.back && !p.noFace && K && K.glasses) { const ox = turn * r * 0.22, gy = hy + r * 0.12; for (const q of [-1, 1]) { ctx.beginPath(); ctx.arc(hx + ox + q * r * 0.36, gy, r * 0.29, 0, TAU); ctx.lineWidth = 8; ctx.strokeStyle = K.glasses; ctx.stroke(); } curve(ctx, hx + ox - r * 0.08, gy - 4, hx + ox, gy - 14, hx + ox + r * 0.08, gy - 4, 7, K.glasses); }
+  if (!p.back && (p.shadowEyes || 0) > 0) shadowFace(ctx, hx, hy, r, turn, p.shadowEyes, p.blink);
   if (p.halfDark) { ctx.save(); ctx.clip(ellipse(hx, hy, r + 4, r * 0.95 + 4)); const g = ctx.createLinearGradient(hx - 40, 0, hx + 60, 0); g.addColorStop(0, 'rgba(10,8,30,0)'); g.addColorStop(1, `rgba(10,8,30,${0.55 * p.halfDark})`); ctx.fillStyle = g; ctx.fillRect(hx - r, hy - r, r * 2, r * 2); ctx.restore(); }
   ctx.restore();
   if (p.armsFront) drawArms();
@@ -82,7 +144,7 @@ let OFF = null, OCX = null;
 export function drawOmbra(ctx, x, y, sc, pose = {}, o = {}) {
   if (!OFF) { OFF = document.createElement('canvas'); OFF.width = 1200; OFF.height = 1250; OCX = OFF.getContext('2d'); }
   const c = OCX; c.setTransform(1, 0, 0, 1, 0, 0); c.globalCompositeOperation = 'source-over'; c.clearRect(0, 0, 1200, 1250);
-  drawLeo(c, 600, 1180, 1, { ...pose, noFace: true, noGroundShadow: true });
+  drawLeo(c, 600, 1180, 1, { ...pose, noFace: true, noGroundShadow: true, extra: undefined });
   c.globalCompositeOperation = 'source-in'; c.fillStyle = o.color || SHADOW; c.fillRect(0, 0, 1200, 1250); c.globalCompositeOperation = 'source-over';
   ctx.save(); ctx.globalAlpha *= o.alpha ?? 1;
   ctx.translate(x, y); ctx.transform(1, 0, o.skewX || 0, 1, 0, 0); ctx.scale(sc * (pose.flip ? -1 : 1), sc * (o.squashY ?? 1) * (o.stretch || 1));
@@ -111,6 +173,8 @@ export function drawOmbra(ctx, x, y, sc, pose = {}, o = {}) {
     ctx.restore();
   }
   ctx.restore();
+  // oggetti in mano (es. cartellino del nome): a colori, non anneriti
+  if (pose.extra) { ctx.save(); ctx.globalAlpha *= o.alpha ?? 1; ctx.translate(x, y); ctx.scale(sc, sc); pose.extra(ctx); ctx.restore(); }
 }
 
 // ---------------------------------------------------------------- NONNA ADA

@@ -2,6 +2,7 @@
 // Uso:  node render.mjs sheet out.png              -> tavola personaggi
 //       node render.mjs still out.png 12.5 [13 ...]  -> singoli frame (anteprima)
 //       FPS=30 FROM=0 TO=60 STEP=1 node render.mjs video /tmp/q/frames
+//       M=p2a node render.mjs still out.jpg 10 20   -> altri episodi (js/p2a.js)
 import chromium from '@sparticuz/chromium';
 import puppeteer from 'puppeteer-core';
 import http from 'http';
@@ -26,7 +27,7 @@ const page = await browser.newPage();
 const errs = [];
 page.on('pageerror', e => errs.push('PAGEERROR ' + e.message));
 page.on('console', m => { if (m.type() === 'error') errs.push(m.text()); else console.log('[page]', m.text()); });
-const m = ['sheet', 'thumb'].includes(mode) ? mode : 'video';
+const m = process.env.M || (['sheet', 'thumb'].includes(mode) ? mode : 'video');   // M=p2a / p2b / thumb_p2a ... per gli altri episodi
 await page.goto(`http://127.0.0.1:${port}/stage.html?m=${m}`, { waitUntil: 'load' });
 for (let i = 0; i < 600 && !errs.length; i++) { if (await page.evaluate(() => !!window.__ready)) break; await new Promise(r => setTimeout(r, 100)); }
 if (errs.length) { console.error(errs.join('\n')); }

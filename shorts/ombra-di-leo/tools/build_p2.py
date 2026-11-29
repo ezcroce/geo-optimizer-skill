@@ -1,0 +1,145 @@
+# Parte 2 (A e B): taglia le clip voce in battute, le posiziona nel video e crea
+#   audio/<ep>/vo_full.wav  e  data/timeline_<ep>.json  (parole con tempi, colori, pop, bocche a 24 fps, battute)
+# Il testo dei sottotitoli è quello del copione; i tempi vengono dalla trascrizione (tools/asr_p2.json) allineata al copione.
+# Uso: python build_p2.py p2a|p2b [--plan]   (--plan stampa solo durate e posizioni)
+import json, re, sys, os, wave, difflib, numpy as np
+from vo_analyze import load, env
+
+HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(HERE)
+SR = 44100; FPS = 24
+
+# battute: (clip, chi, testo, gap prima [s] oppure inizio assoluto "@t", override tempi nella clip (t0,t1) opzionale)
+EP = {
+ 'p2a': dict(dur=None, tail=7.6, lines=[
+    ('leo', 'leo', "Avete scelto la luce. La mia ombra è rimasta con me, per sempre. Ma oggi, a scuola, qualcuno ha scoperto il nostro segreto.", '@0.15'),
+    ('narr', 'narr', "Da quella notte, l'ombra non si staccava più dai suoi piedi. E aveva sempre un'idea.", 0.9),
+    ('ombra', 'ombra', "Psst, Leo… e se il razzo avesse le ali di una farfalla?", 0.7),
+    ('narr', 'narr', "In classe gli sussurrava idee incredibili, e i disegni di Leo diventavano sempre più belli.", 0.4),
+    ('narr', 'narr', "Ma alla ricreazione, Sofia notò una cosa strana.", 1.0),
+    ('narr', 'narr', "Tutte le ombre seguivano il sole. Quella di Leo, no. Non cambiava mai direzione.", 0.9),
+    ('narr', 'narr', "In un attimo, tutta la classe stava guardando.", 0.8),
+    ('ombra', 'ombra', "È colpa mia, Leo. Se vuoi, sparisco.", 0.5),
+    ('leo', 'leo', "No! Tu resti con me.", 0.35),
+    ('nonna', 'nonna', "La luce l'ha legata a te. Ma la luce si può anche spostare. Ricorda, però: la lanterna si accende solo un'altra volta.", 1.0),
+    ('narr', 'narr', "E domani, alle dieci, c'era la foto di classe. In cortile. Sotto il sole.", 0.9),
+    ('narr', 'narr', "Mancava un minuto alla foto. Tutti in fila. E l'ombra di Leo era ancora al contrario.", 1.0, (32.86, None)),
+    ('leo', 'leo', "Ho due soluzioni: dire la verità a tutti, oppure usare la lanterna, che si accende solo un'altra volta. Cosa faccio? Scrivi A o B nei commenti.", 1.9),
+ ], YEL={'luce', 'ombra', 'sempre', 'segreto', 'idea', 'farfalla', 'incredibili', 'strana', 'sole', 'direzione', 'attimo', 'classe', 'colpa',
+         'spostare', 'volta', 'dieci', 'foto', 'minuto', 'contrario', 'verità', 'commenti', 'scoperto', 'sofia', 'lanterna'},
+    BLU=set(), POP={'luce', 'segreto', 'idea', 'farfalla', 'strana', 'direzione', 'attimo', 'colpa', 'spostare', 'volta', 'dieci', 'minuto', 'contrario',
+                    'verità', 'commenti', 'a', 'b', 'no!', 'no'}),
+ 'p2b': dict(dur=None, tail=7.6, lines=[
+    ('leo', 'leo', "Avete scelto un nome: Nerino. La mia ombra adesso è libera. Ma oggi è nuvoloso, e il mio compagno Tommaso non è più lui.", '@0.15'),
+    ('narr', 'narr', "Nei giorni di sole pieno, Nerino tornava a trovarlo, e giocavano insieme fino al tramonto.", 0.9),
+    ('narr', 'narr', "Ma nei giorni nuvolosi, Leo non aveva nessuna ombra.", 0.8),
+    ('narr', 'narr', "Di notte, Nerino viveva nel mondo delle ombre: un mondo parallelo, pieno di ombre che sognavano una vita tutta loro.", 1.0),
+    ('narr', 'narr', "Poi, una mattina nuvolosa, Tommaso arrivò in classe. Sorrideva troppo, e non sbatteva mai le palpebre.", 1.0),
+    ('narr', 'narr', "Leo conosceva quello sguardo. Un'altra ombra aveva preso il posto di Tommaso.", 0.9),
+    ('narr', 'narr', "E il vero Tommaso era rimasto dall'altra parte.", 0.8),
+    ('nonna', 'nonna', "Solo un'ombra amica può riportarlo indietro. Ma con le nuvole, Nerino non può arrivare fin qui.", 1.0),
+    ('ombra', 'ombra', "Leo… posso aiutarlo. Ma devi venire tu da me, nel mondo delle ombre.", 1.6),
+    ('narr', 'narr', "A mezzanotte, lo scambio sarebbe diventato per sempre. E il cielo era ancora pieno di nuvole.", 1.0),
+    ('leo', 'leo', "Ho due soluzioni: entrare nel mondo delle ombre con Nerino, oppure preparare una trappola di luce con la lanterna. Cosa faccio? Scrivi A o B nei commenti.", 1.9),
+ ], YEL={'nuvoloso', 'lui', 'sole', 'tramonto', 'nessuna', 'mondo', 'parallelo', 'vita', 'troppo', 'palpebre', 'sguardo', 'posto', 'parte', 'amica',
+         'nuvole', 'aiutarlo', 'mezzanotte', 'sempre', 'luce', 'commenti', 'tommaso', 'notte', 'ombre', 'lanterna', 'trappola'},
+    BLU={'nome', 'nerino', 'libera'}, POP={'nome', 'nerino', 'lui', 'nessuna', 'parallelo', 'troppo', 'palpebre', 'sguardo', 'posto', 'parte', 'amica',
+                                         'aiutarlo', 'mezzanotte', 'sempre', 'trappola', 'commenti', 'a', 'b'}),
+}
+# il silenzio di 1 s prima della scelta finale: l'ultima battuta di Leo parte 1.9 s dopo la precedente (la musica si ferma nel mezzo)
+
+norm = lambda w: re.sub(r"[^a-zàèéìòù0-9']", '', w.lower().replace('’', "'")).strip("'")
+
+def asr_tokens(ws):
+    out = []
+    for w, a, b in ws:
+        if w.startswith("'") and out: out[-1] = [out[-1][0] + w, out[-1][1], b]      # "l 'ombra" -> "l'ombra"
+        else: out.append([w, a, b])
+    fix = {'sophia': 'sofia', 'tomaso': 'tommaso', 'tombaso': 'tommaso'}
+    res = []
+    i = 0
+    while i < len(out):
+        w = norm(out[i][0])
+        if w == 'tom' and i + 1 < len(out) and norm(out[i + 1][0]) == 'maso': res.append(['tommaso', out[i][1], out[i + 1][2]]); i += 2; continue
+        res.append([fix.get(w, w), out[i][1], out[i][2]]); i += 1
+    return res
+
+def align(script_words, asr):
+    """tempi per ogni parola del copione: corrispondenze esatte dalla trascrizione, il resto interpolato"""
+    S = [norm(w) for w in script_words]; A = [a[0] for a in asr]
+    T = [None] * len(S)
+    for blk in difflib.SequenceMatcher(None, S, A, autojunk=False).get_matching_blocks():
+        for k in range(blk.size): T[blk.a + k] = (asr[blk.b + k][1], asr[blk.b + k][2])
+    # gruppi non allineati: ripartisci l'intervallo disponibile in proporzione alla lunghezza
+    i = 0
+    while i < len(S):
+        if T[i] is not None: i += 1; continue
+        j = i
+        while j < len(S) and T[j] is None: j += 1
+        a = T[i - 1][1] if i > 0 else (T[j][0] - 0.4 * (j - i) if j < len(S) else 0)
+        b = T[j][0] if j < len(S) else a + 0.35 * (j - i)
+        L = [max(1, len(S[k])) for k in range(i, j)]; tot = sum(L); t = a
+        for k, l in zip(range(i, j), L): d = (b - a) * l / tot; T[k] = (t, t + d); t += d
+        i = j
+    return T
+
+def main():
+    ep = sys.argv[1]; plan = '--plan' in sys.argv; cfg = EP[ep]
+    asr = json.load(open(os.path.join(HERE, 'asr_p2.json')))
+    # allinea ogni clip con l'intero copione di quella clip (battute nell'ordine)
+    clips = {}
+    for li, L in enumerate(cfg['lines']):
+        clips.setdefault(L[0], []).append(li)
+    words_by_line = {}
+    for clip, lis in clips.items():
+        sw, owner = [], []
+        for li in lis:
+            ws = cfg['lines'][li][2].split(); sw += ws; owner += [li] * len(ws)
+        T = align(sw, asr_tokens(asr[f'{ep}/{clip}.wav']))
+        for w, li, tt in zip(sw, owner, T): words_by_line.setdefault(li, []).append([w, tt[0], tt[1]])
+    # posizionamento
+    segs, t = [], 0.0
+    for li, L in enumerate(cfg['lines']):
+        clip, who, text, gap = L[:4]; ov = L[4] if len(L) > 4 else None
+        ws = words_by_line[li]
+        if ov and ov[0] is not None:            # la clip contiene parole spurie prima: correggi l'inizio della prima parola
+            k = ws[0][2] - ws[0][1]; ws[0][1] = ov[0]; ws[0][2] = max(ws[0][2], ov[0] + min(k, 0.5))
+        c0 = max(0.0, ws[0][1] - 0.1); c1 = ws[-1][2] + 0.18
+        at = float(gap[1:]) if isinstance(gap, str) else t + gap
+        segs.append(dict(li=li, clip=clip, who=who, c0=c0, c1=c1, at=at, words=ws))
+        t = at + (c1 - c0)
+    dur = cfg['dur'] or round(t + cfg['tail'], 1)
+    for s in segs:
+        print(f"{s['li']:2d} {s['who']:5s} {s['at']:6.2f} – {s['at'] + s['c1'] - s['c0']:6.2f}  ({s['c1'] - s['c0']:4.2f}s)  {cfg['lines'][s['li']][2][:70]}")
+        for w in s['words']:
+            if norm(w[0]) in cfg['POP']: print(f"      {w[0]:>14s} {s['at'] + w[1] - s['c0']:6.2f}")
+    print('DUR', dur)
+    if plan: return
+    N = int(SR * dur); full = np.zeros(N, np.float32); spk = {k: np.zeros(N, np.float32) for k in ('leo', 'narr', 'nonna', 'ombra')}
+    words, lines = [], []
+    for s in segs:
+        x, sr = load(os.path.join(ROOT, 'audio', ep, 'vo', s['clip'] + '.wav')); assert sr == SR
+        seg = x[int(s['c0'] * SR):int(s['c1'] * SR)].copy(); fade = int(0.02 * SR)
+        seg[:fade] *= np.linspace(0, 1, fade); seg[-fade:] *= np.linspace(1, 0, fade)
+        i0 = int(s['at'] * SR); n = min(len(seg), N - i0); full[i0:i0 + n] += seg[:n]; spk[s['who']][i0:i0 + n] += seg[:n]
+        off = s['at'] - s['c0']; ws = s['words']
+        lines.append({'t0': round(s['at'], 3), 't1': round(s['at'] + s['c1'] - s['c0'], 3), 'who': s['who'], 'text': cfg['lines'][s['li']][2]})
+        for k, (w, a, b) in enumerate(ws):
+            key = norm(w)
+            col = 'blu' if key in cfg['BLU'] else ('yel' if key in cfg['YEL'] else '')
+            if k > 0 and norm(ws[k - 1][0]) == 'scrivi' and key == 'a': col = 'yel'
+            if key == 'b' and k > 0 and norm(ws[k - 1][0]) == 'o': col = 'blu'
+            nxt = ws[k + 1][1] if k + 1 < len(ws) else b + 0.3
+            words.append({'w': w.upper(), 't0': round(off + a, 3), 't1': round(off + min(b, nxt), 3), 'col': col,
+                          'pop': bool(col) and key in cfg['POP'] or key in ('no',) and s['who'] == 'leo', 'end': bool(re.search(r'[.!?…:,]$', w)), 'who': s['who']})
+    full *= 0.7 / (np.abs(full).max() + 1e-9)
+    os.makedirs(os.path.join(ROOT, 'audio', ep), exist_ok=True)
+    wv = wave.open(os.path.join(ROOT, 'audio', ep, 'vo_full.wav'), 'wb'); wv.setnchannels(1); wv.setsampwidth(2); wv.setframerate(SR)
+    wv.writeframes((np.clip(full, -1, 1) * 32767).astype(np.int16).tobytes()); wv.close()
+    mouths = {}
+    for k, v in spk.items():
+        e = env(v, SR, 1 / FPS); e = e / (np.percentile(e[e > 1e-4], 95) + 1e-9) if (e > 1e-4).any() else e
+        mouths[k] = [round(float(m), 2) for m in np.clip((20 * np.log10(e + 1e-4) + 30) / 30, 0, 1)]
+    json.dump({'dur': dur, 'fps': FPS, 'words': words, 'lines': lines, 'mouth': mouths}, open(os.path.join(ROOT, 'data', f'timeline_{ep}.json'), 'w'), ensure_ascii=False)
+    print('ok', len(words), 'parole')
+
+if __name__ == '__main__': main()

@@ -12,6 +12,9 @@ Tutto è disegnato via codice (Canvas 2D), frame per frame, con rendering determ
 | `3-pubblicazione.md` | Titolo, descrizione, commento fissato, hashtag |
 | `4-episodio-2.md` | Ep.2 se vince A / se vince B, varianti di potere |
 | `5-thumbnail.png` | Copertina 1080×1920 |
+| `ombra-di-leo-parte2-A.mp4` | **Parte 2, se vince A** ("L'ombra legata"), 91,6 s |
+| `ombra-di-leo-parte2-B.mp4` | **Parte 2, se vince B** ("Il mondo delle ombre"), 85,1 s |
+| `6-parte-2.md` | Copioni, titoli, descrizioni, hashtag e idee per la Parte 3 di entrambe le versioni |
 
 ## Struttura
 - `stage.html` — pagina di rendering (`?m=video`, `?m=sheet`, `?m=thumb`, `&play=1` per l'anteprima live).
@@ -43,3 +46,13 @@ ffmpeg -framerate 24 -i /tmp/frames/f%05d.jpg -i ../audio/mix.wav \
 ## Note
 - Nessuna scritta con il profilo, come concordato. Per aggiungerla, disegna un testo in basso a sinistra alla fine di `draw()` in `js/video.js`.
 - Le battute sono quelle del prompt. La scena 0 dura 8,7 s invece di 5 per far stare tutta la frase di Leo; le altre scene sono spostate di conseguenza e il totale resta 90 s.
+
+## Parte 2 (A e B)
+```bash
+cd tools
+python asr_p2.py && python build_p2.py p2a && python build_p2.py p2b      # tempi delle voci -> data/timeline_p2*.json
+python audio_p2.py p2a && python audio_p2.py p2b                          # -> audio/p2a/mix.wav, audio/p2b/mix.wav
+M=p2a node render.mjs video /tmp/fa && M=p2b node render.mjs video /tmp/fb
+```
+Anteprima live: `stage.html?m=p2a&play=1` e `stage.html?m=p2b&play=1`.
+

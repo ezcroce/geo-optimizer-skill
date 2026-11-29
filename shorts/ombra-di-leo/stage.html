@@ -14,7 +14,8 @@ html,body{margin:0;background:#111}canvas{display:block}
 // ?m=sheet  -> tavola personaggi ; ?m=video&t=12.5 -> un frame del video. Il renderer chiama window.frame(t).
 const q = new URLSearchParams(location.search);
 const mode = q.get('m') || 'video';
-const mod = await import(mode === 'sheet' ? './js/sheet.js' : mode === 'thumb' ? './js/thumb.js' : './js/video.js');
+// altri episodi: ?m=p2a, ?m=p2b, ?m=thumb_p2a ... -> js/<m>.js
+const mod = await import(mode === 'video' ? './js/video.js' : `./js/${mode.replace(/[^a-z0-9_]/gi, '')}.js`);
 const c = document.getElementById('c');
 c.width = mod.W; c.height = mod.H;
 const ctx = c.getContext('2d');

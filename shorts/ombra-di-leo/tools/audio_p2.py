@@ -1,0 +1,227 @@
+# Colonna sonora procedurale degli episodi "Parte 2" di L'Ombra di Leo (stessi strumenti di audio.py).
+# uso: python audio_p2.py p2a|p2b  ->  audio/<ep>/mix.wav  (musica che cresce nel finale, 1 s di silenzio prima della scelta, effetti, voce)
+import os, sys, wave, numpy as np
+
+HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(HERE)
+EP = sys.argv[1] if len(sys.argv) > 1 else 'p2a'
+SR = 44100
+
+# ------------------------------------------------------------------ partitura per episodio
+# sections: (t0, t1, accordi, opzioni) · S0/S1 = silenzio totale · chimes = cambi d'orologio
+EPS = {
+  'p2a': dict(DUR=91.6, S=(72.3, 73.3), urg=65.8, final=84.6,
+    sections=[(0, 8.9, ['F', 'C', 'Dm', 'Bb'], dict(vol=0.8, bright=0.35, cel=True)),
+              (8.9, 26.3, ['F', 'C', 'Dm', 'Bb', 'F', 'C', 'Gm', 'A'], dict(vol=0.8, bright=0.35, pizz_pat=(0, 1, 2, 3, 2, 1), div=3, cel=True)),
+              (26.3, 38.5, ['Dm', 'Bb', 'Gm', 'A'], dict(vol=0.85)),
+              (38.5, 48.2, ['Dm', 'Em7b5', 'Gm', 'A'], dict(vol=0.9, div=4, cres=[0.9, 1.3])),
+              (48.2, 58.6, ['Bb', 'F', 'Gm', 'Dm', 'Bb', 'F', 'C', 'A'], dict(vol=0.8, bright=0.2, cel=True, pizz_pat=(0, 2, 1, 2))),
+              (58.6, 65.8, ['Dm', 'Bb', 'F', 'A'], dict(vol=0.7, div=1, bass=False, cel=True, synth=1.4)),
+              (65.8, 72.3, ['Dm', 'Bb', 'Gm', 'A'], dict(vol=1.0, div=4, bright=0.5, cres=[0.9, 1.6]))],
+    chimes=[8.9, 15.2, 26.3, 30.8, 38.5, 48.2, 58.6, 65.8],
+    whoosh=[8.9, 15.2, 26.3, 30.8, 38.5, 48.2, 58.6, 65.8], swish_tr=[5.3, 22.8, 34.0, 51.3, 62.0, 68.6, 80.2],
+    choice=dict(split=80.2, ab=80.8, comments=81.8, final=84.6)),
+  'p2b': dict(DUR=85.1, S=(65.2, 66.2), urg=59.5, final=78.0,
+    sections=[(0, 8.7, ['Dm', 'Bb', 'Gm', 'A'], dict(vol=0.85)),
+              (8.7, 15.3, ['F', 'C', 'Dm', 'Bb'], dict(vol=0.8, bright=0.35, pizz_pat=(0, 1, 2, 3, 2, 1), div=3, cel=True)),
+              (15.3, 19.9, ['Dm', 'Bb', 'F', 'A'], dict(vol=0.7, div=1, bass=False, synth=1.4)),
+              (19.9, 28.7, ['Dm', 'Em7b5', 'Gm', 'A'], dict(vol=0.8, div=1, bass=False, cel=True, synth=1.3)),
+              (28.7, 36.5, ['Dm', 'Bb', 'Gm', 'A'], dict(vol=0.85)),
+              (36.5, 46.1, ['Em7b5', 'Dm', 'Gm', 'A'], dict(vol=0.9, div=4, cres=[0.9, 1.3])),
+              (46.1, 53.3, ['Bb', 'F', 'Gm', 'Dm'], dict(vol=0.8, bright=0.2, cel=True, pizz_pat=(0, 2, 1, 2))),
+              (53.3, 59.5, ['Dm', 'Bb', 'F', 'A'], dict(vol=0.7, div=1, bass=False, cel=True, synth=1.4)),
+              (59.5, 65.2, ['Dm', 'Bb', 'Gm', 'A'], dict(vol=1.0, div=4, bright=0.5, cres=[0.9, 1.6]))],
+    chimes=[8.7, 15.3, 19.9, 28.7, 36.5, 41.9, 46.1, 53.3, 59.5],
+    whoosh=[8.7, 15.3, 19.9, 28.7, 41.9, 46.1, 53.3, 59.5], swish_tr=[5.0, 73.6],
+    choice=dict(split=73.6, ab=74.3, comments=75.3, final=78.0)),
+}
+C = EPS[EP]; DUR = C['DUR']; N = int(SR * DUR); S0, S1 = C['S']
+rng = np.random.default_rng(11 if EP == 'p2a' else 23)
+L = np.zeros(N); R = np.zeros(N); FX_L = np.zeros(N); FX_R = np.zeros(N)
+
+def tt(d): return np.arange(int(d * SR)) / SR
+def put(buf, x, at, gain=1.0):
+    i = int(at * SR); M = len(buf)
+    if i >= M or i + len(x) <= 0: return
+    a = max(0, -i); x = x[a:]; i = max(0, i); n = min(len(x), M - i); buf[i:i + n] += x[:n] * gain
+def put2(l, r, x, at, gain=1.0, pan=0.0): put(l, x, at, gain * np.sqrt(0.5 * (1 - pan))); put(r, x, at, gain * np.sqrt(0.5 * (1 + pan)))
+def mtof(m): return 440 * 2 ** ((m - 69) / 12)
+def lp(x, fc): X = np.fft.rfft(x); f = np.fft.rfftfreq(len(x), 1 / SR); return np.fft.irfft(X / np.sqrt(1 + (f / fc) ** 4), len(x))
+def bp(x, lo, hi): X = np.fft.rfft(x); f = np.fft.rfftfreq(len(x), 1 / SR); H = 1 / np.sqrt(1 + (f / hi) ** 4) * (1 - 1 / np.sqrt(1 + (f / lo) ** 4)); return np.fft.irfft(X * H, len(x))
+def noise(d): return rng.standard_normal(int(d * SR))
+def env_adsr(n, a, d, s, r, dur):
+    t = np.arange(n) / SR; e = np.where(t < a, t / max(a, 1e-4), s + (1 - s) * np.exp(-(t - a) / max(d, 1e-4)))
+    return e * (np.clip((dur + r - t) / r, 0, 1) if r > 0 else 1)
+
+# ------------------------------------------------------------------ strumenti
+def pizz(f, vel=1.0, d=0.6):        # pizzicato d'archi: attacco secco, corpo caldo
+    t = tt(d); e = np.exp(-t * 11) * np.clip(t / 0.003, 0, 1)
+    x = np.sin(2 * np.pi * f * t) + 0.5 * np.sin(4 * np.pi * f * t) * np.exp(-t * 18) + 0.25 * np.sin(6 * np.pi * f * t) * np.exp(-t * 26)
+    return lp(x * e, 3500) * vel
+def softsynth(freqs, d, att=0.8, rel=1.0, bright=0.25):
+    t = tt(d + rel); e = env_adsr(len(t), att, 2, 0.85, rel, d); x = np.zeros_like(t)
+    for f in freqs:
+        for det in (-0.08, 0.0, 0.07):
+            ff = f * 2 ** (det / 12); ph = rng.random() * 6.28
+            x += np.sin(2 * np.pi * ff * t + ph) + bright * 0.5 * np.sin(4 * np.pi * ff * t + ph)
+    x *= 1 + 0.12 * np.sin(2 * np.pi * 0.25 * t)
+    return x * e / (len(freqs) * 3)
+def celesta(f, d=1.2, vel=1.0):
+    t = tt(d); e = np.exp(-t * 4.5) * np.clip(t / 0.003, 0, 1)
+    return (np.sin(2 * np.pi * f * t) + 0.5 * np.sin(2 * np.pi * f * 4 * t) * np.exp(-t * 9)) * e * vel
+def thump(d=0.6, f0=70, vel=1.0):
+    t = tt(d); f = f0 * (1 + 1.5 * np.exp(-t * 30)); return np.sin(2 * np.pi * np.cumsum(f) / SR) * np.exp(-t * 6) * vel
+def drone(f, d, vol=1.0):
+    t = tt(d); x = np.sin(2 * np.pi * f * t) + 0.4 * np.sin(2 * np.pi * f * 1.5 * t + 1) + 0.3 * np.sin(2 * np.pi * f * 2.003 * t)
+    return x * np.clip(t / 1.5, 0, 1) * np.clip((d - t) / 1.0, 0, 1) * vol
+
+CH = {'Dm': [38, 57, 62, 65, 69], 'Bb': [34, 58, 62, 65, 70], 'F': [41, 57, 60, 65, 69], 'C': [36, 55, 60, 64, 67], 'Gm': [43, 55, 58, 62, 67],
+      'A': [45, 57, 61, 64, 69], 'Am': [45, 57, 60, 64, 69], 'Em7b5': [40, 55, 58, 62, 67]}
+BEAT = 60 / 100
+
+def section(t0, t1, prog, vol=1.0, bright=0.25, pizz_pat=(0, 2, 1, 3), div=2, bass=True, cel=False, cres=None, synth=1.0):
+    bar = BEAT * 4; t = t0; k = 0
+    while t < t1 - 0.05:
+        ch = CH[prog[k % len(prog)]]; dur = min(bar, t1 - t)
+        cv = vol * (1 if cres is None else np.interp(t, [t0, t1], cres))
+        if synth > 0:
+            p = softsynth([mtof(m) for m in ch[1:4]], dur, att=0.7, rel=0.9, bright=bright)
+            put2(L, R, p, t, 0.16 * cv * synth, -0.25); put2(L, R, p, t + 0.013, 0.16 * cv * synth, 0.25)
+        step = BEAT / div; n = int(round(dur / step))
+        for i in range(n):
+            m = ch[1 + pizz_pat[i % len(pizz_pat)]] + (12 if (i // len(pizz_pat)) % 2 else 0)
+            put2(L, R, pizz(mtof(m), 0.9 if i % div == 0 else 0.6), t + i * step, 0.2 * cv, np.sin(i * 1.7) * 0.4)
+        if bass:
+            for i in range(int(round(dur / BEAT))):
+                put2(L, R, pizz(mtof(ch[0] + (7 if i % 2 else 0)), 1.0, 0.7), t + i * BEAT, 0.28 * cv, 0)
+        if cel:
+            for i, m in enumerate([ch[4] + 12, ch[3] + 12, ch[2] + 12]): put2(L, R, celesta(mtof(m), 1.4, 0.6), t + i * BEAT * 1.33, 0.08 * cv, 0.3)
+        t += bar; k += 1
+
+
+def fx(x, at, g=1.0, pan=0.0): put2(FX_L, FX_R, x, at, g, pan)
+def whoosh(d=0.45): t = tt(d); return bp(noise(d), 400, 4000) * np.sin(np.pi * t / d) ** 2 * 0.5
+def swish(d=0.35):   # l'ombra si muove: fruscio scuro e morbido
+    t = tt(d); return lp(bp(noise(d), 200, 2500), 1800) * np.sin(np.pi * t / d) ** 1.5 * 0.55
+def step(soft=1.0): d = 0.12; t = tt(d); return (lp(noise(d), 500) * 2 + np.sin(2 * np.pi * 90 * t)) * np.exp(-t * 40) * 0.5 * soft
+def chime(f=1046):   # rintocco dell'orologio
+    t = tt(2.2); x = sum(a * np.sin(2 * np.pi * f * r * t) * np.exp(-t * k) for a, r, k in [(1, 1, 1.6), (0.5, 2.0, 2.6), (0.3, 2.76, 3.5), (0.4, 0.5, 1.2)])
+    return x * np.clip(t / 0.003, 0, 1) * 0.35
+def jingle():        # campanellino di Briciola
+    out = np.zeros(int(0.6 * SR))
+    for i in range(5): put(out, celesta(mtof(96 + (i % 2) * 3), 0.4, 0.6), i * 0.05 + rng.random() * 0.02)
+    return out
+def hiss(d=0.7):
+    t = tt(d); return bp(noise(d), 2500, 9000) * np.clip(t / 0.05, 0, 1) * np.exp(-t * 2.5) * 0.45
+def click():
+    d = 0.05; t = tt(d); return (bp(noise(d), 1500, 7000) * 0.8 + np.sin(2 * np.pi * 2200 * t) * 0.4) * np.exp(-t * 120)
+def bass_hit():
+    out = np.zeros(int(2.0 * SR)); put(out, thump(1.6, 42, 1.6), 0); put(out, lp(noise(1.0), 150) * np.exp(-tt(1.0) * 4) * 0.8, 0)
+    return lp(out, 400)
+def sparkle(n=6, base=88):
+    out = np.zeros(int(1.4 * SR))
+    for i in range(n): put(out, celesta(mtof(base + rng.integers(0, 10)), 0.8, 0.5 + 0.5 * rng.random()), i * 0.06 + rng.random() * 0.03)
+    return out
+def pop(f=600): d = 0.18; t = tt(d); fr = f * (1 + 2 * np.exp(-t * 40)); return np.sin(2 * np.pi * np.cumsum(fr) / SR) * np.exp(-t * 25) * 0.6
+def tick(hi=True): d = 0.06; t = tt(d); return (np.sin(2 * np.pi * (3200 if hi else 2400) * t) + bp(noise(d), 2000, 8000) * 0.5) * np.exp(-t * 90)
+def flame():          # la lanterna si accende
+    d = 1.0; t = tt(d); return lp(noise(d), 900) * np.exp(-t * 3) * 0.9 * np.clip(t / 0.03, 0, 1)
+def clink(): d = 0.4; t = tt(d); return (np.sin(2 * np.pi * 2600 * t) + 0.6 * np.sin(2 * np.pi * 3900 * t)) * np.exp(-t * 14) * 0.3
+
+
+# ------------------------------------------------------------------ musica
+for a, b, prog, o in C['sections']: section(a, b, prog, **o)
+d = 3.2; t = tt(d); rs = bp(noise(d), 800, 6000) * (t / d) ** 2 * 0.22 + 0.07 * np.sin(2 * np.pi * np.cumsum(200 + 600 * (t / d) ** 2) / SR) * (t / d) ** 2
+put2(L, R, rs, S0 - d, 1.0, 0)
+i0 = int(S0 * SR); fade = int(0.02 * SR)
+for b in (L, R): b[i0:i0 + fade] *= np.linspace(1, 0, fade); b[i0 + fade:] = 0
+section(S1, DUR, ['Dm', 'Bb', 'F', 'C'], vol=0.8, div=2, cel=True, cres=[0.7, 1.35], bright=0.35)
+j0, j1 = int(S1 * SR), int((S1 + 0.7) * SR)
+for b in (L, R): b[j0:j1] *= np.linspace(0, 1, j1 - j0)
+fo = int(0.4 * SR); L[-fo:] *= np.linspace(1, 0.3, fo); R[-fo:] *= np.linspace(1, 0.3, fo)
+
+# ------------------------------------------------------------------ effetti comuni
+for i, c in enumerate(C['chimes']): fx(chime(1046 if i < len(C['chimes']) - 1 else 880), c + 0.02, 0.38 if i < len(C['chimes']) - 1 else 0.5, 0.45)
+fx(chime(784), S1, 0.55, 0.3)                       # rintocco dopo il silenzio: è il momento della scelta
+for w in C['whoosh']: fx(whoosh(0.5), w - 0.1, 0.5)
+for s in C['swish_tr']: fx(whoosh(0.35), s - 0.05, 0.3)
+t = C['urg'] + 0.2; hi = True
+while t < S0 - 0.05: fx(tick(hi), t, 0.22 + 0.15 * (t - C['urg']) / (S0 - C['urg']), -0.3); hi = not hi; t += np.interp(t, [C['urg'], S0], [0.5, 0.2])
+ch = C['choice']
+fx(whoosh(0.5), ch['split'] - 0.1, 0.5); fx(pop(650), ch['split'] + 0.3, 0.4, -0.4); fx(pop(750), ch['split'] + 0.45, 0.4, 0.4)
+fx(pop(900), ch['ab'], 0.4); fx(pop(700), ch['comments'], 0.35); fx(sparkle(12, 88), ch['final'], 0.4)
+def shutter():   # scatto della macchina fotografica
+    out = np.zeros(int(0.3 * SR)); put(out, click() * 1.2, 0); put(out, click() * 0.9, 0.07); put(out, lp(noise(0.12), 3000) * np.exp(-tt(0.12) * 30) * 0.4, 0.02); return out
+
+if EP == 'p2a':
+    fx(sparkle(8, 86), 0.9, 0.35); fx(flame(), 1.0, 0.3)                          # "la luce"
+    fx(swish(0.4), 2.3, 0.3, 0.3); fx(bass_hit() * 0.6, 7.6, 0.6)                 # "segreto"
+    t = 9.0
+    while t < 11.8: fx(step(0.8), t, 0.4, 0.1); fx(swish(0.2), t + 0.35, 0.12, -0.3); t += 1 / 3.2
+    fx(pop(900), 14.05, 0.4); fx(sparkle(5, 90), 14.1, 0.3)                       # lampadina dell'idea
+    fx(swish(0.5), 15.4, 0.3, 0.3); fx(sparkle(8, 80), 18.5, 0.35)                # psst... farfalla
+    fx(sparkle(6, 84), 21.4, 0.3); fx(pop(500), 23.0, 0.3); fx(sparkle(6, 88), 25.2, 0.3)
+    t = 26.4
+    while t < 28.4: fx(step(0.6), t, 0.3, np.sin(t * 3) * 0.5); t += 0.17          # ricreazione, bimbi che corrono
+    fx(pop(400), 29.6, 0.3)
+    fx(swish(1.0), 31.9, 0.35, -0.2); fx(swish(1.0), 34.4, 0.35, 0.2)             # ombre che girano col sole
+    fx(bass_hit() * 0.5, 35.35, 0.5)                                               # "no."
+    fx(pop(500), 39.3, 0.3); fx(pop(560), 39.6, 0.3)                               # "! ?"
+    fx(swish(0.8), 44.3, 0.4); fx(bass_hit() * 0.4, 44.7, 0.4)                     # "sparisco"
+    fx(pop(800), 45.9, 0.4)                                                        # "No!"
+    fx(clink(), 48.5, 0.35, -0.3); fx(sparkle(5, 86), 52.2, 0.25); fx(flame() * 0.4, 56.4, 0.4)
+    fx(whoosh(0.3), 59.8, 0.3, 0.3); fx(pop(600), 60.7, 0.3)                       # avviso foto
+    for c in [62.1, 64.8]: fx(shutter(), c, 0.4, 0.3)
+    t = 66.0
+    while t < 68.8: fx(step(0.5), t, 0.3, np.sin(t * 2) * 0.4); t += 0.22          # tutti in fila
+    fx(shutter(), 67.0, 0.45, 0.4); fx(bass_hit() * 0.6, 71.5, 0.6)                # "al contrario"
+else:
+    fx(sparkle(8, 86), 1.6, 0.35)                                                  # "Nerino"
+    t = 0.7
+    while t < 2.3: fx(lp(noise(0.08), 2500) * np.exp(-tt(0.08) * 25) * 0.25, t, 0.4, -0.2); t += 0.11   # penna che scrive
+    fx(swish(0.8), 3.3, 0.4, 0.4); fx(sparkle(6, 90), 3.6, 0.3)                    # l'ombra vola libera
+    fx(bass_hit() * 0.7, 7.55, 0.7)                                                # "non è più lui"
+    t = 8.8
+    while t < 11.0: fx(step(0.8), t, 0.4, 0.1); fx(swish(0.2), t + 0.3, 0.12, -0.3); t += 1 / 3.2
+    fx(pop(900), 11.9, 0.45); fx(sparkle(8, 88), 11.95, 0.35)                      # batti cinque
+    fx(pop(600), 13.6, 0.25); fx(pop(700), 14.1, 0.25)
+    t = 15.4
+    while t < 17.6: fx(step(0.6), t, 0.35, 0.1); t += 1 / 2.6                      # passi da solo
+    fx(pop(450), 18.3, 0.3)
+    put2(L, R, drone(mtof(38), 8.8, 0.06), 19.9, 1.0, 0)
+    fx(swish(0.6), 20.4, 0.3, 0.3); fx(sparkle(10, 78), 24.1, 0.35); fx(sparkle(6, 92), 27.0, 0.3)
+    t = 29.2
+    while t < 31.2: fx(step(0.6), t, 0.35, 0.4 - (t - 29.2) * 0.2); t += 0.38      # Tommaso entra
+    fx(sparkle(4, 96), 33.0, 0.2); fx(pop(480), 35.4, 0.3)
+    fx(bass_hit() * 0.5, 38.0, 0.5); fx(hiss(0.5), 38.05, 0.25)                    # lo sguardo
+    for c in [39.35, 39.75, 40.45, 40.9]: fx(swish(0.25), c, 0.35, 0.3)            # sfarfallio dell'ombra
+    fx(bass_hit() * 0.4, 40.9, 0.4)
+    fx(whoosh(0.6), 43.8, 0.35); fx(sparkle(8, 76), 44.5, 0.3)                     # dentro la pozzanghera
+    fx(clink(), 46.5, 0.35, -0.3); fx(sparkle(5, 86), 47.4, 0.25)
+    fx(swish(1.0), 53.9, 0.4, 0.3); fx(sparkle(6, 82), 54.3, 0.3)                  # Nerino sul muro
+    fx(whoosh(1.0), 56.4, 0.4); fx(sparkle(10, 74), 56.9, 0.35)                    # il portale si apre
+    fx(bass_hit() * 0.6, 60.0, 0.6)                                                # "mezzanotte"
+
+# silenzio vero prima della scelta: anche gli effetti si spengono
+i0, i1 = int(S0 * SR), int((S0 + 0.25) * SR)
+for b in (FX_L, FX_R): b[i0:i1] *= np.linspace(1, 0, i1 - i0); b[i1:int(S1 * SR)] = 0
+# ------------------------------------------------------------------ VOCE + ducking + mix
+w = wave.open(os.path.join(ROOT, f'audio/{EP}/vo_full.wav')); vo = np.frombuffer(w.readframes(w.getnframes()), np.int16).astype(np.float64) / 32768; vo = np.pad(vo, (0, max(0, N - len(vo))))[:N]
+hop = 441; ev = np.sqrt(np.convolve(vo ** 2, np.ones(hop * 8) / (hop * 8), 'same'))
+duck = 1 - 0.6 * np.clip(ev / 0.05, 0, 1); duck = np.convolve(duck, np.ones(4410) / 4410, 'same')
+tm = np.arange(N) / SR
+mus = 0.55 * np.interp(tm, [0, C['urg'] - 9, C['urg'], S0, S1, C['final'], DUR], [1.6, 1.6, 1.8, 2.3, 1.6, 1.9, 2.6])
+outL = L * duck * mus + FX_L * 0.65 + vo; outR = R * duck * mus + FX_R * 0.65 + vo
+for dl, g in [(0.031, 0.16), (0.053, 0.1)]:
+    k = int(dl * SR); outL[k:] += (L[:-k] * duck[:-k] * mus[:-k] + FX_L[:-k] * 0.65) * g; outR[k:] += (R[:-k] * duck[:-k] * mus[:-k] + FX_R[:-k] * 0.65) * g * 0.9
+from scipy.ndimage import maximum_filter1d, minimum_filter1d
+from scipy.signal import lfilter
+r0 = np.sqrt(((outL ** 2 + outR ** 2) / 2).mean()); g0 = 10 ** (-16 / 20) / r0; outL *= g0; outR *= g0
+pk = maximum_filter1d(np.maximum(np.abs(outL), np.abs(outR)), int(0.005 * SR))
+gain = minimum_filter1d(np.minimum(1.0, 0.89 / np.maximum(pk, 1e-9)), int(0.01 * SR))
+rel = np.exp(-1 / (0.08 * SR)); red = lfilter([1 - rel], [1, -rel], 1 - gain); gain = np.minimum(gain, 1 - red)
+la = int(0.004 * SR); gain = np.concatenate([gain[la:], np.ones(la)])
+outL *= gain; outR *= gain
+st = np.stack([np.clip(outL, -0.95, 0.95), np.clip(outR, -0.95, 0.95)], 1)
+w = wave.open(os.path.join(ROOT, f'audio/{EP}/mix.wav'), 'wb'); w.setnchannels(2); w.setsampwidth(2); w.setframerate(SR); w.writeframes((st * 32767).astype(np.int16).tobytes()); w.close()
+def rms(a, b): s = st[int(a * SR):int(b * SR)]; return 20 * np.log10(np.sqrt((s ** 2).mean()) + 1e-9)
+print(EP, 'mix ok; RMS dB 0-15:%.1f urg:%.1f silenzio:%.1f scelta:%.1f totale:%.1f clip:%d' % (rms(0, 15), rms(C['urg'], S0), rms(S0 + 0.1, S1 - 0.1), rms(S1, DUR), rms(0, DUR), int((np.abs(st) >= 0.95).sum())))

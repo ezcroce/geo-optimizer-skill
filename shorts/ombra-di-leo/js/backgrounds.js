@@ -48,10 +48,11 @@ export function room(ctx, t, o = {}) {
   // finestra (sinistra, notte fuori)
   const wx = 130, wy = 180, ww = 340, wh = 420;
   ctx.save(); ctx.clip(rrect(wx - ww / 2, wy, ww, wh, 30));
+  if (o.day) { ctx.fillStyle = vgrad(ctx, wy, wy + wh, [[0, '#7fc8ff'], [1, '#d8f0ff']]); ctx.fillRect(wx - ww / 2, wy, ww, wh); glow(ctx, wx + 70, wy + 110, 200, 'rgba(255,240,170,0.9)'); ctx.fillStyle = '#fff1a8'; ctx.fill(circle(wx + 70, wy + 110, 50)); cloudS(ctx, wx - 120 + Math.sin(t * 0.2) * 10, wy + 250, 0.55); ctx.fillStyle = '#8fd07a'; ctx.fill(blob([[wx - 200, wy + wh], [wx - 170, wy + 330], [wx - 60, wy + 300], [wx + 40, wy + 340], [wx + 200, wy + 310], [wx + 200, wy + wh]], 0.2)); } else {
   ctx.fillStyle = vgrad(ctx, wy, wy + wh, [[0, '#1b2a6b'], [1, '#4a3a8f']]); ctx.fillRect(wx - ww / 2, wy, ww, wh);
   const R2 = rng(4); for (let i = 0; i < 26; i++) { const tw = 0.5 + 0.5 * Math.sin(t * 2 + i); ctx.fillStyle = `rgba(255,250,220,${0.3 + tw * 0.6})`; ctx.fill(circle(wx - ww / 2 + R2() * ww, wy + R2() * wh * 0.8, 2 + R2() * 2)); }
   ctx.fillStyle = '#fff4c8'; ctx.fill(circle(wx + 80, wy + 110, 46)); ctx.fillStyle = '#25337a'; ctx.fill(circle(wx + 102, wy + 96, 40));
-  ctx.fillStyle = '#16204f'; ctx.fill(blob([[wx - 200, wy + wh], [wx - 170, wy + 330], [wx - 60, wy + 300], [wx + 40, wy + 340], [wx + 200, wy + 310], [wx + 200, wy + wh]], 0.2));
+  ctx.fillStyle = '#16204f'; ctx.fill(blob([[wx - 200, wy + wh], [wx - 170, wy + 330], [wx - 60, wy + 300], [wx + 40, wy + 340], [wx + 200, wy + 310], [wx + 200, wy + wh]], 0.2)); }
   ctx.restore();
   ctx.lineWidth = 24; ctx.strokeStyle = '#fff3e0'; ctx.stroke(rrect(wx - ww / 2, wy, ww, wh, 30)); ctx.lineWidth = 6; ctx.strokeStyle = OUT; ctx.stroke(rrect(wx - ww / 2 - 12, wy - 12, ww + 24, wh + 24, 36));
   line(ctx, [[wx, wy], [wx, wy + wh]], 12, '#fff3e0'); line(ctx, [[wx - ww / 2, wy + wh / 2], [wx + ww / 2, wy + wh / 2]], 12, '#fff3e0');
@@ -97,6 +98,8 @@ export function room(ctx, t, o = {}) {
   }
   // luce calda generale
   glow(ctx, 200, 900, 1300, 'rgba(255,170,90,0.25)', 1 - n * 0.8);
+  if (o.day) glow(ctx, 130, 400, 900, 'rgba(255,245,200,0.35)');
+  if (o.dark) { ctx.save(); ctx.globalAlpha = o.dark; ctx.fillStyle = '#0a0624'; ctx.fillRect(X0, Y0, X1 - X0, Y1 - Y0); ctx.restore(); }
   vignette(ctx, mix('#5a1e30', '#0a0620', n).replace('rgb', 'rgba').replace(')', ',0.5)'));
 }
 /** specchio ovale con cornice; content(ctx) disegna dentro (riflesso) */
@@ -119,11 +122,11 @@ export function mirror(ctx, x, y, s, t, content) {
 // ----------------------------------------------------------------------------------- STRADA VERSO SCUOLA (mattina, ombre lunghe)
 /** o: { px: parallasse 0..1 } ; sole basso a destra → le ombre cadono verso sinistra */
 export function street(ctx, t, o = {}) {
-  const px = o.px || 0;
-  ctx.fillStyle = vgrad(ctx, Y0, 1300, [[0, '#8fd0ff'], [0.6, '#ffe1b8'], [1, '#ffc8a8']]); ctx.fillRect(X0, Y0, X1 - X0, 1800);
-  glow(ctx, 1150, 880, 700, 'rgba(255,230,160,0.9)', 0.9); ctx.fillStyle = '#fff4c0'; ctx.fill(circle(1150, 880, 110));
+  const px = o.px || 0, cl = o.cloudy || 0, ss = o.sunset || 0;
+  ctx.fillStyle = vgrad(ctx, Y0, 1300, cl ? [[0, '#8a93a8'], [0.6, '#b8bccb'], [1, '#c9c6cf']] : [[0, mix('#8fd0ff', '#ff8a6a', ss)], [0.6, mix('#ffe1b8', '#ffb070', ss)], [1, mix('#ffc8a8', '#ff9a7a', ss)]]); ctx.fillRect(X0, Y0, X1 - X0, 1800);
+  if (!cl) { const sy = 880 + ss * 260; glow(ctx, 1150, sy, 700, ss ? 'rgba(255,170,90,0.95)' : 'rgba(255,230,160,0.9)', 0.9); ctx.fillStyle = ss ? '#ffd27a' : '#fff4c0'; ctx.fill(circle(1150, sy, 110)); }
   // nuvole
-  for (let i = 0; i < 4; i++) { const x = ((i * 520 + t * 14 - px * 120) % 2000) - 500, y = 160 + (i % 2) * 180; cloudS(ctx, x, y, 0.9 + (i % 3) * 0.2); }
+  for (let i = 0; i < (cl ? 9 : 4); i++) { const x = ((i * (cl ? 260 : 520) + t * 14 - px * 120) % 2000) - 500, y = 160 + (i % 2) * 180 + (cl ? (i % 3) * 90 : 0); cloudS(ctx, x, y, (0.9 + (i % 3) * 0.2) * (cl ? 1.5 : 1), cl ? ['#e3e5ee', '#d0d3df', '#f0f1f6'][i % 3] : '#ffffff'); }
   // case lontane (parallasse lenta)
   ctx.save(); ctx.translate(-px * 160, 0);
   const R = rng(13);
@@ -153,14 +156,17 @@ export function street(ctx, t, o = {}) {
   // alberelli in primo piano (parallasse veloce) con ombre lunghe
   ctx.save(); ctx.translate(-px * 900, 0);
   for (const x of [-300, 600, 1500]) {
-    ctx.save(); ctx.globalAlpha = 0.28; ctx.fillStyle = '#5a2a5a'; ctx.beginPath(); ctx.moveTo(x - 14, 1600); ctx.lineTo(x - 520, 1640); ctx.lineTo(x - 560, 1580); ctx.lineTo(x + 14, 1590); ctx.fill(); ctx.restore();
+    if (!cl) ctx.save(); else { ctx.save(); ctx.globalAlpha = 0; }
+    ctx.globalAlpha *= 0.28; ctx.fillStyle = '#5a2a5a'; ctx.beginPath(); ctx.moveTo(x - 14, 1600); ctx.lineTo(x - 520, 1640); ctx.lineTo(x - 560, 1580); ctx.lineTo(x + 14, 1590); ctx.fill(); ctx.restore();
     tone(ctx, rrect(x - 14, 1300, 28, 300, 10), '#9a6a45', '#7a4f31', 6, 0, 5);
     const cr = new Path2D(); for (const [dx, dy, r] of [[0, -40, 110], [-80, 20, 80], [80, 20, 85]]) cr.addPath(circle(x + dx + Math.sin(t + x) * 4, 1300 + dy, r));
     toneU(ctx, cr, '#7ccf6a', '#5aa850', -18, 12, 6);
   }
   ctx.restore();
+  if (cl) { ctx.save(); ctx.globalAlpha = 0.28 * cl; ctx.fillStyle = '#8890a8'; ctx.fillRect(X0, Y0, X1 - X0, Y1 - Y0); ctx.restore(); }
+  if (ss) { ctx.save(); ctx.globalCompositeOperation = 'multiply'; ctx.globalAlpha = 0.35 * ss; ctx.fillStyle = '#ff9a6a'; ctx.fillRect(X0, Y0, X1 - X0, Y1 - Y0); ctx.restore(); }
   // velo di luce mattutina
-  ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.12; ctx.fillStyle = vgrad(ctx, 600, 1900, [[0, '#ffd090'], [1, 'rgba(0,0,0,0)']]); ctx.fillRect(X0, 600, X1 - X0, 1300); ctx.restore();
+  ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = cl ? 0 : 0.12; ctx.fillStyle = vgrad(ctx, 600, 1900, [[0, '#ffd090'], [1, 'rgba(0,0,0,0)']]); ctx.fillRect(X0, 600, X1 - X0, 1300); ctx.restore();
   vignette(ctx, 'rgba(120,50,60,0.35)');
 }
 export function cloudS(ctx, x, y, s, col = '#ffffff') {
@@ -178,8 +184,9 @@ export function kitchen(ctx, t, o = {}) {
   ctx.restore();
   // finestra notte con tendina a quadretti
   const wx = 760, wy = 200;
-  ctx.save(); ctx.clip(rrect(wx - 180, wy, 360, 380, 24)); ctx.fillStyle = vgrad(ctx, wy, wy + 380, [[0, '#2a2f7a'], [1, '#5a3f96']]); ctx.fillRect(wx - 180, wy, 360, 380);
-  ctx.fillStyle = '#fff4c8'; ctx.fill(circle(wx - 60, wy + 100, 40)); const R2 = rng(8); for (let i = 0; i < 14; i++) { ctx.fillStyle = `rgba(255,250,220,${0.4 + 0.4 * Math.sin(t * 2 + i)})`; ctx.fill(circle(wx - 180 + R2() * 360, wy + R2() * 300, 2.5)); } ctx.restore();
+  ctx.save(); ctx.clip(rrect(wx - 180, wy, 360, 380, 24)); ctx.fillStyle = vgrad(ctx, wy, wy + 380, o.sky === 'cloudy' ? [[0, '#8a93a8'], [1, '#c4c7d2']] : o.sky === 'day' ? [[0, '#ffb877'], [1, '#ffe0a8']] : [[0, '#2a2f7a'], [1, '#5a3f96']]); ctx.fillRect(wx - 180, wy, 360, 380);
+  if (o.sky) { for (let i = 0; i < (o.sky === 'cloudy' ? 4 : 2); i++) cloudS(ctx, wx - 200 + i * 130 + Math.sin(t * 0.3 + i) * 10, wy + 90 + (i % 2) * 120, 0.7, o.sky === 'cloudy' ? '#e3e5ee' : '#fff4e0'); } else {
+  ctx.fillStyle = '#fff4c8'; ctx.fill(circle(wx - 60, wy + 100, 40)); const R2 = rng(8); for (let i = 0; i < 14; i++) { ctx.fillStyle = `rgba(255,250,220,${0.4 + 0.4 * Math.sin(t * 2 + i)})`; ctx.fill(circle(wx - 180 + R2() * 360, wy + R2() * 300, 2.5)); } } ctx.restore();
   ctx.lineWidth = 22; ctx.strokeStyle = '#fff3e0'; ctx.stroke(rrect(wx - 180, wy, 360, 380, 24)); ctx.lineWidth = 6; ctx.strokeStyle = OUT; ctx.stroke(rrect(wx - 191, wy - 11, 382, 402, 30));
   const cur = blob([[wx - 210, wy - 30], [wx + 210, wy - 30], [wx + 210, wy + 90 + Math.sin(t) * 4], [wx, wy + 120], [wx - 210, wy + 90 + Math.sin(t) * 4]], 0.4);
   tone(ctx, cur, '#ff8f8f', '#e06a6a', 0, -10, 6);

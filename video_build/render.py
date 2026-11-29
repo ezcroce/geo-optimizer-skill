@@ -12,8 +12,8 @@ import imageio.v2 as imageio
 
 W, H = 1080, 1920
 FPS = 30
-TOTAL = 58.0
-N = int(TOTAL * FPS)            # 1740 frame
+# TOTAL calcolata dinamicamente dalle durate dei segmenti audio (vedi SEG)
+N = 0  # impostata dopo il caricamento dei segmenti
 FONT = "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"
 
 # ------------------------------------------------------------------ palette
@@ -159,8 +159,7 @@ def bg_magic():
 
 BG = {"NBOOK": bg_nbook(), "BED": bg_bedroom(), "PARK": bg_park(), "MAGIC": bg_magic()}
 
-PHASES = [(0.0, 4.48, "NBOOK"), (5.08, 18.44, "BED"), (18.84, 30.28, "PARK"),
-          (30.68, 42.24, "BED"), (42.64, 48.44, "MAGIC"), (48.84, 58.0, "NBOOK")]
+# NOTE: PHASES viene definita dinamicamente dopo il caricamento dei segmenti audio
 FADE = 0.7
 
 def get_bg(t):
@@ -336,16 +335,16 @@ def draw_button(scene, cx, cy, w, h, letter, label, accent, appear):
 # ------------------------------------------------------------------ subtitles
 import wave as _wave
 SEG_TEXTS = [
-    "Questo quaderno ha scritto una cosa… prima ancora che succedesse.",
+    "Ferma lo scorrimento. Questo quaderno ha già scritto il domani… prima che succedesse.",
     "Zoe l'ha trovato in soffitta. Ogni notte, a mezzanotte, scrive il giorno dopo. Ieri ha scritto: \"Piove alle 15:00\". E alle 15:00… ha davvero piovuto.",
     "Stasera il quaderno ha scritto: \"Domani, alle 16:00, Briciola scomparirà dal parco.\" Zoe è scioccata. Tommaso adora il suo Briciola.",
     "Le 16:00 si avvicinano. L'orologio corre veloce. Zoe cammina avanti e indietro. Il quaderno brilla, e la penna scrive da sola, tremante.",
-    "Zoe deve decidere. Cosa fare? Due strade si aprono davanti a lei.",
-    "Cosa farebbe Zoe? Vota A o B nei commenti. Nella parte 2 scopriremo cosa succede davvero!",
+    "Zoe deve scegliere. Cambiare il domani… o leggerlo, anche se il futuro si fissa?",
+    "Scrivere o leggere? Vota A o B nei commenti. Nella parte 2 scopriremo cosa succede davvero!",
 ]
 SEG_FILES = [f"audio/seg{i}.wav" for i in range(6)]
 GAPS = [0.6, 0.4, 0.4, 0.4, 0.4]
-MIST = set("quaderno scritto scrive mistero profezia scomparirà scomparsa magia mezzanotte domani succedesse succede parco 16:00 15:00".split())
+MIST = set("quaderno scritto scrive scrivere leggere leggere leggere futuro fissa fissa prezzo scorrimento ferma domani succedesse succede scomparirà scomparsa profezia mistero magia mezzanotte parco 16:00 15:00".split())
 PERS = set("zoe tommaso briciola".split())
 
 def load_dur(f):
@@ -358,6 +357,13 @@ for i, txt in enumerate(SEG_TEXTS):
     d = load_dur(SEG_FILES[i])
     SEG.append((_t, _t + d, txt))
     _t += d + (GAPS[i] if i < len(GAPS) else 0.0)
+
+TOTAL = round(_t, 2)
+N = int(TOTAL * FPS)
+
+# Fasi sfondo allineate ai segmenti audio (una scena per segmento)
+_SCENE_KEYS = ["NBOOK", "BED", "PARK", "BED", "MAGIC", "NBOOK"]
+PHASES = [(s, e, _SCENE_KEYS[i]) for i, (s, e, _) in enumerate(SEG)]
 
 def build_subs():
     out = []
@@ -421,15 +427,46 @@ def cur_sub(t):
     return None
 
 def compose(t):
+    # confine delle scene calcolati dai segmenti audio
+    _s = [s for s, e, _ in SEG]
+    _e = [e for s, e, _ in SEG]
+    S0, E0 = _s[0], _e[0]   # HOOK
+    S1, E1 = _s[1], _e[1]   # DISCOVERY
+    S2, E2 = _s[2], _e[2]   # PROPHECY
+    S3, E3 = _s[3], _e[3]   # TENSION
+    S4, E4 = _s[4], _e[4]   # CHOICE
+    S5, E5 = _s[5], _e[5]   # ENDING
     scene = get_bg(t)
     d = ImageDraw.Draw(scene)
     blink_z = (math.sin(t * 0.9) > 0.965) or (math.sin(t * 0.7 + 1) > 0.97)
     blink_t = math.sin(t * 0.8 + 2) > 0.97
     blink_b = math.sin(t * 1.1 + 0.5) > 0.96
     sub = cur_sub(t)
-    mouth_z = 0.6 if sub and sub[0].lower().startswith(("zoe", "qua", "cos", "pri", "sto", "og", "do", "le", "tom", "bri")) else 0.0
-    if t < 4.48:  # HOOK — quaderno che si scrive
-        prog = min(1.0, t / 3.0)
+    mouth_z = 0.6 if sub and sub[0].lower().startswith(("zoe", "qua", "cos", "pri", "sto", "og", "do", "le", "tom", "bri", "fer", "scri")) else 0.0
+    if t < E0:  # HOOK — quaderno che si scrive + GANCIO forte
+        # === GANCIO: testo in Overlay che ferma chi scorre ===
+        hook_txt = "FERMA LO SCORRIMENTO"
+        pop = min(1.0, t / 0.25)
+        scl = 1.0 + 0.5 * (1 - pop)
+        ft = font(120)
+        hw = d.textlength(hook_txt, font=ft)
+        hx = (W - hw) / 2; hy = H * 0.16
+        # outline nero con bombe
+        for ox in (-6, -3, 0, 3, 6):
+            for oy in (-6, -3, 0, 3, 6):
+                d.text((hx + ox, hy + oy), hook_txt, font=ft, fill=(10, 6, 18))
+        col = (255, 86, 86) if pop > 0.5 else (255, 210, 120)
+        d.text((hx, hy), hook_txt, font=ft, fill=col)
+        # sottotitolo secondario
+        sub2 = "Il quaderno ha già scritto il domani"
+        ft2 = font(46)
+        w2 = d.textlength(sub2, font=ft2)
+        for ox in (-4, -2, 0, 2, 4):
+            for oy in (-4, -2, 0, 2, 4):
+                d.text(((W - w2) / 2 + ox, H * 0.30 + oy), sub2, font=ft2, fill=(10, 6, 18))
+        d.text(((W - w2) / 2, H * 0.30), sub2, font=ft2, fill=(255, 235, 200))
+        # quaderno che si scrive
+        prog = min(1.0, (t - 0.4) / (E0 - 0.4))
         nb = make_notebook()
         place(scene, nb, W / 2, H * 0.74, 620, breath=t * 2)
         # glow
@@ -444,13 +481,13 @@ def compose(t):
             d.rounded_rectangle([tip[0] - 6, tip[1] - 90, tip[0] + 10, tip[1] - 6], radius=6, fill=(40, 40, 60))
             d.polygon([tip, (tip[0] + 10, tip[1] - 6), (tip[0] + 2, tip[1] + 4)], fill=(200, 180, 160))
         draw_sparkles(scene, t, 16)
-    elif 5.08 <= t < 18.44:  # DISCOVERY
+    elif S1 <= t < E1:  # DISCOVERY
         zoe = make_kid(ZOE, blink=blink_z, mouth=0.5, look=-10)
         place(scene, zoe, W * 0.40, H * 0.92, 900, breath=t * 2.2, angle=math.sin(t * 1.5) * 1.5)
         nb = make_notebook(4)
         place(scene, nb, W * 0.72, H * 0.55, 360, breath=t * 2, angle=-6)
         g = glow(420, (255, 210, 120)); ac(scene, g, W * 0.72, int(H * 0.55) - 360 - 60 + 210)
-        if 9.0 < t < 11.2:  # flashback pioggia
+        if S1 + 4.0 < t < S1 + 6.2:  # flashback pioggia
             ov = Image.new("RGBA", (W, H), (40, 60, 110, 90)); d2 = ImageDraw.Draw(ov)
             d2.ellipse([W * 0.55, 120, W * 0.85, 280], fill=(120, 120, 140, 200))
             for i in range(60):
@@ -458,7 +495,7 @@ def compose(t):
                 d2.line([x, y, x - 14, y + 40], fill=(180, 210, 255, 180), width=4)
             scene.alpha_composite(ov)
         draw_sparkles(scene, t, 8)
-    elif 18.84 <= t < 30.28:  # PROPHECY
+    elif S2 <= t < E2:  # PROPHECY
         tom = make_kid(TOM, blink=blink_t, mouth=0.2)
         place(scene, tom, W * 0.66, H * 0.94, 880, breath=t * 2, angle=math.sin(t * 1.3) * 1.2)
         bri = make_puppy(blink=blink_b, mouth=0.3)
@@ -477,7 +514,7 @@ def compose(t):
         scene.alpha_composite(prop, (W // 2 - 260, int(H * 0.40) - 360 - 30))
         g = glow(460, (255, 200, 110)); ac(scene, g, W // 2, int(H * 0.40) - 360 - 80 + 230)
         draw_sparkles(scene, t, 14)
-    elif 30.68 <= t < 42.24:  # TENSION
+    elif S3 <= t < E3:  # TENSION
         zx = W * 0.5 + math.sin(t * 2.4) * W * 0.28
         zoe = make_kid(ZOE, blink=blink_z, mouth=0.5)
         place(scene, zoe, zx, H * 0.92, 880, breath=t * 3, angle=math.sin(t * 5) * 3)
@@ -488,34 +525,38 @@ def compose(t):
         draw_sparkles(scene, t, 14)
         # flash di luce
         fl = max(0.0, 0.5 - abs((t % 2.0) - 0.0)) * 0.0
-    elif 42.64 <= t < 48.44:  # CHOICE
+    elif S4 <= t < E4:  # CHOICE — dilemma intelligente
         zoe = make_kid(ZOE, blink=blink_z, mouth=0.2, surprise=True)
         place(scene, zoe, W * 0.5, H * 0.86, 820, breath=t * 2, angle=math.sin(t * 1.5) * 2)
-        ap = min(1.0, max(0.0, (t - 42.9) / 1.2))
-        bp = min(1.0, max(0.0, (t - 43.4) / 1.2))
-        draw_button(scene, W * 0.28, H * 0.62, 380, 200, "A", ["DIRLO A", "TOMMASO"], (255, 214, 90), ap)
-        draw_button(scene, W * 0.72, H * 0.62, 380, 200, "B", ["SEGUIRE", "BRICIOLA"], (120, 200, 255), bp)
+        ap = min(1.0, max(0.0, (t - S4 - 0.3) / 1.2))
+        bp = min(1.0, max(0.0, (t - S4 - 0.8) / 1.2))
+        draw_button(scene, W * 0.28, H * 0.62, 380, 210, "A", ["SCRIVERE", "IL DOMANI"], (255, 214, 90), ap)
+        draw_button(scene, W * 0.72, H * 0.62, 380, 210, "B", ["LEGGERLO", "IL FUTURO"], (120, 200, 255), bp)
+        # teaser delle trappole
+        d.text((W * 0.5, H * 0.30), "MA OGNI SCELTA HA IL PREZZO SUO", font=sfont(40),
+               fill=(255, 230, 200), anchor="mm")
         draw_sparkles(scene, t, 10)
-    else:  # ENDING 48.84 - 58
+    else:  # ENDING
         nb = make_notebook()
         place(scene, nb, W / 2, H * 0.46, 560, breath=t * 2)
         g = glow(640, (255, 210, 120)); ac(scene, g, W // 2, int(H * 0.46) - 560 - 100 + 320)
         # nuova riga illeggibile
         px0, py0 = W / 2 - 210, H * 0.46 - 360
         pts = [(px0 + i * 13, py0 + math.sin(i * 0.6) * 16) for i in range(30)]
-        nshow = int(len(pts) * ((t - 48.84) / 6.0))
+        nshow = int(len(pts) * max(0.0, min(1.0, (t - S5) / (E5 - S5))))
         if nshow > 1:
             d.line(pts[:nshow + 1], fill=(70, 50, 130), width=7, joint="curve")
         ap = 1.0; bp = 1.0
-        draw_button(scene, W * 0.28, H * 0.80, 400, 210, "A", ["DIRLO A", "TOMMASO"], (255, 214, 90), ap)
-        draw_button(scene, W * 0.72, H * 0.80, 400, 210, "B", ["SEGUIRE", "BRICIOLA"], (120, 200, 255), bp)
+        draw_button(scene, W * 0.28, H * 0.80, 400, 210, "A", ["SCRIVERE", "IL DOMANI"], (255, 214, 90), ap)
+        draw_button(scene, W * 0.72, H * 0.80, 400, 210, "B", ["LEGGERLO", "IL FUTURO"], (120, 200, 255), bp)
         draw_sparkles(scene, t, 14)
     # subtitle
     if sub:
         draw_subtitle(scene, sub[0], sub[1], sub[2])
     # gentle global zoom
     zoom = 1.03 + 0.04 * math.sin(t * 0.5)
-    shake = 7.0 if 30.68 <= t < 42.24 else (3.0 if 42.64 <= t < 48.44 else 0.0)
+    _sb = [s for s, e, _ in SEG]; _eb = [e for s, e, _ in SEG]
+    shake = 7.0 if _sb[3] <= t < _eb[3] else (3.0 if _sb[4] <= t < _eb[4] else 0.0)
     panx = 30 * math.sin(t * 0.35)
     out = camera(scene, t, zoom, panx=panx, shake=shake)
     # vignette

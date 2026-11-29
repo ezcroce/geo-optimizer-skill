@@ -19,9 +19,9 @@ Formato: 1080×1920, 30 fps, MP4 H.264 — Durata ≈ 61 s — ~118 parole di na
 
 ## COPIONE — TEMPI SCENA PER SCENA
 
-### SCENA 0 — GANCIO FORTE (0:00 – 0:07) ≈ 7 s
-**Voce:** "Ferma lo scorrimento. Questo quaderno ha già scritto il domani… prima che succedesse."
-**Schermo:** **Overlay a grandi lettere "FERMA LO SCORRIMENTO"** che esplode in primo piano (rosso→oro), con sotto "Il quaderno ha già scritto il domani". Quaderno aperto che si scrive da solo con penna luminosa e scintille. **Fatto apposta per fermare chi scorre.** Camera lentissimo zoom-in.
+### SCENA 0 — GANCIO: IL PERICOLO (0:00 – 0:07) ≈ 7 s
+**Voce:** "Questo quaderno ha già scritto il domani… e domani succederà una cosa terribile."
+**Schermo:** Quaderno aperto che si scrive da solo con penna luminosa. **Sulla pagina appare la scritta minacciosa "DOMANI SUCCEDE / UNA COSA TERRIBILE"** che si forma progressivamente, con scintille. Il gancio consiste nel **presentare il pericolo** (il quaderno annuncia un evento terribile) e iniziare a raccontare la storia, **senza rivolgersi direttamente allo spettatore**. Camera lentissimo zoom-in.
 
 ### SCENA 1 — LA SCOPERTA (0:07 – 0:21) ≈ 13 s
 **Voce:** "Zoe l'ha trovato in soffitta. Ogni notte, a mezzanotte, scrive il giorno dopo. Ieri ha scritto: 'Piove alle 15:00'. E alle 15:00… ha davvero piovuto."

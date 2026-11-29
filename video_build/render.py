@@ -335,7 +335,7 @@ def draw_button(scene, cx, cy, w, h, letter, label, accent, appear):
 # ------------------------------------------------------------------ subtitles
 import wave as _wave
 SEG_TEXTS = [
-    "Ferma lo scorrimento. Questo quaderno ha già scritto il domani… prima che succedesse.",
+    "Questo quaderno ha già scritto il domani… e domani succederà una cosa terribile.",
     "Zoe l'ha trovato in soffitta. Ogni notte, a mezzanotte, scrive il giorno dopo. Ieri ha scritto: \"Piove alle 15:00\". E alle 15:00… ha davvero piovuto.",
     "Stasera il quaderno ha scritto: \"Domani, alle 16:00, Briciola scomparirà dal parco.\" Zoe è scioccata. Tommaso adora il suo Briciola.",
     "Le 16:00 si avvicinano. L'orologio corre veloce. Zoe cammina avanti e indietro. Il quaderno brilla, e la penna scrive da sola, tremante.",
@@ -443,35 +443,24 @@ def compose(t):
     blink_b = math.sin(t * 1.1 + 0.5) > 0.96
     sub = cur_sub(t)
     mouth_z = 0.6 if sub and sub[0].lower().startswith(("zoe", "qua", "cos", "pri", "sto", "og", "do", "le", "tom", "bri", "fer", "scri")) else 0.0
-    if t < E0:  # HOOK — quaderno che si scrive + GANCIO forte
-        # === GANCIO: testo in Overlay che ferma chi scorre ===
-        hook_txt = "FERMA LO SCORRIMENTO"
-        pop = min(1.0, t / 0.25)
-        scl = 1.0 + 0.5 * (1 - pop)
-        ft = font(120)
-        hw = d.textlength(hook_txt, font=ft)
-        hx = (W - hw) / 2; hy = H * 0.16
-        # outline nero con bombe
-        for ox in (-6, -3, 0, 3, 6):
-            for oy in (-6, -3, 0, 3, 6):
-                d.text((hx + ox, hy + oy), hook_txt, font=ft, fill=(10, 6, 18))
-        col = (255, 86, 86) if pop > 0.5 else (255, 210, 120)
-        d.text((hx, hy), hook_txt, font=ft, fill=col)
-        # sottotitolo secondario
-        sub2 = "Il quaderno ha già scritto il domani"
-        ft2 = font(46)
-        w2 = d.textlength(sub2, font=ft2)
-        for ox in (-4, -2, 0, 2, 4):
-            for oy in (-4, -2, 0, 2, 4):
-                d.text(((W - w2) / 2 + ox, H * 0.30 + oy), sub2, font=ft2, fill=(10, 6, 18))
-        d.text(((W - w2) / 2, H * 0.30), sub2, font=ft2, fill=(255, 235, 200))
-        # quaderno che si scrive
+    if t < E0:  # HOOK — il quaderno annuncia il pericolo (storia, non comando)
+        # === GANCHO: mostriamo il PERICOLO che si scrive sul quaderno ===
         prog = min(1.0, (t - 0.4) / (E0 - 0.4))
         nb = make_notebook()
         place(scene, nb, W / 2, H * 0.74, 620, breath=t * 2)
         # glow
-        g = glow(700, (255, 210, 120)); ac(scene, g, W // 2, int(H * 0.74) - 620 - 120 + 350)
-        # growing handwritten line
+        g = glow(700, (255, 180, 120)); ac(scene, g, W // 2, int(H * 0.74) - 620 - 120 + 350)
+        # scritta minacciosa che si scrive sulla pagina (il pericolo in sé)
+        dread_txt = "DOMANI SUCCEDE"
+        dread_txt2 = "UNA COSA TERRIBILE"
+        ft = font(74)
+        ft2 = font(52)
+        # la scritta appare progressive (come se la penna la scrivesse)
+        a1 = max(0.0, min(1.0, (prog - 0.15) / 0.45))
+        a2 = max(0.0, min(1.0, (prog - 0.55) / 0.4))
+        d.text((W // 2, int(H * 0.50)), dread_txt, font=ft, fill=(190, 60, 60, int(255 * a1)), anchor="mm")
+        d.text((W // 2, int(H * 0.57)), dread_txt2, font=ft2, fill=(255, 200, 120, int(255 * a2)), anchor="mm")
+        # penna che scrive la riga in basso
         px0, py0 = W / 2 - 230, H * 0.74 - 470
         pts = [(px0 + i * 14, py0 + math.sin(i * 0.5) * 18) for i in range(34)]
         nshow = int(len(pts) * prog)

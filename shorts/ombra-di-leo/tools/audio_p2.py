@@ -110,9 +110,23 @@ EPS = {
               (99.3, 115.95, ['Dm', 'Bb', 'Gm', 'A'], dict(mode='epic', vol=1.0, cres=[0.8, 1.5]))],
     chimes=[], whoosh=[2.6, 6.6, 14.6, 20.8, 25.2, 36.0, 47.2, 57.6, 79.7, 83.8, 99.3], swish_tr=[4.4, 8.6, 9.6, 12.9, 17.0, 18.9, 23.0, 33.4, 39.9, 43.0, 51.3, 54.5, 60.3, 64.2, 71.3, 76.7, 88.5, 91.4, 106.2, 114.4],
     choice=None),
+  # Cromìa: musica fantasy (arpa, flauto, archi morbidi) — mode = magic | tender | mystery | chase | grand
+  'cromia': dict(DUR=90.0, S=(79.9, 80.9), urg=79.89, final=88.75,
+    sections=[(0, 7.2, ['Dm', 'Bb', 'F', 'C'], dict(mode='mystery', vol=0.9)),
+              (7.2, 12.8, ['F', 'C', 'Dm', 'Bb'], dict(mode='magic', vol=0.85)),
+              (12.8, 20.4, ['F', 'C', 'Dm', 'Bb', 'F', 'C', 'Gm', 'C'], dict(mode='magic', vol=1.0)),
+              (20.4, 29.4, ['Bb', 'F', 'Gm', 'C', 'Bb', 'F', 'C', 'A'], dict(mode='tender', vol=0.9)),
+              (29.4, 36.3, ['Dm', 'Em7b5', 'Bb', 'A'], dict(mode='mystery', vol=0.95)),
+              (36.3, 46.8, ['Dm', 'Bb', 'Gm', 'A'], dict(mode='tender', vol=0.8)),
+              (46.8, 56.6, ['Dm', 'Bb', 'F', 'C', 'Gm', 'A'], dict(mode='chase', vol=1.0)),
+              (56.6, 66.4, ['Dm', 'Em7b5', 'Bb', 'A'], dict(mode='mystery', vol=0.95)),
+              (66.4, 76.4, ['Bb', 'F', 'Gm', 'Dm'], dict(mode='tender', vol=0.85)),
+              (76.4, 79.9, ['Dm', 'Bb', 'Gm', 'A'], dict(mode='grand', vol=1.0, cres=[1.0, 1.4]))],
+    chimes=[30.9, 37.2, 52.0, 58.4, 67.6, 77.0], whoosh=[7.2, 12.8, 20.4, 29.4, 36.3, 46.8, 56.6], swish_tr=[],
+    choice=dict(split=84.4, ab=87.1, comments=88.0, final=88.75)),
 }
 C = EPS[EP]; DUR = C['DUR']; N = int(SR * DUR); S0, S1 = C['S']
-rng = np.random.default_rng({'p2a': 11, 'g2a': 31, 'g2b': 37, 'chiave': 41, 'like': 53, 'likea': 59}.get(EP, 23))
+rng = np.random.default_rng({'p2a': 11, 'g2a': 31, 'g2b': 37, 'chiave': 41, 'like': 53, 'likea': 59, 'cromia': 61}.get(EP, 23))
 L = np.zeros(N); R = np.zeros(N); FX_L = np.zeros(N); FX_R = np.zeros(N)
 
 def tt(d): return np.arange(int(d * SR)) / SR
@@ -248,8 +262,77 @@ def anime_section(t0, t1, prog, mode='mystery', vol=1.0, cres=None, **_):
                 put2(L, R, celesta(mtof(m), 1.4, 0.7), t + i * ABEAT, 0.1 * cv, 0.3)
             put2(L, R, softsynth([mtof(root), mtof(root + 12)], dur, att=0.4, rel=0.8), t, 0.12 * cv, 0)
         t += bar; k += 1
+# ------------------------------------------------------------------ strumenti "fantasy" (solo cromia): arpa, flauto, archi morbidi
+FBEAT = 60 / 96
+def harp(f, vel=1.0, d=1.8):
+    t = tt(d); x = np.zeros_like(t)
+    for k, (a, dk) in enumerate([(1, 2.2), (0.5, 3.5), (0.28, 5), (0.14, 7), (0.07, 9)], 1):
+        x += a * np.sin(2 * np.pi * f * k * 1.0008 ** (k - 1) * t) * np.exp(-t * dk)
+    return lp(x * np.clip(t / 0.002, 0, 1), 5000) * vel * 0.5
+def flute(f, d=0.6, vel=1.0):
+    t = tt(d + 0.15); vib = 1 + 0.006 * np.sin(2 * np.pi * 5.2 * t) * np.clip((t - 0.15) / 0.2, 0, 1)
+    ph = 2 * np.pi * np.cumsum(f * vib) / SR
+    x = np.sin(ph) + 0.18 * np.sin(2 * ph) + 0.06 * np.sin(3 * ph)
+    x += bp(noise(d + 0.15), f * 0.8, f * 3) * 0.06
+    e = np.clip(t / 0.07, 0, 1) * np.clip((d + 0.15 - t) / 0.15, 0, 1)
+    return x * e * vel * 0.35
+def strings(freqs, d, att=0.6, rel=0.9):
+    t = tt(d + rel); e = env_adsr(len(t), att, 2, 0.9, rel, d); x = np.zeros_like(t)
+    for f in freqs:
+        for det in (-0.07, 0.0, 0.06):
+            ff = f * 2 ** (det / 12); ph = 2 * np.pi * np.cumsum(ff * (1 + 0.003 * np.sin(2 * np.pi * 5 * t + det * 40))) / SR + rng.random() * 6.28
+            for kk in range(1, 9):
+                if ff * kk > 9000: break
+                x += np.sin(kk * ph) / kk
+    return lp(x * e, 2200) / (len(freqs) * 3) * 0.7
+def bell(f, d=1.6, vel=1.0): t = tt(d); return (np.sin(2 * np.pi * f * t) + 0.4 * np.sin(2 * np.pi * f * 2.76 * t) * np.exp(-t * 4)) * np.exp(-t * 2.2) * np.clip(t / 0.002, 0, 1) * vel * 0.4
+MEL = rng.integers(0, 3, 400)
+def fairy_section(t0, t1, prog, mode='magic', vol=1.0, cres=None, **_):
+    bar = FBEAT * 4; t = t0; k = 0
+    while t < t1 - 0.05:
+        ch = CH[prog[k % len(prog)]]; dur = min(bar, t1 - t)
+        cv = vol * (1 if cres is None else np.interp(t, [t0, t1], cres))
+        root = ch[0]; tones = ch[1:4]
+        # archi morbidi (sempre)
+        sv = {'magic': 0.16, 'tender': 0.15, 'mystery': 0.18, 'chase': 0.17, 'grand': 0.24}[mode]
+        put2(L, R, strings([mtof(m - (12 if mode == 'mystery' else 0)) for m in tones], dur, att=0.5 if mode != 'mystery' else 1.0), t, sv * cv, -0.15)
+        put2(L, R, strings([mtof(root), mtof(root + 12)], dur, att=0.8), t + 0.01, 0.1 * cv, 0.15)
+        # arpa
+        if mode in ('magic', 'tender', 'grand'):
+            arp = [0, 1, 2, 3, 2, 1, 0, 1] if mode != 'tender' else [0, 1, 2, 3]
+            step = FBEAT / 2 if mode != 'tender' else FBEAT
+            for i in range(int(round(dur / step))):
+                m = [tones[0], tones[1], tones[2], tones[0] + 12][arp[i % len(arp)]] + 12
+                put2(L, R, harp(mtof(m), 0.9 if i % 2 == 0 else 0.7), t + i * step, 0.2 * cv, np.sin(i * 1.3) * 0.5)
+            put2(L, R, harp(mtof(root + 12), 1.0, 2.4), t, 0.2 * cv, 0)
+        if mode == 'chase':
+            for i in range(int(round(dur / (FBEAT / 4)))):
+                m = [tones[0], tones[2], tones[1], tones[2]][i % 4] + 12
+                put2(L, R, harp(mtof(m), 0.8 if i % 4 == 0 else 0.55, 0.9), t + i * FBEAT / 4, 0.16 * cv, np.sin(i * 1.7) * 0.5)
+            for b in range(4):
+                put2(L, R, pizz(mtof(root + (7 if b % 2 else 0)), 1.0, 0.6), t + b * FBEAT, 0.3 * cv, 0)
+                put2(L, R, thump(0.4, 70, 0.8), t + b * FBEAT, 0.18 * cv, 0)
+                put2(L, R, hat(0.6), t + b * FBEAT + FBEAT / 2, 0.08 * cv, 0.3)
+        if mode == 'mystery':
+            put2(L, R, drone(mtof(root - 12), dur + 0.5, 1.0), t, 0.06 * cv, 0)
+            if k % 2 == 0: put2(L, R, harp(mtof(tones[2] + 12), 0.7, 2.6), t + FBEAT, 0.16 * cv, 0.4)
+            if k % 2 == 1: put2(L, R, bell(mtof(tones[1] + 24), 2.0, 0.6), t + FBEAT * 2, 0.12 * cv, -0.4)
+        if mode == 'grand':
+            put2(L, R, timp(mtof(root - 12 if root > 36 else root), 0.9), t, 0.22 * cv, 0)
+            for b in range(8): put2(L, R, thump(0.3, 80, 0.5), t + b * FBEAT / 2, 0.08 * cv, 0)
+        # flauto: melodia sugli accordi
+        if mode in ('magic', 'tender', 'grand') or (mode == 'mystery' and k % 2 == 1):
+            rhythm = [1.5, 0.5, 1, 1] if mode in ('magic', 'grand') else [2, 2] if mode == 'tender' else [3, 1]
+            tt0 = t; up = [tones[0] + 12, tones[1] + 12, tones[2] + 12, tones[1] + 24]
+            for j, b in enumerate(rhythm):
+                if tt0 - t >= dur - 0.05: break
+                m = up[(MEL[(k * 4 + j) % 400] + j) % 4]
+                put2(L, R, flute(mtof(m), b * FBEAT * 0.92), tt0, (0.13 if mode != 'grand' else 0.16) * cv, 0.2)
+                tt0 += b * FBEAT
+        t += bar; k += 1
 _section_orig = section
 def section(t0, t1, prog, **o):
+    if EP == 'cromia': return fairy_section(t0, t1, prog, **({'mode': 'magic', 'vol': 0.8, 'cres': o.get('cres')} if 'mode' not in o else o))
     if EP == 'likea': return anime_section(t0, t1, prog, **({'mode': 'mystery', 'vol': 0.8} if 'mode' not in o else o))
     return _section_orig(t0, t1, prog, **o)
 
@@ -633,6 +716,63 @@ elif EP == 'giorno':
     fx(sparkle(6, 86), 62.7, 0.3, -0.3); fx(bellring(), 64.0, 0.45, 0.3)
     fx(pop(700), 66.45, 0.3, -0.3); fx(pop(760), 69.35, 0.3, 0.3)                    # nuvolette dei pensieri
     fx(sparkle(6, 88), 66.9, 0.25, -0.3); fx(swish(0.4), 72.9, 0.25)
+elif EP == 'cromia':
+    def chirp(f0=1400, d=0.16, up=1.0):      # versetto di Fiocco
+        t = tt(d); f = f0 * (1 + up * 0.5 * np.sin(np.pi * t / d)) * (1 + 0.04 * np.sin(2 * np.pi * 28 * t))
+        return np.sin(2 * np.pi * np.cumsum(f) / SR) * np.sin(np.pi * t / d) ** 0.7 * 0.35
+    def giggle(n=4, f0=1500):
+        out = np.zeros(int((n * 0.11 + 0.3) * SR))
+        for i in range(n): put(out, chirp(f0 * (1.1 - i * 0.05), 0.09, 0.6), i * 0.11)
+        return out
+    def hoot(): t = tt(0.5); return np.sin(2 * np.pi * np.cumsum(330 + 30 * np.sin(np.pi * t / 0.5)) / SR) * np.sin(np.pi * t / 0.5) ** 1.5 * 0.3
+    def hum(d=2.0, f=220):     # la sfera trema
+        t = tt(d); return (np.sin(2 * np.pi * f * t) + 0.5 * np.sin(2 * np.pi * f * 2.01 * t)) * (0.6 + 0.4 * np.sin(2 * np.pi * 16 * t)) * np.sin(np.pi * t / d) * 0.3
+    def rise(d=1.2, f0=300, f1=1400): t = tt(d); return np.sin(2 * np.pi * np.cumsum(np.geomspace(f0, f1, len(t))) / SR) * np.sin(np.pi * t / d) * 0.2
+    def fall(d=1.0, f0=1400, f1=300): t = tt(d); return np.sin(2 * np.pi * np.cumsum(np.geomspace(f0, f1, len(t))) / SR) * np.sin(np.pi * t / d) * 0.18
+    def breath(d=1.4): t = tt(d); return lp(bp(noise(d), 200, 1500), 900) * np.sin(np.pi * t / d) ** 2 * 0.5
+    def drawlight(a, b):        # scintillio continuo mentre Leo disegna con la luce
+        t = a
+        while t < b: fx(sparkle(4, 86 + int(8 * (t - a) / max(0.1, b - a))), t, 0.32, np.sin(t * 5) * 0.4); t += 0.18
+        fx(rise(b - a + 0.2, 500, 1600), a, 0.25)
+    # gancio
+    fx(breath(2.0), 0.0, 0.35); fx(sparkle(6, 84), 0.6, 0.3, 0.4); fx(hum(1.6, 262), 2.8, 0.25)
+    # armadio: cigolio + scintillio magico, caduta e atterraggio
+    fx(creak(0.9), 7.8, 0.45, 0.2); fx(sparkle(12, 84), 8.3, 0.4); fx(rise(1.0, 400, 1200), 8.2, 0.25)
+    fx(whoosh(1.5), 9.4, 0.6); fx(pop(300), 11.35, 0.5); fx(sparkle(8, 88), 11.4, 0.3)
+    # Cromìa e Fiocco
+    fx(sparkle(10, 90), 13.0, 0.3, -0.3); fx(chirp(1500, 0.18), 15.6, 0.5, 0.4); fx(chirp(1700, 0.14, 1.4), 16.35, 0.5, 0.2)
+    fx(pop(700), 16.5, 0.3); fx(giggle(5), 16.7, 0.5, 0.3); fx(giggle(4, 1600), 18.2, 0.45, -0.3); fx(giggle(5, 1400), 19.4, 0.45, 0.3)
+    # Orsolo atterra
+    for i in range(6): fx(flap(), 20.45 + i * 0.13, 0.5, 0.4)
+    fx(hoot(), 21.25, 0.35, 0.3)
+    # il Dito di Luce: ponte
+    drawlight(23.3, 24.6); fx(bell(mtof(84), 1.6), 24.6, 0.5); fx(sparkle(14, 88), 24.65, 0.4); fx(chirp(1600, 0.2), 25.1, 0.4, -0.2)
+    fx(fall(0.6, 1600, 900), 28.0, 0.2); fx(sparkle(10, 80), 28.5, 0.35); fx(fall(0.8, 1200, 400), 28.6, 0.25)
+    # la nebbia arriva
+    fx(swish(2.0), 29.5, 0.55, -0.4); fx(breath(2.0), 30.0, 0.5); fx(chirp(1800, 0.12, 1.5), 32.2, 0.35, 0.4); fx(chirp(1900, 0.12, 1.5), 32.45, 0.3, -0.4)
+    fx(chirp(1300, 0.2, -0.6), 32.9, 0.45, 0.3); fx(swish(1.2), 33.7, 0.3)
+    # il libro di Orsolo
+    fx(hiss(0.5), 36.8, 0.35); fx(swish(0.4), 37.1, 0.3); fx(hoot(), 36.5, 0.2, 0.3)
+    fx(sparkle(8, 86), 41.4, 0.35, -0.4); fx(sparkle(8, 80), 44.6, 0.35, 0.4)
+    # corsa sul ponte che si sgretola
+    t = 46.9
+    while t < 49.0: fx(step(0.7), t, 0.4, 0.1); t += 0.23
+    for a in (47.2, 47.6, 47.9, 48.3, 48.6): fx(clink(), a, 0.45, -0.5)
+    fx(chirp(1600, 0.14, 1.2), 47.5, 0.35, 0.4)
+    drawlight(49.4, 50.3); fx(bell(mtof(81), 1.4), 50.3, 0.45); fx(sparkle(10, 86), 50.35, 0.35)
+    for i in range(4): fx(step(0.6), 50.65 + i * 0.17, 0.4, 0.1)
+    fx(whoosh(0.9), 51.5, 0.5, 0.5); drawlight(51.75, 52.25); fx(bell(mtof(88), 1.4), 52.25, 0.45)
+    fx(thump(0.6, 60, 1.0), 52.4, 0.5); fx(sparkle(12, 84), 52.45, 0.4); fx(swish(1.2), 52.5, 0.4, 0.4)
+    fx(breath(1.0), 54.2, 0.3); fx(breath(1.0), 55.2, 0.25)
+    # la torre
+    fx(hum(2.4, 196), 59.0, 0.4); fx(hum(2.4, 196), 61.4, 0.3); fx(breath(2.4), 61.5, 0.55); fx(swish(2.0), 61.6, 0.35)
+    fx(chirp(1200, 0.25, -0.7), 64.6, 0.35, 0.3)
+    # Nebbio, la lacrima, la mano
+    def drop(f=1400): d = 0.25; t = tt(d); fr = f * (1 + 0.8 * np.exp(-t * 30)); return np.sin(2 * np.pi * np.cumsum(fr) / SR) * np.exp(-t * 18) * 0.4
+    fx(drop(1200), 72.1, 0.35); fx(chirp(1300, 0.22, 0.4), 74.6, 0.4, -0.3); fx(sparkle(6, 90), 74.7, 0.3)
+    # 3%
+    fx(hum(1.8, 233), 76.4, 0.5); fx(bass_hit() * 0.6, 76.45, 0.5); fx(hum(1.6, 247), 78.2, 0.4); fx(sparkle(6, 92), 78.4, 0.3)
+
 else:
     fx(sparkle(8, 86), 1.6, 0.35)                                                  # "Nerino"
     t = 0.7

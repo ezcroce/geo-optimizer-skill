@@ -35,6 +35,9 @@ Tutto è disegnato via codice (Canvas 2D), frame per frame, con rendering determ
 | `leo-like-animato-serie.mp4` | **Versione animata con il design della serie**: stessa regia, doppiaggio e musica della versione animata, ma con i personaggi e gli sfondi originali di `leo-like.mp4`, 119,7 s |
 | `leo-like-animato-serie-copertina.png` | Copertina della versione animata con il design della serie |
 | `13-leo-like-animato-serie.md` | Scene, personaggi e rendering della versione animata con il design della serie |
+| `cromia-ultimo-colore.mp4` | **Nuova storia della serie di Leo**: "Leo e l'ultimo colore" (Cromìa, Fiocco, Orsolo, la Nebbia Grigia, il Dito di Luce), 90 s |
+| `cromia-ultimo-colore-copertina.png` | Copertina dell'episodio |
+| `14-cromia-ultimo-colore.md` | Copione, scelte A/B e testi di pubblicazione |
 
 ## Struttura
 - `stage.html` — pagina di rendering (`?m=video`, `?m=sheet`, `?m=thumb`, `&play=1` per l'anteprima live).
@@ -98,6 +101,8 @@ python vo_fx.py likea && python asr_p2.py likea && python build_p2.py likea && p
 M=likea FPS=24 node render.mjs video /tmp/fa   # versione anime · copertina: M=thumb_likea node render.mjs thumb out.png
 M=likeb FPS=24 node render.mjs video /tmp/fb   # versione animata (stesso audio di likea) · copertina: M=thumb_likeb node render.mjs thumb out.png
 M=likec FPS=24 node render.mjs video /tmp/fc   # versione animata con il design della serie (stesso audio di likea) · copertina: M=thumb_likec node render.mjs thumb out.png
+python vo_fx.py cromia && python asr_p2.py cromia && python build_p2.py cromia && python audio_p2.py cromia
+M=cromia FPS=24 node render.mjs video /tmp/fK   # Leo e l'ultimo colore · copertina: M=thumb_cromia node render.mjs thumb out.png
 ```
 Anteprima live: `stage.html?m=g2a&play=1` e `stage.html?m=g2b&play=1`.
 

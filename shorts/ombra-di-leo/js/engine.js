@@ -82,11 +82,11 @@ export function createVideo(cfg) {
     ctx.fillStyle = 'rgba(255,255,255,0.35)'; ctx.fill(ellipse(-36, -54, 44, 22, -0.5));
     E.txt(ctx, letter, 0, 50, { size: 150, lw: 12, stroke: '#2a1640' });
     ctx.restore();
-    E.txt(ctx, label, x, y + 175, { size: label.length > 10 ? 46 : 54, lw: 11, a: inK > 0.5 ? 1 : 0 });
+    const L2 = label.split('\n'); L2.forEach((l, i) => E.txt(ctx, l, x, y + 175 + i * 54, { size: L2.length > 1 || label.length > 10 ? 46 : 54, lw: 11, a: inK > 0.5 ? 1 : 0 }));
   }
   /** o: { A: {label, panel(ctx, gt, x, y, w, h)}, B: {...}, abAt, commentsAt, finalAt } */
   E.choiceShot = (t0, o) => E.shot(t0, DUR, 'whoosh', (ctx, gt) => {
-    const top = 300, h = 1000;
+    const top = o.top ?? 300, h = o.h ?? 1000, FY = o.finalY ?? 1560;
     const inA = easeOut(E.seg(gt, t0, t0 + 0.4)), inB = easeOut(E.seg(gt, t0 + 0.1, t0 + 0.5));
     const g = ctx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#2a1a55'); g.addColorStop(1, '#120a26'); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
     const clip = (x, w, fn) => { ctx.save(); ctx.beginPath(); ctx.rect(x, top, w, h); ctx.clip(); fn(); ctx.restore(); };
@@ -113,9 +113,9 @@ export function createVideo(cfg) {
     }
     const e = smooth(E.seg(gt, o.finalAt, o.finalAt + 0.4));
     if (e > 0) {
-      E.txt(ctx, 'VINCE LA SCELTA', 540, 1560, { size: 74, a: e, fill: YEL, lw: 13 });
-      E.txt(ctx, 'CON PIÙ VOTI!', 540, 1645, { size: 74, a: e, fill: YEL, lw: 13 });
-      E.txt(ctx, 'Nel prossimo video scopri cosa succede.', 540, 1730, { size: 44, font: 'Fredoka', weight: 700, a: e * smooth(E.seg(gt, o.finalAt + 0.6, o.finalAt + 1.0)), lw: 9 });
+      E.txt(ctx, 'VINCE LA SCELTA', 540, FY, { size: 74, a: e, fill: YEL, lw: 13 });
+      E.txt(ctx, 'CON PIÙ VOTI!', 540, FY + 85, { size: 74, a: e, fill: YEL, lw: 13 });
+      E.txt(ctx, 'Nel prossimo video scopri cosa succede.', 540, FY + 170, { size: 44, font: 'Fredoka', weight: 700, a: e * smooth(E.seg(gt, o.finalAt + 0.6, o.finalAt + 1.0)), lw: 9 });
     }
   });
 

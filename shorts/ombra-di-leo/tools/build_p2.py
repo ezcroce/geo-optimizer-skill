@@ -95,6 +95,25 @@ EP = {
     ('leo', 'leo', "Posso dargli il minuto del gol più bello, oppure il minuto in cui Fuffi ha parlato per la prima volta. Cosa faccio? Scrivi A o B nei commenti.", 1.9),
  ], YEL={'risposto', 'orologio', 'minuscolo', 'tempo', "d'oro", 'mancava', 'minuto', 'gol', 'nonna', 'parlato', 'più', 'cuore', 'nove', 'commenti', 'barba', 'lente'},
     BLU={'campanella', 'magica', 'custode'}, POP={'risposto', 'minuscolo', 'tempo', "d'oro", 'minuto', 'gol', 'nonna', 'parlato', 'cuore', 'nove', 'commenti', 'a', 'b', 'campanella', 'custode'}),
+ 'cromia': dict(dur=90.0, tail=0, lines=[
+    ('leo', 'leo', "In questo mondo è rimasto un solo colore. E tra pochi minuti sparirà. Io sono l'unico che può salvarlo.", '@0.25'),
+    ('narr', 'narr', "Tutto è cominciato quando Leo ha aperto l'armadio sbagliato.", '@7.4'),
+    ('narr', 'narr', "Era Cromìa, il mondo dove ogni colore è vivo. E Fiocco era il suo primo amico.", '@13.2'),
+    ('orsolo', 'orsolo', "Leo, indica l'aria.", '@20.6'),
+    ('orsolo', 'orsolo', "Hai il Dito di Luce. Tutto ciò che disegni diventa vero. Ma solo per poco.", '@23.6'),
+    ('narr', 'narr', "La Nebbia Grigia aveva già spento quasi tutto. Restava solo il giallo della Torre del Sole.", '@29.7'),
+    ('orsolo', 'orsolo', "Ci sono due modi per salvare il giallo. Ma ognuno ha un prezzo.", '@36.6'),
+    ('orsolo', 'orsolo', "Donare il giallo della tua felpa alla Torre. Oppure dividere la sua luce con la Nebbia.", 0.6),
+    ('narr', 'narr', "Ogni disegno costava a Leo un po' di energia. E il tempo scorreva.", '@50.4'),
+    ('narr', 'narr', "In cima alla Torre, il Sole tremava. E davanti a Leo… la Nebbia si alzò. Enorme, ma silenziosa.", '@57.6'),
+    ('nebbio', 'nebbio', "Io non voglio spegnere il mondo. Voglio solo un colore mio. Nessuno me ne ha mai dato uno.", '@66.6'),
+    ('narr', 'narr', "Leo abbassò il braccio. Ora aveva capito.", 0.6),
+    ('narr', 'narr', "Tre per cento. Un solo tentativo.", '@76.6'),
+    ('leo', 'leo', "Il problema è uno: il giallo sta per spegnersi. Ho due soluzioni. Cosa faccio? Scrivi A o B nei commenti.", '@81.0'),
+ ], YEL={'colore', 'minuti', 'sparirà', 'salvarlo', "l'unico", 'armadio', 'sbagliato.', 'sbagliato', 'cromìa', 'vivo', 'amico', 'dito', 'luce', 'vero', 'poco', 'giallo',
+         'sole', 'modi', 'prezzo', 'felpa', 'energia', 'scorreva', 'tremava', 'silenziosa', 'mio', 'capito', 'tentativo', 'soluzioni', 'commenti', 'spegnersi', 'torre', 'disegni', 'cento.', 'cento', "l'aria"},
+    BLU={'nebbia', 'grigia', 'fiocco', 'spento'}, POP={'colore', 'sparirà', "l'unico", 'sbagliato', 'cromìa', 'amico', 'luce', 'vero', 'poco', 'giallo', 'modi', 'prezzo',
+         'energia', 'scorreva', 'silenziosa', 'mio', 'capito', 'tentativo', 'soluzioni', 'commenti', 'a', 'b', 'nebbia', 'cento'}),
  'chiave': dict(dur=90.0, tail=4.7, lines=[
     ('narr', 'narr', "Oggi tutti ricevono una chiave speciale. E la mia non brilla.", '@0.15'),
     ('narr', 'narr', "Nel villaggio di Aurora, oggi è il Giorno delle Chiavi. Tutti scoprono il loro potere. Una vola, una canta, una cambia i colori, e una accende il fuoco gentile.", 0.8),
@@ -186,7 +205,7 @@ def asr_tokens(ws):
     for w, a, b in ws:
         if w.startswith("'") and out: out[-1] = [out[-1][0] + w, out[-1][1], b]      # "l 'ombra" -> "l'ombra"
         else: out.append([w, a, b])
-    fix = {'sophia': 'sofia', 'tomaso': 'tommaso', 'tombaso': 'tommaso', '8': 'otto', '7': 'sette', 'tocco': 'toccò', 'serota': 'rotta', 'sé': 'se', 'gola': 'gol', 'apri': 'aprì', 'torno': 'tornò', 'intasca': 'tasca', 'etermità': 'eternità', "dell'etermità": "dell'eternità", 'mille': '1000', 'fugì': 'fuggì'}
+    fix = {'sophia': 'sofia', 'tomaso': 'tommaso', 'tombaso': 'tommaso', '8': 'otto', '7': 'sette', 'tocco': 'toccò', 'serota': 'rotta', 'sé': 'se', 'gola': 'gol', 'apri': 'aprì', 'torno': 'tornò', 'intasca': 'tasca', 'etermità': 'eternità', "dell'etermità": "dell'eternità", 'mille': '1000', 'fugì': 'fuggì', 'cromia': 'cromìa', 'indicalaria': "l'aria"}
     res = []
     i = 0
     while i < len(out):
@@ -246,7 +265,7 @@ def main():
             if norm(w[0]) in cfg['POP']: print(f"      {w[0]:>14s} {s['at'] + w[1] - s['c0']:6.2f}")
     print('DUR', dur)
     if plan: return
-    N = int(SR * dur); full = np.zeros(N, np.float32); spk = {k: np.zeros(N, np.float32) for k in ('leo', 'narr', 'nonna', 'ombra', 'fuffi', 'custode', 'mia', 'sindaco', 'mago', 'figura', 'sistema')}
+    N = int(SR * dur); full = np.zeros(N, np.float32); spk = {k: np.zeros(N, np.float32) for k in ('leo', 'narr', 'nonna', 'ombra', 'fuffi', 'custode', 'mia', 'sindaco', 'mago', 'figura', 'sistema', 'orsolo', 'nebbio')}
     words, lines = [], []
     for s in segs:
         x, sr = load(os.path.join(ROOT, 'audio', ep, 'vo', s['clip'] + '.wav')); assert sr == SR

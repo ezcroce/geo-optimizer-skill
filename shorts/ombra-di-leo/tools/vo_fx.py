@@ -1,0 +1,21 @@
+# Effetti sulle voci registrate: audio/<ep>/raw/*.wav -> audio/<ep>/vo/*.wav (44,1 kHz mono)
+#   narr: un po' più veloce · figura: più grave + eco · sistema: robotico (chorus metallico + tremolo) e più veloce
+# Uso: python vo_fx.py likea
+import os, subprocess, sys
+HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(HERE)
+FF = os.environ.get('FFMPEG', '/tmp/ffmpeg')
+FX = {
+    'likea': {
+        'narr': 'atempo=1.13,acompressor=threshold=-18dB:ratio=3:attack=5:release=80,volume=1.1',
+        'leo': 'acompressor=threshold=-18dB:ratio=2.5:attack=5:release=80',
+        'mago': 'aecho=0.85:0.5:60:0.18',
+        'figura': 'asetrate=44100*0.8,aresample=44100,atempo=1.35,lowshelf=g=5:f=160,aecho=0.8:0.75:140|300:0.38|0.22,volume=1.25',
+        'sistema': 'highpass=f=200,lowpass=f=7200,chorus=0.7:0.9:6|11:0.5|0.4:0.5|0.8:1.2|1.8,tremolo=f=55:d=0.22,atempo=1.3,volume=1.3',
+    },
+}
+ep = sys.argv[1]
+src = os.path.join(ROOT, 'audio', ep, 'raw'); dst = os.path.join(ROOT, 'audio', ep, 'vo'); os.makedirs(dst, exist_ok=True)
+for name, flt in FX[ep].items():
+    subprocess.run([FF, '-loglevel', 'error', '-y', '-i', os.path.join(src, name + '.wav'), '-af', 'aresample=44100,' + flt, '-ar', '44100', '-ac', '1',
+                    os.path.join(dst, name + '.wav')], check=True)
+    print('ok', name)

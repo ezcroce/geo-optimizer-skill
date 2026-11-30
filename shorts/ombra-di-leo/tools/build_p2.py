@@ -145,6 +145,37 @@ EP = {
     BLU={'sistema', 'energia', "dell'eternità", 'eternità', 'missione', 'abilità', 'attivato', 'speciale', 'sbloccata', 'sbloccato', 'raggiunti', 'attenzione', 'presenza', 'rilevata', 'impossibile.'},
     POP={'vivo', 'magia', 'ombra', "d'ombra", 'nessun', "dell'eternità", 'eternità', 'pericolo', 'aiutiamolo', '100', '500', '999', '1000', '50', 'like', 'fuoco', 'celeste', 'mostri', 'nero',
          'sistema', 'attivato', 'missione', 'sbloccata', 'sbloccato', 'attenzione', 'commenti', 'follower', 'seguici', 'paura', 'grandi'}),
+ 'likea': dict(dur=None, tail=3.9, lines=[
+    ('narr', 'narr', "In un mondo dove tutti nascono con un potere magico… esisteva un ragazzo che non avrebbe dovuto nemmeno essere vivo.", '@0.3'),
+    ('leo', 'leo', "Ti prego… brilla…", 0.55),
+    ('mago', 'mago', "Impossibile… questo ragazzo non possiede alcuna magia!", 0.75),
+    ('narr', 'narr', "Quella notte, Leo fuggì da solo nella foresta. Ma qualcosa lo stava seguendo.", 0.85),
+    ('leo', 'leo', "Chi… chi c'è?!", 0.5),
+    ('narr', 'narr', "Una creatura d'ombra. E Leo non aveva nessun potere.", 0.55),
+    ('sistema', 'sistema', "Sistema attivato. Potere speciale: Energia dell'Eternità.", 0.85),
+    ('sistema', 'sistema', "Il tuo potere cresce attraverso l'energia generata dagli altri.", 0.75),
+    ('leo', 'leo', "Cosa? Che cosa significa?", 0.35),
+    ('sistema', 'sistema', "Missione speciale. Ottieni 100 like per sbloccare la prima abilità.", 0.55),
+    ('narr', 'narr', "Leo è in pericolo! Se non diventa più forte, questa potrebbe essere la sua ultima notte. Aiutiamolo!", 0.35),
+    ('sistema', 'sistema', "100 like raggiunti. Nuova abilità sbloccata: Palla di fuoco.", 1.35),
+    ('leo', 'leo', "Palla… di… FUOCO!", 0.35),
+    ('narr', 'narr', "Leo pensò di essere salvo. Ma dalla foresta uscirono altri tre mostri, ancora più grandi.", 1.35),
+    ('sistema', 'sistema', "Nuova missione. Raggiungi 500 like per sbloccare il livello 2.", 0.45),
+    ('narr', 'narr', "Aspettate! Non basta ancora! Leo ha bisogno di altri like, commenti e nuovi follower!", 0.35),
+    ('sistema', 'sistema', "500 like raggiunti. Livello 2 sbloccato. Nuova abilità: Fulmine celeste.", 1.35),
+    ('leo', 'leo', "Fulmine… CELESTE!", 0.35),
+    ('narr', 'narr', "Poi, all'improvviso, il cielo diventò nero.", 1.35),
+    ('sistema', 'sistema', "Attenzione. Presenza rilevata. Livello del nemico: 999.", 0.75),
+    ('leo', 'leo', "Livello… 999?!", 0.35),
+    ('figura', 'figura', "Finalmente… ti ho trovato… portatore dell'Energia dell'Eternità.", 0.75),
+    ('sistema', 'sistema', "Missione impossibile. Raggiungi 1000 like, 100 commenti e 50 nuovi follower per sbloccare il tuo prossimo potere.", 0.75),
+    ('narr', 'narr', "Riusciremo a salvare Leo? Lascia un like, scrivi nei commenti quale potere dovrebbe sbloccare, e seguici per continuare la sua avventura!", 0.4),
+    ('leo', 'leo', "Non ho paura di te.", 0.45),
+ ], YEL={'magico', 'vivo', 'magia!', 'magia', 'ombra', "d'ombra", 'potere', 'nessun', 'pericolo!', 'pericolo', 'ultima', 'notte', 'aiutiamolo', '100', '500', '999', '1000', '50', 'like',
+         'commenti', 'follower', 'fuoco', 'celeste', 'livello', '2', 'tre', 'mostri', 'nero', 'salvare', 'seguici', 'paura', 'salvo', 'grandi', 'avventura', 'brilla', 'adesso'},
+    BLU={'sistema', 'energia', "dell'eternità", 'eternità', 'missione', 'abilità', 'attivato', 'speciale', 'sbloccata', 'sbloccato', 'raggiunti', 'attenzione', 'presenza', 'rilevata', 'impossibile.'},
+    POP={'vivo', 'magia', 'ombra', "d'ombra", 'nessun', "dell'eternità", 'eternità', 'pericolo', 'aiutiamolo', '100', '500', '999', '1000', '50', 'like', 'fuoco', 'celeste', 'mostri', 'nero',
+         'sistema', 'attivato', 'missione', 'sbloccata', 'sbloccato', 'attenzione', 'commenti', 'follower', 'seguici', 'paura', 'grandi', 'brilla', 'adesso'}),
 }
 # il silenzio di 1 s prima della scelta finale: l'ultima battuta di Leo parte 1.9 s dopo la precedente (la musica si ferma nel mezzo)
 
@@ -155,7 +186,7 @@ def asr_tokens(ws):
     for w, a, b in ws:
         if w.startswith("'") and out: out[-1] = [out[-1][0] + w, out[-1][1], b]      # "l 'ombra" -> "l'ombra"
         else: out.append([w, a, b])
-    fix = {'sophia': 'sofia', 'tomaso': 'tommaso', 'tombaso': 'tommaso', '8': 'otto', '7': 'sette', 'tocco': 'toccò', 'serota': 'rotta', 'sé': 'se', 'gola': 'gol', 'apri': 'aprì', 'torno': 'tornò', 'intasca': 'tasca', 'etermità': 'eternità', "dell'etermità": "dell'eternità"}
+    fix = {'sophia': 'sofia', 'tomaso': 'tommaso', 'tombaso': 'tommaso', '8': 'otto', '7': 'sette', 'tocco': 'toccò', 'serota': 'rotta', 'sé': 'se', 'gola': 'gol', 'apri': 'aprì', 'torno': 'tornò', 'intasca': 'tasca', 'etermità': 'eternità', "dell'etermità": "dell'eternità", 'mille': '1000', 'fugì': 'fuggì'}
     res = []
     i = 0
     while i < len(out):

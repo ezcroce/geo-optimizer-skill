@@ -94,9 +94,25 @@ EPS = {
               (101.6, 117.0, ['Dm', 'Bb', 'Gm', 'A'], dict(vol=1.0, div=4, bright=0.5, cres=[0.8, 1.6]))],
     chimes=[], whoosh=[4.0, 12.6, 20.0, 36.3, 55.8, 83.5, 101.6], swish_tr=[6.8, 10.3, 15.8, 18.0, 30.0, 33.8, 41.0, 43.7, 46.8, 50.0, 58.0, 60.9, 63.0, 67.0, 70.2, 77.6, 80.4, 86.9, 89.1, 92.4, 95.1, 98.3, 106.4, 114.8],
     choice=None),
+  # versione anime: colonna sonora epica (archi in ostinato, ottoni, coro, tamburi) — mode = epic | build | mystery | calm
+  'likea': dict(DUR=119.7, S=(115.95, 116.35), urg=115.94, final=118.0,
+    sections=[(0, 6.5, ['Dm', 'Bb', 'F', 'C'], dict(mode='epic', vol=0.9, cres=[0.85, 1.1])),
+              (6.5, 13.6, ['Dm', 'Em7b5', 'Bb', 'A'], dict(mode='mystery', vol=0.8)),
+              (13.6, 20.8, ['Dm', 'Bb', 'Em7b5', 'A'], dict(mode='mystery', vol=0.9)),
+              (20.8, 25.2, ['Dm', 'Em7b5', 'Gm', 'A'], dict(mode='epic', vol=1.0, cres=[1.0, 1.3])),
+              (25.2, 36.0, ['F', 'C', 'Dm', 'Bb'], dict(mode='calm', vol=0.8)),
+              (36.0, 47.2, ['Dm', 'Bb', 'Gm', 'A'], dict(mode='build', vol=0.9, cres=[0.75, 1.35])),
+              (47.2, 54.4, ['F', 'C', 'Dm', 'Bb', 'Gm', 'A'], dict(mode='epic', vol=1.0)),
+              (54.4, 56.6, ['F', 'C'], dict(mode='calm', vol=0.7)),
+              (56.6, 64.2, ['Dm', 'Em7b5', 'Gm', 'A'], dict(mode='build', vol=1.0, cres=[0.9, 1.3])),
+              (64.2, 79.6, ['Dm', 'Bb', 'F', 'C', 'Gm', 'A', 'Dm', 'A'], dict(mode='epic', vol=1.0, cres=[0.85, 1.4])),
+              (79.6, 99.3, ['Dm', 'Em7b5', 'Bb', 'A'], dict(mode='mystery', vol=1.0)),
+              (99.3, 115.95, ['Dm', 'Bb', 'Gm', 'A'], dict(mode='epic', vol=1.0, cres=[0.8, 1.5]))],
+    chimes=[], whoosh=[2.6, 6.6, 14.6, 20.8, 25.2, 36.0, 47.2, 57.6, 79.7, 83.8, 99.3], swish_tr=[4.4, 8.6, 9.6, 12.9, 17.0, 18.9, 23.0, 33.4, 39.9, 43.0, 51.3, 54.5, 60.3, 64.2, 71.3, 76.7, 88.5, 91.4, 106.2, 114.4],
+    choice=None),
 }
 C = EPS[EP]; DUR = C['DUR']; N = int(SR * DUR); S0, S1 = C['S']
-rng = np.random.default_rng({'p2a': 11, 'g2a': 31, 'g2b': 37, 'chiave': 41, 'like': 53}.get(EP, 23))
+rng = np.random.default_rng({'p2a': 11, 'g2a': 31, 'g2b': 37, 'chiave': 41, 'like': 53, 'likea': 59}.get(EP, 23))
 L = np.zeros(N); R = np.zeros(N); FX_L = np.zeros(N); FX_R = np.zeros(N)
 
 def tt(d): return np.arange(int(d * SR)) / SR
@@ -158,6 +174,84 @@ def section(t0, t1, prog, vol=1.0, bright=0.25, pizz_pat=(0, 2, 1, 3), div=2, ba
             for i, m in enumerate([ch[4] + 12, ch[3] + 12, ch[2] + 12]): put2(L, R, celesta(mtof(m), 1.4, 0.6), t + i * BEAT * 1.33, 0.08 * cv, 0.3)
         t += bar; k += 1
 
+
+# ------------------------------------------------------------------ strumenti "anime" (solo likea)
+ABEAT = 60 / 140
+def saw(f, t, nh=10, tilt=0.0):
+    x = np.zeros_like(t)
+    for k in range(1, nh + 1):
+        if f * k > 9000: break
+        x += np.sin(2 * np.pi * f * k * t) / k * np.exp(-tilt * k * t)
+    return x
+def ostin(f, vel=1.0, d=0.2):          # archi in staccato
+    t = tt(d); e = np.clip(t / 0.006, 0, 1) * np.exp(-t * 9)
+    return saw(f, t, 8) * e * vel * 0.5
+def brass(freqs, d=0.9, vel=1.0):      # colpo di ottoni: attacco brillante che si scurisce
+    t = tt(d); e = np.clip(t / 0.02, 0, 1) * np.exp(-t * 2.2) * np.clip((d - t) / 0.1, 0, 1); x = np.zeros_like(t)
+    for f in freqs:
+        for det in (-0.06, 0.06): x += saw(f * 2 ** (det / 12), t, 12, 2.0)
+    return lp(x * e, 3500) * vel / len(freqs) * 0.6
+FORM = [(750, 130, 1.0), (1150, 160, 0.55), (2600, 260, 0.22)]
+def choir(freqs, d, att=0.5, rel=0.8, vowel=FORM):   # coro "aah": armoniche pesate dalle formanti, vibrato
+    t = tt(d + rel); e = env_adsr(len(t), att, 2, 0.9, rel, d); x = np.zeros_like(t)
+    for f0 in freqs:
+        for v in range(3):
+            f = f0 * 2 ** ((v - 1) * 0.1 / 12); vib = 1 + 0.004 * np.sin(2 * np.pi * (5 + v * 0.4) * t + v)
+            ph = 2 * np.pi * np.cumsum(f * vib) / SR
+            for k in range(1, 40):
+                fk = f * k
+                if fk > 4500: break
+                g = sum(w * np.exp(-((fk - c) / bw) ** 2) for c, bw, w in vowel) + 0.02 / k
+                x += np.sin(k * ph) * g
+    return x * e / (len(freqs) * 3) * 0.9
+def snare(vel=1.0): d = 0.25; t = tt(d); return (bp(noise(d), 1200, 8000) * np.exp(-t * 16) * 0.8 + np.sin(2 * np.pi * 190 * t) * np.exp(-t * 30) * 0.5) * vel
+def timp(f=55, vel=1.0): d = 1.4; t = tt(d); return (np.sin(2 * np.pi * f * t) + 0.4 * np.sin(2 * np.pi * f * 1.5 * t)) * np.exp(-t * 2.6) * np.clip(t / 0.004, 0, 1) * vel
+def hat(vel=1.0): d = 0.06; t = tt(d); return bp(noise(d), 6000, 12000) * np.exp(-t * 70) * vel * 0.5
+def taikoA(vel=1.0): x = thump(0.9, 56, 1.3); n = lp(noise(0.3), 320) * np.exp(-tt(0.3) * 18) * 0.7; x[:len(n)] += n; return x * vel
+def anime_section(t0, t1, prog, mode='mystery', vol=1.0, cres=None, **_):
+    bar = ABEAT * 4; t = t0; k = 0
+    while t < t1 - 0.05:
+        ch = CH[prog[k % len(prog)]]; dur = min(bar, t1 - t)
+        cv = vol * (1 if cres is None else np.interp(t, [t0, t1], cres))
+        root = ch[0]; tones = ch[1:4]
+        if mode in ('epic', 'build', 'calm'):        # coro sostenuto
+            c = choir([mtof(m) for m in tones], dur, att=0.3 if mode == 'epic' else 0.6, rel=0.6)
+            put2(L, R, c, t, (0.22 if mode == 'epic' else 0.16) * cv, -0.2); put2(L, R, c, t + 0.011, 0.14 * cv, 0.3)
+        if mode == 'mystery':                         # coro basso e scuro + drone
+            c = choir([mtof(m - 12) for m in tones[:2]], dur, att=1.0, rel=1.0, vowel=[(500, 120, 1.0), (900, 140, 0.4), (2400, 250, 0.1)])
+            put2(L, R, c, t, 0.2 * cv, 0); put2(L, R, drone(mtof(root - 12), dur + 0.5, 1.0), t, 0.07 * cv, 0)
+            if k % 2 == 0: put2(L, R, celesta(mtof(tones[2] + 12), 2.0, 0.7), t + ABEAT, 0.07 * cv, 0.4)
+            if k % 2 == 1: put2(L, R, timp(mtof(root - 12 if root > 36 else root), 0.7), t, 0.18 * cv, 0)
+        if mode in ('epic', 'build'):                 # archi in ostinato a sedicesimi
+            pat = [0, 2, 1, 2, 0, 2, 1, 2, 0, 2, 1, 2, 0, 1, 2, 1] if mode == 'epic' else [0, 1, 2, 1] * 4
+            st16 = ABEAT / 4
+            for i in range(int(round(dur / st16))):
+                m = tones[pat[i % len(pat)]] - (0 if mode == 'epic' else 12)
+                put2(L, R, ostin(mtof(m), 1.0 if i % 4 == 0 else 0.65), t + i * st16, 0.12 * cv, np.sin(i * 1.3) * 0.35)
+            for i in range(int(round(dur / (ABEAT / 2)))):   # basso pulsante a ottavi
+                put2(L, R, ostin(mtof(root), 1.0, 0.25) + lp(ostin(mtof(root - 12), 1.0, 0.25), 400), t + i * ABEAT / 2, 0.16 * cv, 0)
+        if mode == 'epic':                            # ottoni + batteria completa
+            put2(L, R, brass([mtof(m) for m in [root + 12] + tones[:2]], 1.1), t, 0.3 * cv, -0.15)
+            put2(L, R, brass([mtof(m) for m in tones[1:]], 0.5), t + ABEAT * 2.5, 0.18 * cv, 0.2)
+            for b in range(4):
+                put2(L, R, taikoA(1.0 if b % 2 == 0 else 0.6), t + b * ABEAT, 0.42 * cv, -0.1)
+                if b % 2: put2(L, R, snare(), t + b * ABEAT, 0.22 * cv, 0.1)
+                put2(L, R, hat(), t + b * ABEAT + ABEAT / 2, 0.14 * cv, 0.4)
+            if k % 4 == 3:                            # rullata di tamburi a fine frase
+                for i in range(6): put2(L, R, taikoA(0.5 + i * 0.1), t + ABEAT * 2.5 + i * ABEAT / 4, 0.3 * cv, np.sin(i) * 0.4)
+        if mode == 'build':                           # timpani + taiko in crescendo
+            put2(L, R, timp(mtof(root - 12 if root > 36 else root), 1.0), t, 0.25 * cv, 0)
+            put2(L, R, taikoA(0.8), t + ABEAT * 2, 0.3 * cv, 0.1)
+            for b in range(8): put2(L, R, hat(0.7), t + b * ABEAT / 2, 0.1 * cv, 0.4)
+        if mode == 'calm':                            # arpeggio di celesta luminoso
+            for i, m in enumerate([tones[0] + 12, tones[1] + 12, tones[2] + 12, tones[1] + 24]):
+                put2(L, R, celesta(mtof(m), 1.4, 0.7), t + i * ABEAT, 0.1 * cv, 0.3)
+            put2(L, R, softsynth([mtof(root), mtof(root + 12)], dur, att=0.4, rel=0.8), t, 0.12 * cv, 0)
+        t += bar; k += 1
+_section_orig = section
+def section(t0, t1, prog, **o):
+    if EP == 'likea': return anime_section(t0, t1, prog, **({'mode': 'mystery', 'vol': 0.8} if 'mode' not in o else o))
+    return _section_orig(t0, t1, prog, **o)
 
 def fx(x, at, g=1.0, pan=0.0): put2(FX_L, FX_R, x, at, g, pan)
 def whoosh(d=0.45): t = tt(d); return bp(noise(d), 400, 4000) * np.sin(np.pi * t / d) ** 2 * 0.5
@@ -278,6 +372,85 @@ elif EP == 'g2b':
     fx(sparkle(10, 80), 54.9, 0.35, 0.3); fx(ding(1320), 57.3, 0.25)                 # il ricordo svanisce · col cuore
     fx(bass_hit() * 0.5, 62.15, 0.45)                                                # manca un minuto
     fx(pop(620), 66.5, 0.25, -0.3); fx(pop(700), 68.6, 0.25, 0.3)
+elif EP == 'likea':
+    def roar(d=1.4, f0=70, g=1.0):
+        t = tt(d); f = f0 * (1 + 0.25 * np.sin(2 * np.pi * 7 * t) + 0.3 * np.sin(np.pi * t / d)); ph = 2 * np.pi * np.cumsum(f) / SR
+        x = np.sign(np.sin(ph)) * 0.3 + np.sin(ph * 2) * 0.3 + bp(noise(d), 120, 1800) * 0.9
+        return lp(x, 1600) * np.sin(np.pi * np.clip(t / d, 0, 1)) ** 0.6 * (0.7 + 0.3 * np.sin(2 * np.pi * 23 * t)) * 0.6 * g
+    def ui(f=1800, d=0.09): t = tt(d); return (np.sin(2 * np.pi * f * t) + 0.3 * np.sin(2 * np.pi * f * 2 * t)) * np.exp(-t * 30) * 0.4
+    def thunder(d=3.0): t = tt(d); return (lp(noise(d), 400) * 2.5 * np.exp(-t * 1.2) + bp(noise(d), 800, 5000) * np.exp(-t * 6) * 1.2) * np.clip(t / 0.01, 0, 1) * 0.5
+    def crackle(d=1.0): t = tt(d); n = bp(noise(d), 2000, 9000); g = (rng.random(len(t)) > 0.996).astype(float); g = np.convolve(g, np.ones(300), 'same'); return n * np.clip(g, 0, 1) * 0.5
+    def rise(d=2.0, f0=200, f1=1400): t = tt(d); f = f0 * (f1 / f0) ** (t / d); return (np.sin(2 * np.pi * np.cumsum(f) / SR) * 0.3 + bp(noise(d), 1000, 7000) * 0.4) * (t / d) ** 2 * 0.5
+    def boom(): d = 2.2; t = tt(d); return thump(d, 45, 1.4) + lp(noise(d), 500) * np.exp(-t * 2.5) * 1.6 + bp(noise(d), 600, 6000) * np.exp(-t * 8) * 0.8
+    def wind(d): t = tt(d); return lp(noise(d), 450) * np.sin(np.pi * t / d) * 0.5
+    def counter(a, b, f0, f1):
+        t = a
+        while t < b: fx(ui(f0 + (t - a) / (b - a) * (f1 - f0), 0.04), t, 0.22, np.sin(t * 9) * 0.5); t += np.interp(t, [a, b], [0.16, 0.045])
+    def levelup(at, n=4):
+        for i, m in enumerate([62, 65, 69, 74, 77][:n]): fx(celesta(mtof(m + 12), 1.4, 1.0), at + i * 0.065, 0.38)
+        fx(ding(2093), at, 0.45); fx(sparkle(16, 86), at + 0.05, 0.45)
+    # 1 · Aetheria
+    fx(whoosh(1.0), 0.05, 0.5); fx(boom() * 0.6, 0.15, 0.55); fx(sparkle(10, 84), 0.4, 0.35)      # gancio
+    fx(roar(1.3, 150, 0.7), 2.75, 0.45, 0.3)
+    for a in (2.65, 3.15, 3.65, 4.15): fx(lp(whoosh(0.5), 900) * 2, a, 0.5, (a - 3.4) * 0.5)      # ali del drago
+    fx(flame(), 4.55, 0.55); fx(sparkle(10, 82), 4.6, 0.4)                                       # il cristallo s'infiamma
+    fx(clink(), 8.35, 0.7); fx(bass_hit() * 0.6, 8.35, 0.6); fx(bass_hit(), 8.65, 0.6)           # crack: resta spento
+    fx(whoosh(0.3), 9.6, 0.5); fx(bass_hit(), 9.7, 0.7)                                          # il mago, zoom
+    for a in (13.0, 13.3, 13.7, 14.0): fx(pop(480 + (a - 13) * 250), a, 0.32, -0.5 if a in (13.0, 13.7) else 0.5)   # risate
+    # 2 · la foresta
+    fx(wind(10.0), 14.4, 0.32)
+    t = 14.8
+    while t < 16.9: fx(step(0.6), t, 0.35, 0); t += 0.42
+    put2(L, R, drone(mtof(26), 4.0, 1.0), 17.0, 0.12, 0); fx(bass_hit() * 0.5, 17.15, 0.5); fx(sparkle(4, 68), 17.2, 0.3)   # gli occhi
+    fx(whoosh(0.4), 18.9, 0.4)
+    fx(roar(1.7, 60), 20.85, 0.95); fx(boom() * 0.5, 20.9, 0.5)                                   # RUGGITO
+    fx(whoosh(0.5), 22.95, 0.65, 0.3); fx(roar(0.7, 82, 0.7), 23.0, 0.5)
+    fx(boom(), 24.5, 0.85); fx(thunder(1.0), 24.5, 0.3); fx(rewind(0.8), 24.8, 0.35)              # colpo -> il tempo si ferma
+    for i, a in enumerate((25.15, 25.23, 25.31)): fx(ui(1200 + i * 400), a, 0.45)
+    fx(ding(1568), 25.4, 0.4); fx(sparkle(8, 90), 25.45, 0.35)                                   # SISTEMA ATTIVATO
+    fx(rise(1.0, 300, 1200), 27.2, 0.35); fx(sparkle(12, 80), 28.1, 0.45); fx(ding(1046), 28.15, 0.35)
+    for i in range(5): fx(ui(1000 + i * 200), 29.7 + i * 0.15, 0.35)
+    fx(pop(560), 33.6, 0.35)
+    # 3 · prima missione
+    fx(ui(1600), 36.0, 0.45); fx(ui(2000), 36.15, 0.45); fx(ding(1760), 36.3, 0.35); fx(pop(900), 37.6, 0.35)
+    fx(roar(1.6, 58), 39.95, 0.8); fx(boom() * 0.4, 40.0, 0.4)
+    fx(pop(700), 43.0, 0.35); fx(pop(820), 45.1, 0.45); fx(click(), 45.4, 0.5); fx(click(), 45.65, 0.5)
+    counter(45.3, 47.25, 900, 2100); fx(rise(0.8, 400, 2000), 46.5, 0.35); levelup(47.3)          # 100 LIKE!
+    fx(ui(1400), 49.2, 0.4); fx(ui(1800), 49.32, 0.4); fx(flame(), 50.4, 0.55)
+    fx(rise(0.9, 150, 900), 51.3, 0.5); fx(lp(whoosh(0.6), 1500) * 2, 52.0, 0.65, 0.3)
+    fx(boom(), 52.3, 1.0); fx(thunder(1.6), 52.3, 0.4); fx(sparkle(10, 80), 53.0, 0.35)          # ESPLOSIONE
+    fx(crackle(2.0), 54.5, 0.3)
+    # 4 · colpo di scena
+    for a in (57.6, 57.95, 58.3): fx(bass_hit() * 0.5, a, 0.5, (a - 57.95) * 2)
+    fx(roar(1.4, 58), 58.1, 0.6, -0.4); fx(roar(1.5, 50), 58.25, 0.85); fx(roar(1.3, 66), 58.4, 0.55, 0.4)
+    fx(whoosh(0.3), 59.25, 0.5); fx(bass_hit(), 59.3, 0.7)
+    fx(ui(1600), 60.3, 0.45); fx(ui(2000), 60.45, 0.45); fx(ding(1760), 60.6, 0.35); fx(pop(900), 61.85, 0.35)
+    fx(bass_hit() * 0.6, 64.25, 0.6)
+    for a, f in ((67.8, 900), (68.2, 1100), (69.3, 1300)): fx(pop(f), a, 0.45); fx(sparkle(6, 90), a, 0.3)
+    counter(65.5, 71.3, 800, 2200); fx(rise(2.0, 200, 1600), 69.4, 0.45)
+    fx(boom() * 0.6, 71.4, 0.6); levelup(71.4, 5)                                                # 500 LIKE
+    fx(bass_hit(), 73.4, 0.6); fx(ding(1568), 73.45, 0.4); fx(ui(1400), 74.2, 0.4)
+    fx(crackle(2.0), 74.8, 0.55, 0.2); fx(crackle(0.9), 76.8, 0.7, 0.2)
+    fx(thunder(3.0), 77.65, 1.0); fx(boom(), 77.65, 0.85)                                         # FULMINE CELESTE
+    for a in (78.1, 78.4, 78.7): fx(roar(0.6, 110, 0.5), a, 0.3, np.sin(a * 7))
+    # 5 · il mistero
+    fx(wind(5.0) * 1.8, 79.8, 0.5); put2(L, R, drone(mtof(26), 20.0, 1.0) + drone(mtof(33), 20.0, 0.6), 80.0, 0.14, 0)
+    fx(thunder(2.5) * 0.6, 82.5, 0.5); fx(bass_hit() * 0.6, 82.55, 0.6)
+    for a in np.arange(83.9, 85.9, 0.5): fx(ui(880, 0.18), a, 0.35); fx(ui(660, 0.18), a + 0.22, 0.35)   # allarme
+    fx(rewind(0.6), 86.0, 0.3)
+    t = 86.2
+    while t < 87.25: fx(ui(1500 + (t - 86.2) * 700, 0.03), t, 0.2); t += 0.06
+    fx(boom(), 87.3, 0.95)                                                                        # 999
+    for a in (89.3, 90.1, 90.9): fx(thump(0.5, 50, 1.0), a, 0.7); fx(thump(0.4, 50, 0.6), a + 0.22, 0.6)   # cuore
+    fx(bass_hit() * 0.6, 91.45, 0.5); fx(sparkle(6, 64), 91.6, 0.3)
+    # 6 · missione impossibile
+    fx(ui(1200), 99.3, 0.4); fx(ui(1600), 99.45, 0.4); fx(ding(1318), 99.6, 0.35)
+    for a, f in ((101.25, 900), (101.77, 1100), (103.0, 1300)): fx(pop(f), a, 0.4)
+    for a, f in ((108.5, 800), (109.6, 1000), (111.85, 1200)): fx(pop(f), a, 0.45)
+    for a in (108.9, 109.2, 110.0, 110.3, 112.4, 112.7): fx(click(), a, 0.45)
+    fx(rise(1.4, 300, 1500), 113.2, 0.4); fx(sparkle(10, 78), 114.5, 0.4)                       # la luce viola
+    for i in range(30): fx(ui(2400, 0.02), 116.5 + i * 0.05, 0.12)
+    fx(sparkle(6, 76), 118.2, 0.35)
 elif EP == 'like':
     def roar(d=1.4, f0=70, g=1.0):   # ruggito: ringhio grave modulato + soffio
         t = tt(d); f = f0 * (1 + 0.25 * np.sin(2 * np.pi * 7 * t) + 0.3 * np.sin(np.pi * t / d)); ph = 2 * np.pi * np.cumsum(f) / SR
@@ -490,7 +663,7 @@ else:
 # silenzio vero prima della scelta: anche gli effetti si spengono
 i0, i1 = int(S0 * SR), int((S0 + 0.25) * SR)
 for b in (FX_L, FX_R): b[i0:i1] *= np.linspace(1, 0, i1 - i0); b[i1:int(S1 * SR)] = 0
-if EP == 'like':                                    # anche i tamburi aggiunti dopo si fermano col silenzio
+if EP in ('like', 'likea'):                         # anche i tamburi aggiunti dopo si fermano col silenzio
     for b in (L, R): b[i0:i1] *= np.linspace(1, 0, i1 - i0); b[i1:int(S1 * SR)] = 0
 # ------------------------------------------------------------------ VOCE + ducking + mix
 w = wave.open(os.path.join(ROOT, f'audio/{EP}/vo_full.wav')); vo = np.frombuffer(w.readframes(w.getnframes()), np.int16).astype(np.float64) / 32768; vo = np.pad(vo, (0, max(0, N - len(vo))))[:N]

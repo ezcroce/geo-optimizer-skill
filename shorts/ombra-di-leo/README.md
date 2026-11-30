@@ -26,6 +26,9 @@ Tutto è disegnato via codice (Canvas 2D), frame per frame, con rendering determ
 | `leo-like.mp4` | **Nuova serie fantasy anime**: "Leo – Il ragazzo che diventa più forte con i like" (Aetheria, il Sistema, Palla di fuoco, Fulmine celeste, nemico di livello 999), 120,8 s |
 | `leo-like-copertina.png` | Copertina dell'episodio |
 | `10-leo-il-ragazzo-dei-like.md` | Copione, testi di pubblicazione e prompt per l'Episodio 2 |
+| `leo-like-anime.mp4` | **Versione anime** dello stesso episodio: illustrazioni anime vere animate, nuovo doppiaggio e musica epica, 119,7 s |
+| `leo-like-anime-copertina.png` | Copertina della versione anime |
+| `11-leo-like-versione-anime.md` | Copione e tempi della versione anime, illustrazioni e rendering |
 
 ## Struttura
 - `stage.html` — pagina di rendering (`?m=video`, `?m=sheet`, `?m=thumb`, `&play=1` per l'anteprima live).
@@ -85,6 +88,8 @@ python asr_p2.py chiave && python build_p2.py chiave && python audio_p2.py chiav
 M=chiave FPS=24 node render.mjs video /tmp/fk   # copertina: M=thumb_chiave node render.mjs thumb out.png
 python asr_p2.py like && python build_p2.py like && python audio_p2.py like
 M=like FPS=24 node render.mjs video /tmp/fl   # copertina: M=thumb_like node render.mjs thumb out.png
+python vo_fx.py likea && python asr_p2.py likea && python build_p2.py likea && python audio_p2.py likea && python anime_hd.py
+M=likea FPS=24 node render.mjs video /tmp/fa   # versione anime · copertina: M=thumb_likea node render.mjs thumb out.png
 ```
 Anteprima live: `stage.html?m=g2a&play=1` e `stage.html?m=g2b&play=1`.
 

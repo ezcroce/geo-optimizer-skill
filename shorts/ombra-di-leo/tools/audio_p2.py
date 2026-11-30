@@ -33,6 +33,17 @@ EPS = {
     chimes=[8.7, 15.3, 19.9, 28.7, 36.5, 41.9, 46.1, 53.3, 59.5],
     whoosh=[8.7, 15.3, 19.9, 28.7, 41.9, 46.1, 53.3, 59.5], swish_tr=[5.0, 73.6],
     choice=dict(split=73.6, ab=74.3, comments=75.3, final=78.0)),
+  'giorno': dict(DUR=90.0, S=(76.6, 77.6), urg=59.8, final=83.4,
+    sections=[(0, 9.0, ['Dm', 'Bb', 'Gm', 'A'], dict(vol=0.75, div=1, bass=False, cel=True, synth=1.3)),
+              (9.0, 17.4, ['Dm', 'Bb', 'Gm', 'A'], dict(vol=0.85, cel=True)),
+              (17.4, 24.9, ['Dm', 'Bb', 'F', 'C', 'Dm', 'Bb', 'Gm', 'A'], dict(vol=1.0, div=4, bright=0.45)),
+              (24.9, 36.6, ['Dm', 'Em7b5', 'Gm', 'A'], dict(vol=0.6, div=1, bass=False, synth=1.2, cel=True)),
+              (36.6, 48.2, ['Dm', 'Bb', 'Em7b5', 'A'], dict(vol=0.6, div=1, bass=False, synth=1.4)),
+              (48.2, 59.8, ['Dm', 'Bb', 'Gm', 'A'], dict(vol=0.8, pizz_pat=(0, 2, 1, 2))),
+              (59.8, 76.6, ['Dm', 'Bb', 'Gm', 'A'], dict(vol=1.0, div=4, bright=0.5, cres=[0.85, 1.6]))],
+    chimes=[17.4, 36.6, 48.2, 59.8],
+    whoosh=[9.0, 17.4, 19.9, 24.9, 36.6, 48.2, 59.8], swish_tr=[],
+    choice=dict(split=77.9, ab=81.2, comments=82.0, final=83.4)),
 }
 C = EPS[EP]; DUR = C['DUR']; N = int(SR * DUR); S0, S1 = C['S']
 rng = np.random.default_rng(11 if EP == 'p2a' else 23)
@@ -174,6 +185,37 @@ if EP == 'p2a':
     t = 66.0
     while t < 68.8: fx(step(0.5), t, 0.3, np.sin(t * 2) * 0.4); t += 0.22          # tutti in fila
     fx(shutter(), 67.0, 0.45, 0.4); fx(bass_hit() * 0.6, 71.5, 0.6)                # "al contrario"
+elif EP == 'giorno':
+    def ding(f=1568): t = tt(1.4); return (np.sin(2 * np.pi * f * t) + 0.4 * np.sin(2 * np.pi * f * 2.01 * t) * np.exp(-t * 6)) * np.exp(-t * 3.5) * np.clip(t / 0.002, 0, 1) * 0.5
+    def bellring():
+        t = tt(2.5); return sum(a * np.sin(2 * np.pi * 1760 * r * t) * np.exp(-t * k) for a, r, k in [(1, 1, 2.2), (0.6, 2.76, 3.4), (0.35, 5.4, 5), (0.5, 0.5, 1.6)]) * np.clip(t / 0.002, 0, 1) * 0.3
+    def creak(d=0.7):
+        t = tt(d); f = 180 + 120 * np.sin(2 * np.pi * 3 * t); return bp(noise(d), 300, 1800) * (0.5 + 0.5 * np.sin(2 * np.pi * np.cumsum(f) / SR)) * np.sin(np.pi * t / d) * 0.5
+    def tock(hi): d = 0.09; t = tt(d); return (np.sin(2 * np.pi * (1500 if hi else 1100) * t) * 0.7 + lp(noise(d), 3000) * 0.5) * np.exp(-t * 60)
+    fx(ding(), 4.3, 0.5, 0.35); fx(sparkle(5, 90), 4.35, 0.25, 0.35)               # Fuffi apre la bocca per la prima volta
+    fx(pop(800), 5.05, 0.4); fx(ding(1760), 6.62, 0.35, 0.35)                       # "Tu parli?!" · Fuffi parla
+    fx(swish(0.5), 9.1, 0.4, 0.4); fx(step(0.5), 9.75, 0.4)                          # salto sul davanzale
+    t = 14.7; hi = True
+    while t < 17.3: fx(tock(hi), t, 0.18, 0.2); hi = not hi; t += 0.75             # l'orologio lontano
+    t = 17.45
+    while t < 19.85: fx(step(0.9), t, 0.4, 0); t += np.pi / 8                        # saltella mettendosi le scarpe
+    t = 19.95
+    while t < 24.85: fx(step(0.8), t, 0.38, 0.1); fx(step(0.4), t + 0.09, 0.2, 0.4); t += 0.19   # corsa (Leo + Fuffi)
+    for a in (19.9, 21.3, 22.6, 23.8): fx(lp(bp(noise(0.9), 1500, 7000), 6000) * np.sin(np.pi * tt(0.9) / 0.9) * 0.25, a, 0.35, np.sin(a))   # foglie
+    t = 24.95; hi = True
+    while t < 36.5: fx(tock(hi), t, 0.42, -0.2); hi = not hi; t += np.interp(t, [24.9, 36.6], [0.55, 1.6])   # tic... tac... sempre più lento
+    for a in (37.2, 39.4, 41.6): fx(tock(True), a, 0.3, -0.2)                         # quasi sparisce
+    fx(flame() * 0.4, 40.9, 0.35); fx(lp(noise(0.8), 300) * np.exp(-tt(0.8) * 5) * 0.4, 40.9, 0.4)   # la luce si spegne
+    fx(swish(0.6), 43.1, 0.35, 0.3)                                                  # Fuffi sale sulla spalla
+    fx(bass_hit(), 46.0, 0.85); fx(bass_hit() * 0.5, 46.75, 0.5)                     # battito sordo
+    fx(creak(0.8), 48.5, 0.45, -0.1)                                                 # sportellino
+    for a in (51.2, 52.4, 53.2): fx(clink(), a, 0.25, np.sin(a) * 0.5)               # ingranaggi
+    fx(sparkle(6, 82), 51.9, 0.3)
+    fx(bass_hit() * 0.45, 56.8, 0.45)                                                # "solo uno"
+    fx(sparkle(10, 84), 60.5, 0.45, -0.4); fx(sparkle(10, 94), 61.1, 0.4, 0.4)       # appaiono chiave e campanella
+    fx(sparkle(6, 86), 62.7, 0.3, -0.3); fx(bellring(), 64.0, 0.45, 0.3)
+    fx(pop(700), 66.45, 0.3, -0.3); fx(pop(760), 69.35, 0.3, 0.3)                    # nuvolette dei pensieri
+    fx(sparkle(6, 88), 66.9, 0.25, -0.3); fx(swish(0.4), 72.9, 0.25)
 else:
     fx(sparkle(8, 86), 1.6, 0.35)                                                  # "Nerino"
     t = 0.7

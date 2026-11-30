@@ -244,8 +244,13 @@ export function lantern(ctx, x, y, s, lit = 0, t = 0) {
 
 // ---------------------------------------------------------------- BRICIOLA (gatta grigia)
 /** p: { t, blink, look, hiss (0..1), run (fase), flip, tail } */
+/** Fuffi (serie "Il giorno che non voleva arrivare"): gatto grigio, pancia chiara, occhi verdi, coda lunga, niente collare */
+export const FUFFI = { pal: { eye: '#86dd5c', light: '#eeeaf4' }, noCollar: true, tailLen: 1.4 };
+/**
+ * p: { t, flip, run, hiss, tilt, blink, look, pal, noCollar, tailLen, wag (0..1 coda agitata), mouth (0..1 parla), halfEye (0..1 occhio socchiuso) }
+ */
 export function drawCat(ctx, x, y, sc, p = {}) {
-  const P = PAL.cat, t = p.t || 0, hiss = p.hiss || 0;
+  const P = { ...PAL.cat, ...(p.pal || {}) }, t = p.t || 0, hiss = p.hiss || 0, wag = p.wag || 0;
   ctx.save(); ctx.translate(x, y); ctx.scale(sc * (p.flip ? -1 : 1), sc);
   const running = p.run !== undefined && !Number.isNaN(p.run);
   ctx.fillStyle = 'rgba(20,10,40,0.22)'; ctx.fill(ellipse(0, -4, 110, 18));
@@ -264,7 +269,7 @@ export function drawCat(ctx, x, y, sc, p = {}) {
   }
   // coda
   const tailUp = hiss;
-  ctx.save(); ctx.translate(70, -60); ctx.rotate(-0.4 - tailUp * 0.5 + Math.sin(t * (2 + hiss * 10)) * 0.15 * (1 - hiss * 0.7));
+  ctx.save(); ctx.translate(70, -60); ctx.rotate(-0.4 - tailUp * 0.5 + Math.sin(t * (2 + hiss * 10 + wag * 9)) * (0.15 + wag * 0.3) * (1 - hiss * 0.7)); ctx.scale(1, p.tailLen || 1);
   const tail = blob([[-8, 0], [10, 0], [26, -70], [14, -150], [-6, -160 - hiss * 20], [-4, -70]], 0.7);
   tone(ctx, hiss ? fluffy(8, -80, 22 + hiss * 10, 90, 8, 0.15 * hiss + 0.02) : tail, P.fur, P.furS, 6, 0, 5.5);
   ctx.restore();
@@ -289,20 +294,28 @@ export function drawCat(ctx, x, y, sc, p = {}) {
   for (const s of [-1, 1]) {
     const ex = s * 38, ey = -4;
     if (blink > 0.85) { curve(ctx, ex - 16, ey, ex, ey + 10, ex + 16, ey, 5); continue; }
-    const ry = 22 * (1 - blink) * (1 - hiss * 0.25);
-    const e = ellipse(ex, ey, 21, ry); flat(ctx, e, P.eye, 5);
+    const half = s === 1 ? (p.halfEye || 0) : 0;
+    const ry = 22 * (1 - blink) * (1 - hiss * 0.25) * (1 - half * 0.55);
+    const e = ellipse(ex, ey + half * 6, 21, ry); flat(ctx, e, P.eye, 5);
     ctx.save(); ctx.clip(e); flat(ctx, ellipse(ex + lk[0] * 6, ey, 4 + (1 - hiss) * 4, ry), OUT, 0); ctx.fillStyle = '#fff'; ctx.fill(circle(ex - 6, ey - 8, 5)); ctx.restore();
     if (hiss > 0.3) line(ctx, [[ex - s * 22, ey - 26], [ex + s * 14, ey - 18]], 5);   // sopracciglio arrabbiato
+    if (half > 0.05) line(ctx, [[ex - 24, ey - 6 + half * 4], [ex + 24, ey - 10 + half * 4]], 6, P.furS), line(ctx, [[ex - 24, ey - 4 + half * 4], [ex + 24, ey - 8 + half * 4]], 4);   // palpebra socchiusa
   }
   flat(ctx, blob([[-10, 18], [10, 18], [0, 28]], 0.4), P.nose, 4);
   if (hiss > 0.2) {
     const m = blob([[-22, 34], [22, 34], [14, 34 + 30 * hiss], [-14, 34 + 30 * hiss]], 0.6);
     flat(ctx, m, '#7a2a3a', 4); flat(ctx, blob([[-14, 35], [-8, 35], [-11, 46]], 0.1), '#fff', 0); flat(ctx, blob([[8, 35], [14, 35], [11, 46]], 0.1), '#fff', 0);
-  } else { curve(ctx, -16, 34, -8, 42, 0, 32, 4); curve(ctx, 0, 32, 8, 42, 16, 34, 4); }
+  } else {
+    const m = clamp(p.mouth || 0);
+    if (m > 0.05) { flat(ctx, ellipse(0, 44 + m * 6, 13 + m * 5, 5 + m * 15), '#7a2a3a', 4); ctx.fillStyle = '#ff8fa3'; ctx.fill(ellipse(0, 50 + m * 12, 8 + m * 3, 3 + m * 5)); }
+    curve(ctx, -16, 34, -8, 42, 0, 32, 4); curve(ctx, 0, 32, 8, 42, 16, 34, 4);
+  }
   for (const s of [-1, 1]) for (const k of [-1, 1]) line(ctx, [[s * 34, 28 + k * 6], [s * (90 + hiss * 10), 20 + k * 14]], 3);
   ctx.restore();
   // collare con campanellino
+  if (!p.noCollar) {
   tone(ctx, blob([[-60, -150], [0, -136], [60, -150], [62, -134], [0, -118], [-62, -134]], 0.6), P.collar, '#d63f50', 0, -6, 5);
   ctx.save(); ctx.translate(0, -116); ctx.rotate(Math.sin(t * (6 + hiss * 30)) * (0.2 + hiss * 0.4)); flat(ctx, circle(0, 14, 15), P.bell, 4.5); line(ctx, [[-8, 16], [8, 16]], 3); ctx.restore();
+  }
   ctx.restore();
 }

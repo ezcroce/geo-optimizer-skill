@@ -120,13 +120,14 @@ export function createVideo(cfg) {
 
   // ------------------------------------------------------------------ etichetta, orologio, titolo
   const SC = cfg.scenes;
+  const HX = cfg.hud?.clockX ?? 880, HY = cfg.hud?.y ?? 168, LX = cfg.hud?.labelX ?? 60;
   E.CHIMES = SC.slice(1).filter((s, i) => !s.noChime).map(s => s.t);
   const sceneAt = (t) => { let i = 0; SC.forEach((s, k) => { if (t >= s.t) i = k; }); return i; };
   function topLabel(ctx, t) {
     const i = sceneAt(t), S = SC[i];
     const k = easeBack(E.seg(t, S.t + 0.05, S.t + 0.35));
     ctx.save(); ctx.font = '62px Luckiest'; const w = ctx.measureText(S.label).width + 80;
-    const x = 60 + w / 2, y = 168;
+    const x = LX + w / 2, y = HY;
     ctx.translate(x, y); ctx.scale(k, k);
     flat(ctx, rrect(-w / 2 + 5, -50 + 8, w, 100, 50), 'rgba(0,0,0,0.35)', 0);
     flat(ctx, rrect(-w / 2, -50, w, 100, 50), 'rgba(22,12,42,0.92)', 0);
@@ -136,11 +137,13 @@ export function createVideo(cfg) {
     ctx.restore();
   }
   function clockHUD(ctx, t) {
-    const i = sceneAt(t), S = SC[i];
+    const i = sceneAt(t), S0 = SC[i];
+    // cfg.clock(t) -> { time, red, pulse, flipAt }: orologio che avanza in continuo (sovrascrive i valori della scena)
+    const CK = cfg.clock ? cfg.clock(t) : null, S = CK ? { ...S0, ...CK } : S0;
     const red = !!S.red, pulsing = !!S.pulse, icon = S.icon || 'clock';
-    const flip = E.pulse(t, S.t, 0.35);
+    const flip = Math.max(E.pulse(t, S0.t, 0.35), CK && CK.flipAt !== undefined ? E.pulse(t, CK.flipAt, 0.25) * 0.6 : 0);
     const beat = pulsing ? Math.pow(Math.max(0, Math.sin(t * Math.PI * 2 * 1.2)), 6) : 0;
-    ctx.save(); ctx.translate(880, 168); const s = 1 + flip * 0.15 + beat * 0.08; ctx.scale(s, s);
+    ctx.save(); ctx.translate(HX, HY); const s = 1 + flip * 0.15 + beat * 0.08; ctx.scale(s, s);
     if (red) glow(ctx, 0, 0, 220, 'rgba(255,60,80,0.8)', 0.4 + beat * 0.6);
     const bg = red ? '#c8203a' : icon === 'sun' ? '#ffb347' : icon === 'cloud' ? '#6f7a96' : 'rgba(22,12,42,0.92)';
     flat(ctx, rrect(-150 + 5, -55 + 8, 300, 110, 30), 'rgba(0,0,0,0.35)', 0);
@@ -155,7 +158,7 @@ export function createVideo(cfg) {
     const [hh, mm] = S.time.split(':');
     ctx.font = '800 66px Baloo'; ctx.textAlign = 'center'; ctx.fillStyle = '#fff'; ctx.fillText(hh, 0, 24); ctx.fillText(colon, 37, 20); ctx.fillText(mm, 80, 24);
     ctx.restore();
-    if (S.sub) E.txt(ctx, S.sub, 880, 268, { size: 40, font: 'Fredoka', weight: 700, lw: 8, fill: S.subCol || '#ffe08a' });
+    if (S.sub) E.txt(ctx, S.sub, HX, HY + 100, { size: 40, font: 'Fredoka', weight: 700, lw: 8, fill: S.subCol || '#ffe08a' });
   }
   function title(ctx, t) {
     const until = cfg.titleUntil || 2.3;

@@ -48,7 +48,8 @@ export function room(ctx, t, o = {}) {
   // finestra (sinistra, notte fuori)
   const wx = 130, wy = 180, ww = 340, wh = 420;
   ctx.save(); ctx.clip(rrect(wx - ww / 2, wy, ww, wh, 30));
-  if (o.day) { ctx.fillStyle = vgrad(ctx, wy, wy + wh, [[0, '#7fc8ff'], [1, '#d8f0ff']]); ctx.fillRect(wx - ww / 2, wy, ww, wh); glow(ctx, wx + 70, wy + 110, 200, 'rgba(255,240,170,0.9)'); ctx.fillStyle = '#fff1a8'; ctx.fill(circle(wx + 70, wy + 110, 50)); cloudS(ctx, wx - 120 + Math.sin(t * 0.2) * 10, wy + 250, 0.55); ctx.fillStyle = '#8fd07a'; ctx.fill(blob([[wx - 200, wy + wh], [wx - 170, wy + 330], [wx - 60, wy + 300], [wx + 40, wy + 340], [wx + 200, wy + 310], [wx + 200, wy + wh]], 0.2)); } else {
+  if (o.windowFn) o.windowFn(ctx, wx, wy, ww, wh, t);
+  else if (o.day) { ctx.fillStyle = vgrad(ctx, wy, wy + wh, [[0, '#7fc8ff'], [1, '#d8f0ff']]); ctx.fillRect(wx - ww / 2, wy, ww, wh); glow(ctx, wx + 70, wy + 110, 200, 'rgba(255,240,170,0.9)'); ctx.fillStyle = '#fff1a8'; ctx.fill(circle(wx + 70, wy + 110, 50)); cloudS(ctx, wx - 120 + Math.sin(t * 0.2) * 10, wy + 250, 0.55); ctx.fillStyle = '#8fd07a'; ctx.fill(blob([[wx - 200, wy + wh], [wx - 170, wy + 330], [wx - 60, wy + 300], [wx + 40, wy + 340], [wx + 200, wy + 310], [wx + 200, wy + wh]], 0.2)); } else {
   ctx.fillStyle = vgrad(ctx, wy, wy + wh, [[0, '#1b2a6b'], [1, '#4a3a8f']]); ctx.fillRect(wx - ww / 2, wy, ww, wh);
   const R2 = rng(4); for (let i = 0; i < 26; i++) { const tw = 0.5 + 0.5 * Math.sin(t * 2 + i); ctx.fillStyle = `rgba(255,250,220,${0.3 + tw * 0.6})`; ctx.fill(circle(wx - ww / 2 + R2() * ww, wy + R2() * wh * 0.8, 2 + R2() * 2)); }
   ctx.fillStyle = '#fff4c8'; ctx.fill(circle(wx + 80, wy + 110, 46)); ctx.fillStyle = '#25337a'; ctx.fill(circle(wx + 102, wy + 96, 40));

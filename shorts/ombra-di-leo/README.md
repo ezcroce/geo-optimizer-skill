@@ -15,6 +15,8 @@ Tutto è disegnato via codice (Canvas 2D), frame per frame, con rendering determ
 | `ombra-di-leo-parte2-A.mp4` | **Parte 2, se vince A** ("L'ombra legata"), 91,6 s |
 | `ombra-di-leo-parte2-B.mp4` | **Parte 2, se vince B** ("Il mondo delle ombre"), 85,1 s |
 | `6-parte-2.md` | Copioni, titoli, descrizioni, hashtag e idee per la Parte 3 di entrambe le versioni |
+| `il-giorno-che-non-voleva-arrivare.mp4` | **Nuova storia della serie di Leo**: "Il giorno che non voleva arrivare" (Fuffi, l'Orologio della Piazza), 90 s |
+| `7-il-giorno-che-non-voleva-arrivare.md` | Copione, testi di pubblicazione e idee per l'episodio 2 |
 
 ## Struttura
 - `stage.html` — pagina di rendering (`?m=video`, `?m=sheet`, `?m=thumb`, `&play=1` per l'anteprima live).
@@ -55,4 +57,12 @@ python audio_p2.py p2a && python audio_p2.py p2b                          # -> a
 M=p2a node render.mjs video /tmp/fa && M=p2b node render.mjs video /tmp/fb
 ```
 Anteprima live: `stage.html?m=p2a&play=1` e `stage.html?m=p2b&play=1`.
+
+## Il giorno che non voleva arrivare
+```bash
+cd tools
+python asr_p2.py giorno && python build_p2.py giorno && python audio_p2.py giorno
+M=giorno node render.mjs video /tmp/fg
+```
+Anteprima live: `stage.html?m=giorno&play=1`.
 

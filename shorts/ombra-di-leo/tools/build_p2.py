@@ -44,6 +44,28 @@ EP = {
          'nuvole', 'aiutarlo', 'mezzanotte', 'sempre', 'luce', 'commenti', 'tommaso', 'notte', 'ombre', 'lanterna', 'trappola'},
     BLU={'nome', 'nerino', 'libera'}, POP={'nome', 'nerino', 'lui', 'nessuna', 'parallelo', 'troppo', 'palpebre', 'sguardo', 'posto', 'parte', 'amica',
                                          'aiutarlo', 'mezzanotte', 'sempre', 'trappola', 'commenti', 'a', 'b'}),
+ 'giorno': dict(dur=90.0, tail=0, lines=[
+    ('narr', 'narr', "Stanotte il mio gatto ha parlato. E mi ha detto che domani non arriverà.", '@0.2'),
+    ('leo', 'leo', "Tu parli?!", '@5.3'),
+    ('fuffi', 'fuffi', "Sì. E ascoltami bene: l'Orologio della Piazza si sta fermando.", 0.45),
+    ('narr', 'narr', "Se non suona le nove, il tempo resta bloccato per sempre. E mezzanotte non arriverà mai.", 0.5),
+    ('fuffi', 'fuffi', "Presto, Leo! Mettiti le scarpe!", 0.7),
+    ('narr', 'narr', "Corriamo in piazza, prima che sia troppo tardi.", 2.2),
+    ('narr', 'narr', "La piazza era silenziosa. Tutti si muovevano lentissimi.", '@25.0'),
+    ('leo', 'leo', "Signora? Mi sente?", 1.4),
+    ('narr', 'narr', "Come se il tempo si fosse addormentato.", 1.4),
+    ('fuffi', 'fuffi', "Guarda la luce, al centro.", '@37.6'),
+    ('narr', 'narr', "L'orologio è spento. Si sta fermando davvero.", 0.9),
+    ('narr', 'narr', "Dentro c'era un buco vuoto. Mancava un ingranaggio d'oro.", '@48.6'),
+    ('fuffi', 'fuffi', "Ci sono due modi per ripararlo. Ma puoi usarne solo uno.", 0.8),
+    ('narr', 'narr', "Sul bordo della fontana apparvero una chiave d'oro e una campanella magica.", '@60.4'),
+    ('narr', 'narr', "Con la chiave potrei far ripartire tutto da solo. Con la campanella potrei chiamare aiuto, ma non so chi risponderà.", 0.7),
+    ('fuffi', 'fuffi', "Mancano quattro minuti alle nove, Leo. Scegli.", 0.6),
+    ('narr', 'narr', "Chiave o campanella? Cosa faccio? Scrivi A o B nei commenti.", 1.9),
+ ], YEL={'domani', 'tempo', 'sempre', 'per', 'mezzanotte', 'tardi', 'lentissimi', 'addormentato', 'spento', 'davvero', 'ingranaggio', "d'oro",
+         'uno', 'solo', 'chiave', 'scegli', 'nove', 'commenti', 'orologio', 'piazza', 'parlato', 'aiuto'},
+    BLU={'campanella', 'magica'}, POP={'domani', 'parlato', 'sempre', 'mezzanotte', 'tardi', 'tempo', 'addormentato', 'davvero', "d'oro", 'uno',
+                                      'chiave', 'campanella', 'scegli', 'commenti', 'a', 'b', 'parli'}),
 }
 # il silenzio di 1 s prima della scelta finale: l'ultima battuta di Leo parte 1.9 s dopo la precedente (la musica si ferma nel mezzo)
 
@@ -114,7 +136,7 @@ def main():
             if norm(w[0]) in cfg['POP']: print(f"      {w[0]:>14s} {s['at'] + w[1] - s['c0']:6.2f}")
     print('DUR', dur)
     if plan: return
-    N = int(SR * dur); full = np.zeros(N, np.float32); spk = {k: np.zeros(N, np.float32) for k in ('leo', 'narr', 'nonna', 'ombra')}
+    N = int(SR * dur); full = np.zeros(N, np.float32); spk = {k: np.zeros(N, np.float32) for k in ('leo', 'narr', 'nonna', 'ombra', 'fuffi')}
     words, lines = [], []
     for s in segs:
         x, sr = load(os.path.join(ROOT, 'audio', ep, 'vo', s['clip'] + '.wav')); assert sr == SR

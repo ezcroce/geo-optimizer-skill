@@ -29,6 +29,9 @@ Tutto è disegnato via codice (Canvas 2D), frame per frame, con rendering determ
 | `leo-like-anime.mp4` | **Versione anime** dello stesso episodio: illustrazioni anime vere animate, nuovo doppiaggio e musica epica, 119,7 s |
 | `leo-like-anime-copertina.png` | Copertina della versione anime |
 | `11-leo-like-versione-anime.md` | Copione e tempi della versione anime, illustrazioni e rendering |
+| `leo-like-animato.mp4` | **Versione anime animata**, tutta disegnata col codice e senza immagini: Leo e i mostri si muovono e parlano col labiale. Stesso doppiaggio e musica epica, 119,7 s |
+| `leo-like-animato-copertina.png` | Copertina della versione animata |
+| `12-leo-like-animato.md` | Scene, personaggi animati e rendering della versione animata |
 
 ## Struttura
 - `stage.html` — pagina di rendering (`?m=video`, `?m=sheet`, `?m=thumb`, `&play=1` per l'anteprima live).
@@ -90,6 +93,7 @@ python asr_p2.py like && python build_p2.py like && python audio_p2.py like
 M=like FPS=24 node render.mjs video /tmp/fl   # copertina: M=thumb_like node render.mjs thumb out.png
 python vo_fx.py likea && python asr_p2.py likea && python build_p2.py likea && python audio_p2.py likea && python anime_hd.py
 M=likea FPS=24 node render.mjs video /tmp/fa   # versione anime · copertina: M=thumb_likea node render.mjs thumb out.png
+M=likeb FPS=24 node render.mjs video /tmp/fb   # versione animata (stesso audio di likea) · copertina: M=thumb_likeb node render.mjs thumb out.png
 ```
 Anteprima live: `stage.html?m=g2a&play=1` e `stage.html?m=g2b&play=1`.
 

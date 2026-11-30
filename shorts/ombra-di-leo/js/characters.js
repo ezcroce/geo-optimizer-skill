@@ -15,6 +15,8 @@ export const KIDS = {
   sofia: { hair: 'pigtails', lash: true, pal: { skin: '#f9d3b4', skinS: '#e9ad8c', hair: '#8a4a26', hairS: '#653218', hood: '#ff8fb8', hoodS: '#e06a96', jeans: '#7b5cc9', jeansS: '#5e43a3', iris: '#3f8a4a', stripe: '#ff8fb8' } },
   tommaso: { hair: 'curly', glasses: '#3d6fd1', pal: { skin: '#ffe0c8', skinS: '#f0b898', hair: '#e8742e', hairS: '#c45618', hood: '#5cc98a', hoodS: '#3ea56c', jeans: '#a8774a', jeansS: '#84593a', iris: '#4a6ab8', stripe: '#5cc98a' } },
   marta: { hair: 'bob', lash: true, pal: { skin: '#c98e63', skinS: '#a86f48', hair: '#1f1a26', hairS: '#0e0c14', hood: '#7fd0ff', hoodS: '#55aee6', jeans: '#3f63b8', jeansS: '#2f4b8f', iris: '#5a3420', stripe: '#7fd0ff' } },
+  selene: { hair: 'pony', lash: true, jacket: true, pal: { skin: '#ffe0cc', skinS: '#f0b49a', hair: '#e8382e', hairS: '#b0201c', hood: '#ffe23d', hoodS: '#e8b416', jeans: '#2b2f55', jeansS: '#1d2040', iris: '#d98a1a', stripe: '#2b2f55', shoe: '#2b2f55', shoeS: '#1d2040' } },
+  dorian: { hair: 'messy', scarf: true, pal: { skin: '#f6d6c0', skinS: '#ddb096', hair: '#46526e', hairS: '#2e3850', hood: '#3d5468', hoodS: '#2c3e50', jeans: '#262b3a', jeansS: '#181c28', iris: '#5aa8b8', stripe: '#3d5468', shoe: '#5a6070', shoeS: '#40454f' } },
   gio: { hair: 'short', pal: { skin: '#f3c9a6', skinS: '#dda57f', hair: '#6a4630', hairS: '#4b2f1f', hood: '#ff7a6b', hoodS: '#e0574a', jeans: '#4a4f6a', jeansS: '#363a52', iris: '#6a4a2a', stripe: '#ff7a6b' } },
 };
 function pigtails(ctx, hx, hy, r, sway, P) {
@@ -25,9 +27,27 @@ function pigtails(ctx, hx, hy, r, sway, P) {
     flat(ctx, circle(hx + q * r * 0.98, hy - r * 0.46, 22), '#ffd34d', 5);
   }
 }
+/** coda alta che ondeggia (Selene) */
+export function ponytail(ctx, hx, hy, r, t, P, sw = 1) {
+  const a = Math.sin(t * 2.4) * 0.1 * sw + 0.25 * (sw > 1 ? 1 : 0);
+  ctx.save(); ctx.translate(hx + r * 0.62, hy - r * 0.7); ctx.rotate(-0.35 + a); ctx.scale(0.72, 0.72);
+  tone(ctx, blob([[-34, -6], [30, -18], [70, 60], [74, 170], [44, 280], [10, 330], [16, 240], [-10, 150], [-26, 60]], 0.55), P.hair, P.hairS, 10, 0, 6);
+  ctx.restore();
+  flat(ctx, circle(hx + r * 0.62, hy - r * 0.7, 20), '#ffe23d', 5);
+}
 function kidHair(ctx, HS, hx, hy, r, tn, t, sw, P, back) {
   const sway = Math.sin(t * 2.6) * 0.08 * sw;
-  if (HS === 'pigtails') {
+  if (HS === 'pony') {
+    // frangia spazzata di lato + ciocche ai lati del viso (la coda si disegna dietro la testa)
+    const h = back ? blob([[hx - r * 1.02, hy + r * 0.2], [hx - r, hy - r * 0.55], [hx - r * 0.45, hy - r * 1.03], [hx + r * 0.45, hy - r * 1.03], [hx + r, hy - r * 0.55], [hx + r * 1.02, hy + r * 0.2], [hx, hy + r * 0.45]], 0.55)
+      : blob([[hx - r * 1.06, hy + r * 0.45], [hx - r * 1.04, hy - r * 0.55], [hx - r * 0.55, hy - r * 1.03], [hx + r * 0.55, hy - r * 1.03], [hx + r * 1.04, hy - r * 0.55], [hx + r * 1.06, hy + r * 0.45], [hx + r * 0.86, hy + r * 0.3], [hx + r * 0.84, hy - r * 0.28], [hx + r * 0.45 + tn, hy - r * 0.5], [hx + r * 0.1 + tn, hy - r * 0.22], [hx - r * 0.2 + tn, hy - r * 0.5], [hx - r * 0.5 + tn, hy - r * 0.3], [hx - r * 0.84, hy - r * 0.28], [hx - r * 0.86, hy + r * 0.3]], 0.42);
+    tone(ctx, h, P.hair, P.hairS, -12, -10, 6.5);
+  } else if (HS === 'messy') {
+    // capelli spettinati che cadono sugli occhi (Dorian)
+    const h = back ? blob([[hx - r * 1.04, hy + r * 0.3], [hx - r, hy - r * 0.55], [hx - r * 0.45, hy - r * 1.05], [hx + r * 0.45, hy - r * 1.05], [hx + r, hy - r * 0.55], [hx + r * 1.04, hy + r * 0.3], [hx, hy + r * 0.62]], 0.55)
+      : blob([[hx - r * 1.08, hy + r * 0.2], [hx - r * 1.04, hy - r * 0.6], [hx - r * 0.5, hy - r * 1.06], [hx + r * 0.5, hy - r * 1.08], [hx + r * 1.06, hy - r * 0.6], [hx + r * 1.08, hy + r * 0.2], [hx + r * 0.9, hy - r * 0.1], [hx + r * 0.7 + tn, hy - r * 0.18], [hx + r * 0.5 + tn, hy - r * 0.42], [hx + r * 0.25 + tn, hy - r * 0.12], [hx + tn, hy - r * 0.4], [hx - r * 0.3 + tn, hy - r * 0.1], [hx - r * 0.5 + tn, hy - r * 0.42], [hx - r * 0.75 + tn, hy - r * 0.15], [hx - r * 0.9, hy - r * 0.1]], 0.35);
+    tone(ctx, h, P.hair, P.hairS, -12, -10, 6.5);
+  } else if (HS === 'pigtails') {
     // due codini che oscillano + frangia
     if (back) pigtails(ctx, hx, hy, r, sway, P);
     const h = back ? blob([[hx - r * 1.02, hy + r * 0.3], [hx - r, hy - r * 0.55], [hx - r * 0.45, hy - r * 1.02], [hx + r * 0.45, hy - r * 1.02], [hx + r, hy - r * 0.55], [hx + r * 1.02, hy + r * 0.3], [hx, hy + r * 0.6]], 0.55)
@@ -94,7 +114,13 @@ export function drawLeo(ctx, x, y, sc, p = {}) {
   }
   if (p.backpack && p.back) { tone(ctx, rrect(-100, -430, 200, 240, 50), '#ff6b6b', '#d84f50', 0, -12, 6); tone(ctx, rrect(-70, -320, 140, 90, 24), '#ff8a8a', '#e06a6a', 0, -6, 5); }
   if (p.backpack && !p.back) for (const s of [-1, 1]) line(ctx, [[s * 72, -418], [s * 84, -250]], 16, '#d84f50');
-  if (!p.back && !(K && K.dress)) {
+  if (!p.back && K && K.jacket) {
+    // giacca con colletto alto e zip, fulmine sul petto (Selene)
+    line(ctx, [[0, -398], [0, -190]], 6, P.hoodS);
+    tone(ctx, blob([[-104, -418], [-30, -380], [0, -400], [30, -380], [104, -418], [70, -458], [-70, -458]], 0.6), P.hoodS, P.hoodS, 0, 0, 6);
+    flat(ctx, blob([[-70, -330], [-50, -330], [-62, -300], [-46, -300], [-78, -258], [-68, -292], [-84, -292]], 0.05), '#2b2f55', 3);
+    tone(ctx, rrect(-128, -214, 256, 30, 14), '#2b2f55', '#1d2040', 0, 0, 5);
+  } else if (!p.back && !(K && K.dress)) {
     tone(ctx, blob([[-70, -290], [70, -290], [86, -212], [-86, -212]], 0.3), P.hood, P.hoodS, 0, -10, 5);
     tone(ctx, blob([[-110, -418], [-40, -385], [0, -372], [40, -385], [110, -418], [60, -440], [-60, -440]], 0.7), P.hood, P.hoodS, 0, -10, 6);
     line(ctx, [[-28, -386], [-32, -330]], 6); line(ctx, [[28, -386], [32, -330]], 6);
@@ -110,6 +136,7 @@ export function drawLeo(ctx, x, y, sc, p = {}) {
   const hx = 0, hy = -585 + br * 3 + (p.slump || 0) * 24, r = 176;
   ctx.save(); ctx.translate(hx, hy + 120); ctx.rotate(p.headTilt || 0); ctx.translate(-hx, -(hy + 120));
   const turn = p.turn || 0;
+  if (HS === 'pony' && !p.back) ponytail(ctx, hx, hy, r, t, P, p.sway ?? 1);
   if (HS === 'pigtails' && !p.back) pigtails(ctx, hx, hy, r, Math.sin(t * 2.6) * 0.08 * (p.sway ?? 1), P);
   for (const s of [-1, 1]) tone(ctx, ellipse(hx + s * r * 0.98 + turn * -12, hy + r * 0.18, 30, 38), P.skin, P.skinS, s * 6, 0, 6);
   tone(ctx, ellipse(hx, hy, r, r * 0.95), P.skin, P.skinS, turn * -10 + 14, 10, 6.5);
@@ -125,6 +152,7 @@ export function drawLeo(ctx, x, y, sc, p = {}) {
     else kidHair(ctx, HS, hx, hy, r, tn, t, sw, P, false);
   }
   if (p.back && HS !== 'spiky') kidHair(ctx, HS, hx, hy, r, tn, t, sw, P, true);
+  if (p.back && HS === 'pony') ponytail(ctx, hx, hy, r, t, P, p.sway ?? 1);
   // ciuffo a punta che oscilla
   const tf = Math.sin(t * 3.1) * 0.12 * sw + (p.tuftKick || 0);
   if (HS === 'spiky') for (const [dx, a0, k] of [[-40, -0.5, 0.8], [30, 0.15, 1.15], [90, 0.6, 0.75]]) {

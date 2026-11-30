@@ -95,6 +95,32 @@ EP = {
     ('leo', 'leo', "Posso dargli il minuto del gol più bello, oppure il minuto in cui Fuffi ha parlato per la prima volta. Cosa faccio? Scrivi A o B nei commenti.", 1.9),
  ], YEL={'risposto', 'orologio', 'minuscolo', 'tempo', "d'oro", 'mancava', 'minuto', 'gol', 'nonna', 'parlato', 'più', 'cuore', 'nove', 'commenti', 'barba', 'lente'},
     BLU={'campanella', 'magica', 'custode'}, POP={'risposto', 'minuscolo', 'tempo', "d'oro", 'minuto', 'gol', 'nonna', 'parlato', 'cuore', 'nove', 'commenti', 'a', 'b', 'campanella', 'custode'}),
+ 'sigilli': dict(dur=180.0, tail=0, lines=[
+    ('narr', 'narr', "A Vortea, la magia non si pronuncia. Si disegna.", '@2.2'),
+    ('leo', 'leo', "Oggi entro nella Gilda del Gufo. Fidati.", '@13.4'),
+    ('giudice', 'giudice', "Questo non è un Sigillo. È un pasticcio!", '@25.2'),
+    ('leo', 'leo', "Ma… la luce era bellissima, no?", '@29.0'),
+    ('selene', 'selene', "Scappa prima di farti male.", '@32.6'),
+    ('selene', 'selene', "Io vincerò il Torneo. Tu non arriverai nemmeno al primo turno.", '@38.4'),
+    ('leo', 'leo', "Scommettiamo?", '@44.2'),
+    ('dorian', 'dorian', "Che rumorosi…", '@49.6'),
+    ('malvia', 'malvia', "Vortea ha dimenticato cosa significa disegnare davvero.", '@63.4'),
+    ('orfeo', 'orfeo', "Tutti dietro di me! È la Regina Noctis!", '@68.4'),
+    ('selene', 'selene', "Non… riesco più a muovermi…", '@80.6'),
+    ('leo2', 'leo', "Non permetterò che ti facciano del male!", '@86.0'),
+    ('leo2', 'leo', "Questo è il mio Sigillo… Vuoto!", '@94.2'),
+    ('orfeo', 'orfeo', "Il Sigillo proibito… esiste ancora!", '@103.0'),
+    ('malvia', 'malvia', "Interessante. Un ragazzo che copia la mia magia… Ti troverò di nuovo.", '@114.6'),
+    ('leo', 'leo', "E io ti batterò.", '@123.2'),
+    ('orfeo', 'orfeo', "Quel Sigillo ha un prezzo, ragazzo. Ma nella mia Gilda nessuno lotta da solo.", '@129.6'),
+    ('selene', 'selene', "Grazie… per prima.", '@139.4'),
+    ('malvia', 'malvia', "Il Sigillo Vuoto è sveglio. Presto sarà mio.", '@148.2'),
+    ('servitore', 'servitore', "Maestà, attacchiamo la Gilda?", '@153.8'),
+    ('malvia', 'malvia', "Aspettiamo. Lasciamo che diventi forte.", '@157.0'),
+    ('narr', 'narr', "Un tratto vuoto. Una tempesta in arrivo. E un sogno da disegnare.", '@170.4'),
+ ], YEL={'disegna.', 'disegna', 'gufo', 'fidati', 'pasticcio', 'luce', 'torneo', 'turno', 'scommettiamo', 'fulmine', 'prezzo', 'solo', 'grazie', 'forte', 'sogno', 'disegnare', 'batterò', 'male', 'nessuno'},
+    BLU={'sigillo', 'vuoto', 'proibito', 'tratto', 'tempesta'}, VIO={'regina', 'noctis', 'vortea', 'davvero', 'mio', 'magia', 'sveglio', 'nuovo'},
+    POP={'disegna', 'gufo', 'pasticcio', 'scommettiamo', 'vuoto', 'proibito', 'noctis', 'batterò', 'sogno', 'forte', 'mio'}),
  'cromia': dict(dur=90.0, tail=0, lines=[
     ('leo', 'leo', "In questo mondo è rimasto un solo colore. E tra pochi minuti sparirà. Io sono l'unico che può salvarlo.", '@0.25'),
     ('narr', 'narr', "Tutto è cominciato quando Leo ha aperto l'armadio sbagliato.", '@7.4'),
@@ -205,7 +231,7 @@ def asr_tokens(ws):
     for w, a, b in ws:
         if w.startswith("'") and out: out[-1] = [out[-1][0] + w, out[-1][1], b]      # "l 'ombra" -> "l'ombra"
         else: out.append([w, a, b])
-    fix = {'sophia': 'sofia', 'tomaso': 'tommaso', 'tombaso': 'tommaso', '8': 'otto', '7': 'sette', 'tocco': 'toccò', 'serota': 'rotta', 'sé': 'se', 'gola': 'gol', 'apri': 'aprì', 'torno': 'tornò', 'intasca': 'tasca', 'etermità': 'eternità', "dell'etermità": "dell'eternità", 'mille': '1000', 'fugì': 'fuggì', 'cromia': 'cromìa', 'indicalaria': "l'aria"}
+    fix = {'sophia': 'sofia', 'tomaso': 'tommaso', 'tombaso': 'tommaso', '8': 'otto', '7': 'sette', 'tocco': 'toccò', 'serota': 'rotta', 'sé': 'se', 'gola': 'gol', 'apri': 'aprì', 'torno': 'tornò', 'intasca': 'tasca', 'etermità': 'eternità', "dell'etermità": "dell'eternità", 'mille': '1000', 'fugì': 'fuggì', 'cromia': 'cromìa', 'indicalaria': "l'aria", 'vorte': 'vortea', 'maèsta': 'maestà'}
     res = []
     i = 0
     while i < len(out):
@@ -265,7 +291,7 @@ def main():
             if norm(w[0]) in cfg['POP']: print(f"      {w[0]:>14s} {s['at'] + w[1] - s['c0']:6.2f}")
     print('DUR', dur)
     if plan: return
-    N = int(SR * dur); full = np.zeros(N, np.float32); spk = {k: np.zeros(N, np.float32) for k in ('leo', 'narr', 'nonna', 'ombra', 'fuffi', 'custode', 'mia', 'sindaco', 'mago', 'figura', 'sistema', 'orsolo', 'nebbio')}
+    N = int(SR * dur); full = np.zeros(N, np.float32); spk = {k: np.zeros(N, np.float32) for k in ('leo', 'narr', 'nonna', 'ombra', 'fuffi', 'custode', 'mia', 'sindaco', 'mago', 'figura', 'sistema', 'orsolo', 'nebbio', 'giudice', 'selene', 'dorian', 'malvia', 'orfeo', 'servitore')}
     words, lines = [], []
     for s in segs:
         x, sr = load(os.path.join(ROOT, 'audio', ep, 'vo', s['clip'] + '.wav')); assert sr == SR
@@ -276,7 +302,7 @@ def main():
         lines.append({'t0': round(s['at'], 3), 't1': round(s['at'] + s['c1'] - s['c0'], 3), 'who': s['who'], 'text': cfg['lines'][s['li']][2]})
         for k, (w, a, b) in enumerate(ws):
             key = norm(w)
-            col = 'blu' if key in cfg['BLU'] else ('yel' if key in cfg['YEL'] else '')
+            col = 'blu' if key in cfg['BLU'] else ('yel' if key in cfg['YEL'] else ('vio' if key in cfg.get('VIO', ()) else ''))
             if k > 0 and norm(ws[k - 1][0]) == 'scrivi' and key == 'a': col = 'yel'
             if key == 'b' and k > 0 and norm(ws[k - 1][0]) == 'o': col = 'blu'
             nxt = ws[k + 1][1] if k + 1 < len(ws) else b + 0.3

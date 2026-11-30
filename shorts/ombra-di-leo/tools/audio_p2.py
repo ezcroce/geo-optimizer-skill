@@ -124,9 +124,39 @@ EPS = {
               (76.4, 79.9, ['Dm', 'Bb', 'Gm', 'A'], dict(mode='grand', vol=1.0, cres=[1.0, 1.4]))],
     chimes=[30.9, 37.2, 52.0, 58.4, 67.6, 77.0], whoosh=[7.2, 12.8, 20.4, 29.4, 36.3, 46.8, 56.6], swish_tr=[],
     choice=dict(split=84.4, ab=87.1, comments=88.0, final=88.75)),
+  # Sigilli di Tempesta (16:9, 180 s): niente scelta finale. kind = anime (orchestra epica) | fairy (arpa e flauto) | piano (tema dolce)
+  'sigilli': dict(DUR=180.0, S=(185.0, 186.0), urg=184.0, final=187.0,
+    sections=[(0, 9.6, ['Dm', 'Bb', 'F', 'C'], dict(kind='anime', mode='calm', vol=0.9)),
+              (9.6, 18.0, ['F', 'C', 'Dm', 'Bb'], dict(kind='anime', mode='build', vol=0.7)),
+              (18.0, 22.75, ['Dm', 'Bb', 'Gm', 'A'], dict(kind='anime', mode='build', vol=0.8, cres=[0.8, 1.3])),
+              (22.75, 25.1, ['Dm', 'A'], dict(kind='anime', mode='epic', vol=0.9)),
+              (25.1, 36.0, ['F', 'C', 'Dm', 'Bb', 'Gm', 'C'], dict(kind='fairy', mode='magic', vol=0.7)),
+              (36.0, 46.0, ['Dm', 'Bb', 'Gm', 'A'], dict(kind='anime', mode='build', vol=0.75)),
+              (46.0, 48.6, ['Dm', 'A'], dict(kind='anime', mode='epic', vol=0.9)),
+              (48.6, 54.0, ['F', 'C', 'Bb', 'C'], dict(kind='fairy', mode='magic', vol=0.6)),
+              (54.0, 68.1, ['Dm', 'Em7b5', 'Bb', 'A'], dict(kind='anime', mode='mystery', vol=1.0)),
+              (68.1, 72.0, ['Dm', 'Bb', 'Gm', 'A'], dict(kind='anime', mode='build', vol=0.9, cres=[0.9, 1.3])),
+              (72.0, 78.6, ['Dm', 'Bb', 'F', 'C', 'Gm', 'A'], dict(kind='anime', mode='epic', vol=1.0)),
+              (78.6, 85.8, ['Dm', 'Em7b5', 'Bb', 'A'], dict(kind='anime', mode='mystery', vol=0.9)),
+              (85.8, 90.0, ['Dm', 'Bb', 'Gm', 'A'], dict(kind='anime', mode='build', vol=1.0, cres=[1.0, 1.4])),
+              (90.0, 93.6, ['Dm', 'Em7b5'], dict(kind='anime', mode='mystery', vol=0.9)),
+              (93.6, 98.6, ['Dm', 'Bb', 'Gm', 'A'], dict(kind='anime', mode='build', vol=1.0, cres=[0.8, 1.5])),
+              (98.6, 102.8, ['Dm', 'Bb', 'F', 'C'], dict(kind='anime', mode='epic', vol=1.1)),
+              (102.8, 107.0, ['Gm', 'A', 'Dm', 'A'], dict(kind='anime', mode='build', vol=0.7)),
+              (107.0, 110.2, ['Dm', 'A'], dict(kind='anime', mode='epic', vol=1.0)),
+              (110.2, 122.8, ['Dm', 'Em7b5', 'Bb', 'A'], dict(kind='anime', mode='mystery', vol=0.95)),
+              (122.8, 126.0, ['Dm', 'Bb'], dict(kind='anime', mode='calm', vol=0.6)),
+              (126.0, 144.0, ['F', 'C', 'Dm', 'Bb', 'F', 'C', 'Bb', 'C'], dict(kind='piano', vol=1.0)),
+              (144.0, 162.0, ['Dm', 'Em7b5', 'Bb', 'A'], dict(kind='anime', mode='mystery', vol=1.0)),
+              (162.0, 166.0, ['Dm', 'Bb', 'Gm', 'A'], dict(kind='anime', mode='build', vol=1.0, cres=[0.8, 1.2])),
+              (166.0, 170.3, ['Dm', 'Bb', 'F', 'C'], dict(kind='anime', mode='epic', vol=1.1)),
+              (170.3, 176.0, ['F', 'C', 'Dm', 'Bb'], dict(kind='anime', mode='epic', vol=0.62)),
+              (176.0, 180.0, ['Dm', 'Dm'], dict(kind='anime', mode='epic', vol=1.1))],
+    chimes=[], whoosh=[18.0, 60.0, 72.0], swish_tr=[4.2, 7.4, 9.6, 12.8, 25.1, 28.6, 32.3, 36.0, 38.2, 42.8, 48.6, 52.2, 63.2, 65.8, 68.1, 76.6, 78.6, 83.4, 88.4, 90.0, 92.0, 93.6, 98.6, 100.4, 102.6, 106.2, 110.2, 113.0, 114.6, 120.2, 122.8, 129.4, 134.6, 137.4, 142.2, 147.6, 152.6, 156.6, 160.6, 165.6, 170.2],
+    choice=None),
 }
 C = EPS[EP]; DUR = C['DUR']; N = int(SR * DUR); S0, S1 = C['S']
-rng = np.random.default_rng({'p2a': 11, 'g2a': 31, 'g2b': 37, 'chiave': 41, 'like': 53, 'likea': 59, 'cromia': 61}.get(EP, 23))
+rng = np.random.default_rng({'p2a': 11, 'g2a': 31, 'g2b': 37, 'chiave': 41, 'like': 53, 'likea': 59, 'cromia': 61, 'sigilli': 67}.get(EP, 23))
 L = np.zeros(N); R = np.zeros(N); FX_L = np.zeros(N); FX_R = np.zeros(N)
 
 def tt(d): return np.arange(int(d * SR)) / SR
@@ -331,7 +361,31 @@ def fairy_section(t0, t1, prog, mode='magic', vol=1.0, cres=None, **_):
                 tt0 += b * FBEAT
         t += bar; k += 1
 _section_orig = section
+# ------------------------------------------------------------------ pianoforte (solo sigilli, scena 8: tema dolce)
+PBEAT = 60 / 72
+def piano(f, d=1.8, vel=1.0):
+    t = tt(d); x = np.zeros(len(t))
+    for k in range(1, 7): x += np.sin(2 * np.pi * f * k * t * (1 + 0.0004 * k * k)) * (0.55 ** (k - 1)) * np.exp(-t * (1.0 + k * 0.9))
+    x *= np.clip(t / 0.003, 0, 1); n = int(0.01 * SR); x[:n] += bp(noise(0.01), 1500, 6000)[:n] * 0.05
+    return x * vel * 0.5
+def piano_section(t0, t1, prog, vol=1.0, **_):
+    bar = PBEAT * 4; t = t0; k = 0
+    MEL = [[2, 1, 0, 1], [2, 2, 1, 0], [0, 1, 2, 3], [2, 1, 1, 0]]
+    while t < t1 - 0.05:
+        ch = CH[prog[k % len(prog)]]; dur = min(bar, t1 - t); root = ch[0]; tones = ch[1:4] + [ch[1] + 12]
+        put2(L, R, strings([mtof(m) for m in tones[:3]], dur, att=1.2, rel=1.2), t, 0.07 * vol, 0)
+        for i in range(8):                                   # mano sinistra: arpeggio a ottavi
+            m = [root, root + 7, root + 12, root + 16 if root + 16 in ch else root + 15][i % 4] + 12
+            if t + i * PBEAT / 2 < t1: put2(L, R, piano(mtof(m), 1.6, 0.55), t + i * PBEAT / 2, 0.22 * vol, -0.25)
+        for i, j in enumerate(MEL[k % 4]):                   # mano destra: melodia semplice
+            if t + i * PBEAT < t1: put2(L, R, piano(mtof(tones[j] + 12), 2.2, 0.9 if i == 0 else 0.7), t + i * PBEAT, 0.3 * vol, 0.25)
+        t += bar; k += 1
 def section(t0, t1, prog, **o):
+    if EP == 'sigilli':
+        kd = o.get('kind', 'anime')
+        if kd == 'piano': return piano_section(t0, t1, prog, **o)
+        if kd == 'fairy': return fairy_section(t0, t1, prog, **o)
+        return anime_section(t0, t1, prog, **({'mode': 'calm', 'vol': 0.8} if 'mode' not in o else o))
     if EP == 'cromia': return fairy_section(t0, t1, prog, **({'mode': 'magic', 'vol': 0.8, 'cres': o.get('cres')} if 'mode' not in o else o))
     if EP == 'likea': return anime_section(t0, t1, prog, **({'mode': 'mystery', 'vol': 0.8} if 'mode' not in o else o))
     return _section_orig(t0, t1, prog, **o)
@@ -368,13 +422,14 @@ def clink(): d = 0.4; t = tt(d); return (np.sin(2 * np.pi * 2600 * t) + 0.6 * np
 
 # ------------------------------------------------------------------ musica
 for a, b, prog, o in C['sections']: section(a, b, prog, **o)
-d = 3.2; t = tt(d); rs = bp(noise(d), 800, 6000) * (t / d) ** 2 * 0.22 + 0.07 * np.sin(2 * np.pi * np.cumsum(200 + 600 * (t / d) ** 2) / SR) * (t / d) ** 2
-put2(L, R, rs, S0 - d, 1.0, 0)
-i0 = int(S0 * SR); fade = int(0.02 * SR)
-for b in (L, R): b[i0:i0 + fade] *= np.linspace(1, 0, fade); b[i0 + fade:] = 0
-section(S1, DUR, ['Dm', 'Bb', 'F', 'C'], vol=0.8, div=2, cel=True, cres=[0.7, 1.35], bright=0.35)
-j0, j1 = int(S1 * SR), int((S1 + 0.7) * SR)
-for b in (L, R): b[j0:j1] *= np.linspace(0, 1, j1 - j0)
+if EP != 'sigilli':
+    d = 3.2; t = tt(d); rs = bp(noise(d), 800, 6000) * (t / d) ** 2 * 0.22 + 0.07 * np.sin(2 * np.pi * np.cumsum(200 + 600 * (t / d) ** 2) / SR) * (t / d) ** 2
+    put2(L, R, rs, S0 - d, 1.0, 0)
+    i0 = int(S0 * SR); fade = int(0.02 * SR)
+    for b in (L, R): b[i0:i0 + fade] *= np.linspace(1, 0, fade); b[i0 + fade:] = 0
+    section(S1, DUR, ['Dm', 'Bb', 'F', 'C'], vol=0.8, div=2, cel=True, cres=[0.7, 1.35], bright=0.35)
+    j0, j1 = int(S1 * SR), int((S1 + 0.7) * SR)
+    for b in (L, R): b[j0:j1] *= np.linspace(0, 1, j1 - j0)
 fo = int(0.4 * SR); L[-fo:] *= np.linspace(1, 0.3, fo); R[-fo:] *= np.linspace(1, 0.3, fo)
 
 # ------------------------------------------------------------------ effetti comuni
@@ -773,6 +828,67 @@ elif EP == 'cromia':
     # 3%
     fx(hum(1.8, 233), 76.4, 0.5); fx(bass_hit() * 0.6, 76.45, 0.5); fx(hum(1.6, 247), 78.2, 0.4); fx(sparkle(6, 92), 78.4, 0.3)
 
+elif EP == 'sigilli':
+    def thunder(d=3.0): t = tt(d); return (lp(noise(d), 400) * 2.5 * np.exp(-t * 1.2) + bp(noise(d), 800, 5000) * np.exp(-t * 6) * 1.2) * np.clip(t / 0.01, 0, 1) * 0.5
+    def lowthunder(d=3.5): t = tt(d); return (lp(noise(d), 160) * 3.2 * np.exp(-t * 0.9) * (0.6 + 0.4 * np.sin(2 * np.pi * 1.3 * t) ** 2) + thump(d, 38, 1.0) * 0.6) * np.clip(t / 0.08, 0, 1) * 0.5
+    def boom(): d = 2.2; t = tt(d); return thump(d, 45, 1.4) + lp(noise(d), 500) * np.exp(-t * 2.5) * 1.6 + bp(noise(d), 600, 6000) * np.exp(-t * 8) * 0.8
+    def crackle(d=1.0): t = tt(d); n = bp(noise(d), 2000, 9000); g = (rng.random(len(t)) > 0.996).astype(float); g = np.convolve(g, np.ones(300), 'same'); return n * np.clip(g, 0, 1) * 0.5
+    def rise(d=2.0, f0=200, f1=1400): t = tt(d); f = f0 * (f1 / f0) ** (t / d); return (np.sin(2 * np.pi * np.cumsum(f) / SR) * 0.3 + bp(noise(d), 1000, 7000) * 0.4) * (t / d) ** 2 * 0.5
+    def zapS(d=0.6): t = tt(d); return (bp(noise(d), 1500, 9000) * np.exp(-t * 9) * 1.2 + crackle(d) * 1.4 + np.sin(2 * np.pi * 70 * t) * np.exp(-t * 12) * 0.6) * 0.6
+    def pen(d=1.0):          # penna sul foglio: graffi irregolari + luccichio magico che sale
+        t = tt(d); strokes = np.abs(np.sin(2 * np.pi * 7.3 * t)) ** 3 * 0.7 + np.abs(np.sin(2 * np.pi * 11.1 * t + 1)) ** 4 * 0.5
+        x = bp(noise(d), 2200, 7500) * strokes * 0.55 + bp(noise(d), 500, 1500) * strokes * 0.15
+        f = 900 * 2 ** (t / d * 1.5); x += np.sin(2 * np.pi * np.cumsum(f) / SR) * 0.06 * (t / d)
+        return x * np.clip(t / 0.03, 0, 1) * np.clip((d - t) / 0.08, 0, 1)
+    def splat(): d = 0.5; t = tt(d); return lp(noise(d), 900) * np.exp(-t * 14) * 1.2 + np.pad(thump(0.4, 90, 0.8), (0, len(t)))[:len(t)] * 0.5
+    def crowd(d, laugh=0.0, g=1.0):
+        t = tt(d); x = sum(bp(noise(d), lo, lo * 2.5) * (0.6 + 0.4 * np.sin(2 * np.pi * (0.3 + i * 0.17) * t + i)) for i, lo in enumerate([300, 500, 800, 1300]))
+        if laugh: x *= 1 + laugh * 1.6 * np.abs(np.sin(2 * np.pi * 5.2 * t)) ** 2
+        return x * np.clip(t / 0.4, 0, 1) * np.clip((d - t) / 0.6, 0, 1) * 0.08 * g
+    def hoot(): t = tt(0.5); return np.sin(2 * np.pi * np.cumsum(520 + 60 * np.sin(np.pi * t / 0.5)) / SR) * np.sin(np.pi * t / 0.5) ** 1.5 * 0.3
+    def snore(d=1.6): t = tt(d); return lp(noise(d), 500) * np.sin(np.pi * t / d) ** 2 * 0.5
+    def beep(f=1200): d = 0.12; t = tt(d); return np.sin(2 * np.pi * f * t) * np.exp(-t * 20) * 0.35
+    SIG_T = [4.5, 4.9, 5.3, 7.55, 20.9, 70.4, 72.5, 76.8, 90.6, 94.3, 147.8, 166.0]
+    for a in SIG_T:                          # ogni Sigillo che si disegna: penna + luccichio quando si accende
+        d = {20.9: 1.4, 94.3: 2.0, 166.0: 4.0, 147.8: 1.0}.get(a, 1.0)
+        fx(pen(d), a, 0.55 if a not in (94.3, 166.0) else 0.65, 0.2); fx(sparkle(8, 86), a + d, 0.3)
+    # scena 1: folla dell'arena
+    fx(crowd(54.0, 0, 0.5), 0.0, 0.6); fx(rise(1.0, 300, 1200), 8.0, 0.4); fx(thump(0.5, 80, 1.0), 8.55, 0.5)
+    fx(hoot(), 15.6, 0.4, 0.3); fx(clink(), 16.5, 0.4)
+    # scena 2: il test
+    fx(rise(1.8, 300, 2200), 20.9, 0.5); fx(boom(), 22.75, 0.9); fx(crackle(1.2), 22.8, 0.5)
+    for i in range(3): fx(whoosh(0.5), 22.9 + i * 0.15, 0.4, -0.5 + i * 0.5)
+    fx(crowd(2.6, 1.0, 1.6), 23.0, 0.8); fx(crowd(1.6, 1.0, 1.0), 28.1, 0.5); fx(zapS(0.3) * 0.4, 33.0, 0.3, 0.3)
+    # scena 3: rivali
+    fx(zapS(1.2), 46.05, 0.6); fx(crackle(2.0), 46.1, 0.5); fx(snore(1.4), 48.7, 0.35, -0.4); fx(snore(1.4), 50.8, 0.3, -0.4); fx(hiss(0.8), 52.6, 0.25)
+    # scena 4: la Regina
+    fx(lowthunder(4.0), 54.4, 0.9); fx(lowthunder(4.0), 57.0, 0.9); fx(thunder(3.0), 58.8, 0.7); fx(zapS(0.8), 59.0, 0.4, -0.4); fx(zapS(0.8), 59.4, 0.4, 0.4)
+    for i in range(9): fx(splat(), 60.7 + i * 0.25, 0.4, np.sin(i * 1.7) * 0.6)
+    fx(crowd(8.0, 0, 1.2), 60.0, 0.5); fx(lowthunder(4.0), 63.3, 0.9); fx(rise(1.0, 300, 1500), 70.4, 0.4); fx(swish(1.0), 71.4, 0.4)
+    # scena 5: Selene in pericolo
+    fx(whoosh(0.6), 72.1, 0.5); fx(zapS(0.5), 73.25, 0.6)
+    for a in (74.45, 74.75, 75.05, 75.35): fx(thunder(1.2), a, 0.55, (a - 74.9) * 2); fx(zapS(0.5), a, 0.5); fx(splat(), a + 0.05, 0.4)
+    for i in range(4): fx(beep(1400 if i % 2 else 1100), 77.0 + i * 0.22, 0.4)
+    fx(thump(0.5, 70, 1.0), 79.0, 0.6); fx(rise(2.0, 200, 900), 83.5, 0.4); fx(whoosh(0.6), 85.8, 0.6)
+    for i in range(4): fx(step(1.0), 85.85 + i * 0.13, 0.5)
+    # scena 6: il Sigillo Vuoto
+    fx(lowthunder(3.0), 90.1, 0.8); fx(crackle(1.5), 90.6, 0.4); fx(rise(1.0, 400, 3000), 92.4, 0.5); fx(bell(mtof(93), 2.0), 93.0, 0.4)
+    fx(thunder(2.0), 97.3, 0.7); fx(zapS(1.0), 97.3, 0.6); fx(rise(1.3, 300, 1800), 97.7, 0.5)
+    fx(boom(), 99.0, 1.0); fx(zapS(1.6), 99.0, 0.8); fx(thunder(3.0), 99.1, 0.7); fx(whoosh(1.2), 100.4, 0.6); fx(crackle(1.6), 100.5, 0.4)
+    # scena 7: contrattacco
+    fx(boom(), 108.3, 1.0); fx(thunder(3.0), 108.35, 0.7); fx(swish(2.0), 110.3, 0.5); fx(lowthunder(3.0), 110.5, 0.6)
+    fx(bell(mtof(74), 2.0), 113.3, 0.3); fx(bell(mtof(73), 2.0), 113.8, 0.25); fx(lowthunder(3.5), 118.6, 0.6); fx(swish(2.0), 120.4, 0.45)
+    fx(thump(0.6, 60, 1.0), 125.85, 0.6); fx(hoot(), 125.5, 0.4, 0.3)
+    # scena 8: dopo la tempesta (solo un po' di vento)
+    fx(lp(noise(16.0), 300) * np.sin(np.pi * tt(16.0) / 16.0) * 0.3, 127.0, 0.5); fx(flap(), 135.3, 0.4); fx(flap(), 135.5, 0.4); fx(hoot(), 136.1, 0.35, 0.2)
+    # scena 9: la torre della Regina
+    fx(lowthunder(4.0), 144.2, 0.8); fx(thunder(2.5), 146.4, 0.4, -0.4); fx(lowthunder(3.5), 152.8, 0.6); fx(lowthunder(3.5), 157.0, 0.6)
+    fx(splat(), 160.05, 0.5); fx(sparkle(10, 90), 160.05, 0.3); fx(bass_hit() * 0.8, 160.7, 0.8)
+    # scena 10: titolo
+    for a in (162.0, 164.4, 167.4, 176.6): fx(thunder(2.5), a, 0.45, np.sin(a) * 0.5)
+    fx(thunder(2.5), 172.3, 0.2, 0.5)
+    fx(boom() * 0.7, 170.0, 0.8); fx(sparkle(14, 86), 170.05, 0.45); fx(bell(mtof(86), 2.4), 176.2, 0.3)
+
 else:
     fx(sparkle(8, 86), 1.6, 0.35)                                                  # "Nerino"
     t = 0.7
@@ -801,19 +917,21 @@ else:
     fx(bass_hit() * 0.6, 60.0, 0.6)                                                # "mezzanotte"
 
 # silenzio vero prima della scelta: anche gli effetti si spengono
-i0, i1 = int(S0 * SR), int((S0 + 0.25) * SR)
-for b in (FX_L, FX_R): b[i0:i1] *= np.linspace(1, 0, i1 - i0); b[i1:int(S1 * SR)] = 0
+if EP != 'sigilli':
+    i0, i1 = int(S0 * SR), int((S0 + 0.25) * SR)
+    for b in (FX_L, FX_R): b[i0:i1] *= np.linspace(1, 0, i1 - i0); b[i1:int(S1 * SR)] = 0
 if EP in ('like', 'likea'):                         # anche i tamburi aggiunti dopo si fermano col silenzio
     for b in (L, R): b[i0:i1] *= np.linspace(1, 0, i1 - i0); b[i1:int(S1 * SR)] = 0
 # ------------------------------------------------------------------ VOCE + ducking + mix
 w = wave.open(os.path.join(ROOT, f'audio/{EP}/vo_full.wav')); vo = np.frombuffer(w.readframes(w.getnframes()), np.int16).astype(np.float64) / 32768; vo = np.pad(vo, (0, max(0, N - len(vo))))[:N]
 hop = 441; ev = np.sqrt(np.convolve(vo ** 2, np.ones(hop * 8) / (hop * 8), 'same'))
-duck = 1 - 0.6 * np.clip(ev / 0.05, 0, 1); duck = np.convolve(duck, np.ones(4410) / 4410, 'same')
+duck = 1 - (0.6 if EP != 'sigilli' else 0.78) * np.clip(ev / 0.05, 0, 1); duck = np.convolve(duck, np.ones(4410) / 4410, 'same')
 tm = np.arange(N) / SR
-mus = 0.55 * np.interp(tm, [0, C['urg'] - 9, C['urg'], S0, S1, C['final'], DUR], [1.6, 1.6, 1.8, 2.3, 1.6, 1.9, 2.6])
-outL = L * duck * mus + FX_L * 0.65 + vo; outR = R * duck * mus + FX_R * 0.65 + vo
+mus = 0.55 * np.interp(tm, [0, C['urg'] - 9, C['urg'], S0, S1, C['final'], DUR], [1.6, 1.6, 1.8, 2.3, 1.6, 1.9, 2.6]) if EP != 'sigilli' else 0.36 * np.interp(tm, [0, 176.0, 179.6, DUR], [1.8, 1.9, 0.4, 0.0])
+FXG = 0.65 if EP != 'sigilli' else 0.42; FXD = 1 if EP != 'sigilli' else (0.45 + 0.55 * duck)
+outL = L * duck * mus + FX_L * FXG * FXD + vo; outR = R * duck * mus + FX_R * FXG * FXD + vo
 for dl, g in [(0.031, 0.16), (0.053, 0.1)]:
-    k = int(dl * SR); outL[k:] += (L[:-k] * duck[:-k] * mus[:-k] + FX_L[:-k] * 0.65) * g; outR[k:] += (R[:-k] * duck[:-k] * mus[:-k] + FX_R[:-k] * 0.65) * g * 0.9
+    k = int(dl * SR); outL[k:] += (L[:-k] * duck[:-k] * mus[:-k] + FX_L[:-k] * FXG) * g; outR[k:] += (R[:-k] * duck[:-k] * mus[:-k] + FX_R[:-k] * FXG) * g * 0.9
 from scipy.ndimage import maximum_filter1d, minimum_filter1d
 from scipy.signal import lfilter
 r0 = np.sqrt(((outL ** 2 + outR ** 2) / 2).mean()); g0 = 10 ** (-16 / 20) / r0; outL *= g0; outR *= g0

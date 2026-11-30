@@ -12,6 +12,17 @@ FX = {
         'figura': 'asetrate=44100*0.8,aresample=44100,atempo=1.35,lowshelf=g=5:f=160,aecho=0.8:0.75:140|300:0.38|0.22,volume=1.25',
         'sistema': 'highpass=f=200,lowpass=f=7200,chorus=0.7:0.9:6|11:0.5|0.4:0.5|0.8:1.2|1.8,tremolo=f=55:d=0.22,atempo=1.3,volume=1.3',
     },
+    'sigilli': {
+        'narr': 'atempo=1.05,acompressor=threshold=-18dB:ratio=3:attack=5:release=80,volume=1.1',
+        'leo': 'acompressor=threshold=-18dB:ratio=2.5:attack=5:release=80',
+        'leo2': 'acompressor=threshold=-20dB:ratio=3:attack=3:release=60,volume=1.15',
+        'giudice': 'aecho=0.85:0.9:70:0.15,acompressor=threshold=-24dB:ratio=3:attack=5:release=80,volume=15dB',
+        'selene': 'acompressor=threshold=-18dB:ratio=2.5:attack=5:release=80',
+        'dorian': 'atempo=0.95,lowshelf=g=2:f=160',
+        'malvia': 'lowshelf=g=3:f=170,aecho=0.8:0.7:110|240:0.28|0.16,volume=1.15',
+        'orfeo': 'lowshelf=g=2:f=180,aecho=0.85:0.8:50:0.12,acompressor=threshold=-20dB:ratio=2.5:attack=5:release=80,volume=2dB',
+        'servitore': 'asetrate=44100*0.92,aresample=44100,atempo=1.06,highpass=f=90,aecho=0.8:0.6:90:0.15',
+    },
     'cromia': {
         'narr': 'atempo=1.1,acompressor=threshold=-18dB:ratio=3:attack=5:release=80,volume=1.1',
         'leo': 'acompressor=threshold=-18dB:ratio=2.5:attack=5:release=80',

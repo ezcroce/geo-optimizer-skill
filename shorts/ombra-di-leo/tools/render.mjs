@@ -34,13 +34,18 @@ if (errs.length) { console.error(errs.join('\n')); }
 const { W, H } = await page.evaluate(() => ({ W: document.getElementById('c').width, H: document.getElementById('c').height }));
 await page.setViewport({ width: W, height: H });
 const grab = async (file, q = 92) => {
-  const b64 = await page.evaluate((jpg, q) => document.getElementById('c').toDataURL(jpg ? 'image/jpeg' : 'image/png', q / 100).split(',')[1], file.endsWith('.jpg'), q);
+  const b64 = await page.evaluate((jpg, q) => (document.getElementById('c').getContext('2d').getImageData(0, 0, 1, 1), document.getElementById('c')).toDataURL(jpg ? 'image/jpeg' : 'image/png', q / 100).split(',')[1], file.endsWith('.jpg'), q);
   fs.writeFileSync(file, Buffer.from(b64, 'base64'));
 };
 if (['sheet', 'thumb'].includes(mode)) { await grab(out); console.log('ok', out); }
 else if (mode === 'still') {
   for (const [i, t] of rest.entries()) { await page.evaluate(t => window.frame(t), Number(t)); const f = rest.length > 1 ? out.replace(/(\.\w+)$/, `_${String(i).padStart(2, '0')}$1`) : out; await grab(f); }
   console.log('ok', rest.length);
+} else if (mode === 'prof') {          // node render.mjs prof - t1 t2 ...  -> ms per disegno e per codifica JPEG
+  for (const t of rest) {
+    const d = await page.evaluate(t => { const c = document.getElementById('c').getContext('2d'); const a = performance.now(); window.frame(t); c.getImageData(0, 0, 1, 1); window.frame(t + 0.042); c.getImageData(0, 0, 1, 1); return (performance.now() - a) / 2; }, Number(t));
+    const a = Date.now(); await grab('/tmp/_prof.jpg'); console.log('t', t, 'draw', d.toFixed(0) + 'ms', 'jpeg', (Date.now() - a) + 'ms');
+  }
 } else {
   const FPS = Number(process.env.FPS || 30), FROM = Number(process.env.FROM || 0), TO = Number(process.env.TO || (await page.evaluate(() => window.meta.DUR)) || 60), STEP = Number(process.env.STEP || 1);
   fs.mkdirSync(out, { recursive: true });

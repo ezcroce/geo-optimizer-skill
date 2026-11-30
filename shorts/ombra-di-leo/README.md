@@ -38,6 +38,9 @@ Tutto è disegnato via codice (Canvas 2D), frame per frame, con rendering determ
 | `cromia-ultimo-colore.mp4` | **Nuova storia della serie di Leo**: "Leo e l'ultimo colore" (Cromìa, Fiocco, Orsolo, la Nebbia Grigia, il Dito di Luce), 90 s |
 | `cromia-ultimo-colore-copertina.png` | Copertina dell'episodio |
 | `14-cromia-ultimo-colore.md` | Copione, scelte A/B e testi di pubblicazione |
+| `sigilli-di-tempesta.mp4` | **Nuova serie anime d'azione fantasy, episodio pilota**: "Sigilli di Tempesta · Il tratto vuoto" (Vortea, Selene, Dorian, Orfeo, la Regina Malvia, il Sigillo Vuoto), **16:9 orizzontale**, 3:00 |
+| `sigilli-di-tempesta-copertina.png` | Copertina 16:9 dell'episodio |
+| `15-sigilli-di-tempesta.md` | Scelte di regia, copione scena per scena, la serie dopo il pilota, testi di pubblicazione |
 
 ## Struttura
 - `stage.html` — pagina di rendering (`?m=video`, `?m=sheet`, `?m=thumb`, `&play=1` per l'anteprima live).
@@ -103,6 +106,8 @@ M=likeb FPS=24 node render.mjs video /tmp/fb   # versione animata (stesso audio 
 M=likec FPS=24 node render.mjs video /tmp/fc   # versione animata con il design della serie (stesso audio di likea) · copertina: M=thumb_likec node render.mjs thumb out.png
 python vo_fx.py cromia && python asr_p2.py cromia && python build_p2.py cromia && python audio_p2.py cromia
 M=cromia FPS=24 node render.mjs video /tmp/fK   # Leo e l'ultimo colore · copertina: M=thumb_cromia node render.mjs thumb out.png
+python vo_fx.py sigilli && python asr_p2.py sigilli && python build_p2.py sigilli && python audio_p2.py sigilli
+M=sigilli FPS=24 node render.mjs video /tmp/fS   # Sigilli di Tempesta (1920×1080) · copertina: M=thumb_sigilli node render.mjs thumb out.png
 ```
 Anteprima live: `stage.html?m=g2a&play=1` e `stage.html?m=g2b&play=1`.
 

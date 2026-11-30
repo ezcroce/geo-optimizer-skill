@@ -95,6 +95,26 @@ EP = {
     ('leo', 'leo', "Posso dargli il minuto del gol più bello, oppure il minuto in cui Fuffi ha parlato per la prima volta. Cosa faccio? Scrivi A o B nei commenti.", 1.9),
  ], YEL={'risposto', 'orologio', 'minuscolo', 'tempo', "d'oro", 'mancava', 'minuto', 'gol', 'nonna', 'parlato', 'più', 'cuore', 'nove', 'commenti', 'barba', 'lente'},
     BLU={'campanella', 'magica', 'custode'}, POP={'risposto', 'minuscolo', 'tempo', "d'oro", 'minuto', 'gol', 'nonna', 'parlato', 'cuore', 'nove', 'commenti', 'a', 'b', 'campanella', 'custode'}),
+ 'chiave': dict(dur=90.0, tail=4.7, lines=[
+    ('narr', 'narr', "Oggi tutti ricevono una chiave speciale. E la mia non brilla.", '@0.15'),
+    ('narr', 'narr', "Nel villaggio di Aurora, oggi è il Giorno delle Chiavi. Tutti scoprono il loro potere. Una vola, una canta, una cambia i colori, e una accende il fuoco gentile.", 0.8),
+    ('narr', 'narr', "Poi toccò a Leo. Ma la sua chiave restò muta.", 0.7),
+    ('mia', 'mia', "Forse è rotta.", 0.6, (0.02, None)),
+    ('leo', 'leo', "Forse sì.", 0.5),
+    ('fuffi', 'fuffi', "Non è rotta. Sta solo aspettando.", 0.6),
+    ('sindaco', 'sindaco', "La Chiave del Sole è sparita! Alle sette il sole non potrà sorgere!", 0.6),
+    ('narr', 'narr', "La chiave che fa sorgere il sole si è persa. E il tempo corre.", 0.5),
+    ('fuffi', 'fuffi', "Senti? Sta chiamando qualcosa.", 0.9),
+    ('narr', 'narr', "La mia chiave non apre le porte che esistono. Ne crea di nuove.", 4.0),
+    ('narr', 'narr', "Qui finiscono tutte le cose perse. Calzini, ombrelli, giocattoli… tutto quello che Aurora ha perduto. Ma io ho pochi minuti.", 1.4),
+    ('narr', 'narr', "In fondo alla stanza c'erano due porte. Dietro una, un caldo bagliore. Dietro l'altra, una vocina che piangeva.", 1.2),
+    ('fuffi', 'fuffi', "La chiave può aprirne una sola. L'altra si chiuderà per sempre.", 0.5),
+    ('narr', 'narr', "Dietro una porta c'è la Chiave del Sole. Dietro l'altra c'è qualcuno che ha bisogno di me. Quale scelgo?", 1.3),
+    ('narr', 'narr', "Scrivi A o B nei commenti.", 2.6),
+ ], YEL={'chiave', 'speciale', 'brilla', 'chiavi', 'potere', 'aurora', 'muta', 'aspettando', 'sole', 'sparita', 'sette', 'persa', 'perse', 'corre', 'chiamando',
+         'nuove', 'minuti', 'porte', 'bagliore', 'sola', 'sempre', 'scelgo?', 'scelgo', 'commenti', 'rotta'},
+    BLU={'vocina', 'qualcuno'}, POP={'speciale', 'brilla', 'muta', 'aspettando', 'sole', 'sparita', 'persa', 'perse', 'corre', 'chiamando', 'nuove', 'minuti',
+                                   'bagliore', 'vocina', 'sola', 'sempre', 'qualcuno', 'scelgo', 'commenti', 'a', 'b'}),
 }
 # il silenzio di 1 s prima della scelta finale: l'ultima battuta di Leo parte 1.9 s dopo la precedente (la musica si ferma nel mezzo)
 
@@ -105,7 +125,7 @@ def asr_tokens(ws):
     for w, a, b in ws:
         if w.startswith("'") and out: out[-1] = [out[-1][0] + w, out[-1][1], b]      # "l 'ombra" -> "l'ombra"
         else: out.append([w, a, b])
-    fix = {'sophia': 'sofia', 'tomaso': 'tommaso', 'tombaso': 'tommaso', '8': 'otto', 'gola': 'gol', 'apri': 'aprì', 'torno': 'tornò', 'intasca': 'tasca'}
+    fix = {'sophia': 'sofia', 'tomaso': 'tommaso', 'tombaso': 'tommaso', '8': 'otto', '7': 'sette', 'tocco': 'toccò', 'serota': 'rotta', 'sé': 'se', 'gola': 'gol', 'apri': 'aprì', 'torno': 'tornò', 'intasca': 'tasca'}
     res = []
     i = 0
     while i < len(out):
@@ -165,7 +185,7 @@ def main():
             if norm(w[0]) in cfg['POP']: print(f"      {w[0]:>14s} {s['at'] + w[1] - s['c0']:6.2f}")
     print('DUR', dur)
     if plan: return
-    N = int(SR * dur); full = np.zeros(N, np.float32); spk = {k: np.zeros(N, np.float32) for k in ('leo', 'narr', 'nonna', 'ombra', 'fuffi', 'custode')}
+    N = int(SR * dur); full = np.zeros(N, np.float32); spk = {k: np.zeros(N, np.float32) for k in ('leo', 'narr', 'nonna', 'ombra', 'fuffi', 'custode', 'mia', 'sindaco')}
     words, lines = [], []
     for s in segs:
         x, sr = load(os.path.join(ROOT, 'audio', ep, 'vo', s['clip'] + '.wav')); assert sr == SR

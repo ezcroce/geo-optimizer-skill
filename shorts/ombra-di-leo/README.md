@@ -20,6 +20,9 @@ Tutto è disegnato via codice (Canvas 2D), frame per frame, con rendering determ
 | `il-giorno-parte2-A.mp4` | **Il giorno, Parte 2 se vince A** ("La chiave d'oro": il tempo va all'indietro), 81,8 s |
 | `il-giorno-parte2-B.mp4` | **Il giorno, Parte 2 se vince B** ("La campanella magica": il Custode del Tempo), 82,8 s |
 | `8-il-giorno-parte-2.md` | Copioni 2A/2B, testi di pubblicazione e idee per l'episodio 3 |
+| `la-chiave-senza-luce.mp4` | **Nuova storia della serie di Leo**: "La chiave senza luce" (Aurora, il Giorno delle Chiavi, la Stanza delle Cose Perdute), 90 s |
+| `la-chiave-senza-luce-copertina.png` | Copertina dell'episodio |
+| `9-la-chiave-senza-luce.md` | Copione, testi di pubblicazione e prompt completi per la Parte 2A (la Chiave del Sole) e la Parte 2B (il piccolo Pip) |
 
 ## Struttura
 - `stage.html` — pagina di rendering (`?m=video`, `?m=sheet`, `?m=thumb`, `&play=1` per l'anteprima live).
@@ -75,6 +78,8 @@ cd tools
 python asr_p2.py g2a g2b && python build_p2.py g2a && python build_p2.py g2b
 python audio_p2.py g2a && python audio_p2.py g2b
 M=g2a node render.mjs video /tmp/fa && M=g2b node render.mjs video /tmp/fb
+python asr_p2.py chiave && python build_p2.py chiave && python audio_p2.py chiave
+M=chiave FPS=24 node render.mjs video /tmp/fk   # copertina: M=thumb_chiave node render.mjs thumb out.png
 ```
 Anteprima live: `stage.html?m=g2a&play=1` e `stage.html?m=g2b&play=1`.
 

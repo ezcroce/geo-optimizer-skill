@@ -11,6 +11,7 @@ export const SHADOW = '#0d0a14';
 
 // ---------------------------------------------------------------- COMPAGNI DI CLASSE (stesso corpo di Leo, palette e capelli diversi)
 export const KIDS = {
+  mia: { hair: 'pigtails', lash: true, dress: true, pal: { skin: '#ffdcc2', skinS: '#f0b494', hair: '#e8602e', hairS: '#bf4418', hood: '#4cc27a', hoodS: '#33a061', jeans: '#ffdcc2', jeansS: '#f0b494', iris: '#3f8a4a', stripe: '#4cc27a', shoe: '#e0484a', shoeS: '#b83436' } },
   sofia: { hair: 'pigtails', lash: true, pal: { skin: '#f9d3b4', skinS: '#e9ad8c', hair: '#8a4a26', hairS: '#653218', hood: '#ff8fb8', hoodS: '#e06a96', jeans: '#7b5cc9', jeansS: '#5e43a3', iris: '#3f8a4a', stripe: '#ff8fb8' } },
   tommaso: { hair: 'curly', glasses: '#3d6fd1', pal: { skin: '#ffe0c8', skinS: '#f0b898', hair: '#e8742e', hairS: '#c45618', hood: '#5cc98a', hoodS: '#3ea56c', jeans: '#a8774a', jeansS: '#84593a', iris: '#4a6ab8', stripe: '#5cc98a' } },
   marta: { hair: 'bob', lash: true, pal: { skin: '#c98e63', skinS: '#a86f48', hair: '#1f1a26', hairS: '#0e0c14', hood: '#7fd0ff', hoodS: '#55aee6', jeans: '#3f63b8', jeansS: '#2f4b8f', iris: '#5a3420', stripe: '#7fd0ff' } },
@@ -84,14 +85,21 @@ export function drawLeo(ctx, x, y, sc, p = {}) {
   const drawArms = arms(ctx, P, { ...p, hands: p.hands ? p.hands.map(h => h && [h[0], h[1] + (p.slump || 0) * 30]) : [[-150, -172 + (p.slump || 0) * 20], [150, -172 + (p.slump || 0) * 20]] }, -385 + (p.slump || 0) * 22, 102, P.hood, P.hoodS, false);
   if (p.backpack && !p.back) tone(ctx, rrect(-132, -430, 264, 250, 60), '#ff6b6b', '#d84f50', 0, -10, 6);
   tone(ctx, torso, P.hood, P.hoodS, 18, 0, 6);
+  if (K && K.dress && !p.back) {
+    // vestito: gonna svasata, colletto bianco, cintura
+    tone(ctx, blob([[-122, -232], [122, -232], [170, -92], [0, -80], [-170, -92]], 0.35), P.hood, P.hoodS, 16, 0, 6);
+    tone(ctx, rrect(-124, -246, 248, 30, 14), P.hoodS, P.hoodS, 0, 0, 5);
+    tone(ctx, blob([[-90, -410], [0, -360], [90, -410], [60, -420], [0, -396], [-60, -420]], 0.6), '#ffffff', '#e6e2f0', 0, -6, 5);
+    for (let i = 0; i < 3; i++) flat(ctx, circle(0, -340 + i * 34, 7), '#ffffff', 3);
+  }
   if (p.backpack && p.back) { tone(ctx, rrect(-100, -430, 200, 240, 50), '#ff6b6b', '#d84f50', 0, -12, 6); tone(ctx, rrect(-70, -320, 140, 90, 24), '#ff8a8a', '#e06a6a', 0, -6, 5); }
   if (p.backpack && !p.back) for (const s of [-1, 1]) line(ctx, [[s * 72, -418], [s * 84, -250]], 16, '#d84f50');
-  if (!p.back) {
+  if (!p.back && !(K && K.dress)) {
     tone(ctx, blob([[-70, -290], [70, -290], [86, -212], [-86, -212]], 0.3), P.hood, P.hoodS, 0, -10, 5);
     tone(ctx, blob([[-110, -418], [-40, -385], [0, -372], [40, -385], [110, -418], [60, -440], [-60, -440]], 0.7), P.hood, P.hoodS, 0, -10, 6);
     line(ctx, [[-28, -386], [-32, -330]], 6); line(ctx, [[28, -386], [32, -330]], 6);
     ctx.fillStyle = '#fff'; ctx.fill(circle(-32, -326, 7)); ctx.fill(circle(32, -326, 7));
-  } else {
+  } else if (p.back) {
     // cappuccio sulla schiena
     tone(ctx, blob([[-105, -420], [105, -420], [80, -300], [0, -280], [-80, -300]], 0.6), P.hood, P.hoodS, 0, -12, 6);
     curve(ctx, -60, -330, 0, -300, 60, -330, 5, P.hoodS);

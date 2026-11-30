@@ -68,9 +68,20 @@ EPS = {
     chimes=[7.0, 17.4, 29.0, 43.6, 52.7, 60.3],
     whoosh=[7.0, 17.4, 29.0, 43.6, 52.7, 60.3], swish_tr=[],
     choice=dict(split=72.1, ab=72.2, comments=73.2, final=75.4)),
+  'chiave': dict(DUR=90.0, S=(73.95, 74.95), urg=61.1, final=85.6,
+    sections=[(0, 4.6, ['F', 'C', 'Dm', 'Bb'], dict(vol=0.75, div=1, bass=False, cel=True, bright=0.35, synth=1.3)),
+              (4.6, 17.2, ['F', 'C', 'Dm', 'Bb', 'F', 'C', 'Gm', 'C'], dict(vol=0.75, bright=0.35, pizz_pat=(0, 1, 2, 3, 2, 1), div=3, cel=True)),
+              (17.2, 28.0, ['Dm', 'Bb', 'F', 'C'], dict(vol=0.6, div=1, bass=False, cel=True, synth=1.3)),
+              (28.0, 39.0, ['Dm', 'Em7b5', 'Gm', 'A'], dict(vol=0.8, div=4, cres=[0.8, 1.2])),
+              (39.0, 50.4, ['Dm', 'Bb', 'Em7b5', 'A'], dict(vol=0.6, div=1, bass=False, cel=True, synth=1.4)),
+              (50.4, 61.1, ['Bb', 'F', 'Gm', 'Dm', 'Bb', 'F', 'C', 'A'], dict(vol=0.65, div=1, bass=False, cel=True, synth=1.4, bright=0.2)),
+              (61.1, 73.95, ['Dm', 'Bb', 'Gm', 'A'], dict(vol=1.0, div=4, bright=0.5, cres=[0.85, 1.6]))],
+    chimes=[4.6, 17.2, 28.0, 39.0, 50.4, 61.1],
+    whoosh=[4.6, 17.2, 28.0, 39.0, 50.4, 61.1], swish_tr=[11.1, 13.2, 21.6, 33.9, 53.6, 55.4, 63.9, 66.3],
+    choice=dict(split=83.2, ab=83.5, comments=84.4, final=85.6)),
 }
 C = EPS[EP]; DUR = C['DUR']; N = int(SR * DUR); S0, S1 = C['S']
-rng = np.random.default_rng({'p2a': 11, 'g2a': 31, 'g2b': 37}.get(EP, 23))
+rng = np.random.default_rng({'p2a': 11, 'g2a': 31, 'g2b': 37, 'chiave': 41}.get(EP, 23))
 L = np.zeros(N); R = np.zeros(N); FX_L = np.zeros(N); FX_R = np.zeros(N)
 
 def tt(d): return np.arange(int(d * SR)) / SR
@@ -251,6 +262,42 @@ elif EP == 'g2b':
     fx(sparkle(10, 80), 54.9, 0.35, 0.3); fx(ding(1320), 57.3, 0.25)                 # il ricordo svanisce · col cuore
     fx(bass_hit() * 0.5, 62.15, 0.45)                                                # manca un minuto
     fx(pop(620), 66.5, 0.25, -0.3); fx(pop(700), 68.6, 0.25, 0.3)
+elif EP == 'chiave':
+    def keynote(m, d=1.6):   # ogni chiave canta una nota (glockenspiel + arpa)
+        t = tt(d); f = mtof(m); return (np.sin(2 * np.pi * f * t) * np.exp(-t * 2.2) + 0.5 * np.sin(2 * np.pi * f * 2 * t) * np.exp(-t * 5) + 0.25 * np.sin(2 * np.pi * f * 3.01 * t) * np.exp(-t * 9)) * np.clip(t / 0.003, 0, 1) * 0.45
+    def leonote(d=2.6):      # la nota di Leo: calda, un po' malinconica (La + Do, lenta)
+        t = tt(d); x = sum(a * np.sin(2 * np.pi * mtof(m) * t) for a, m in [(1, 57), (0.55, 60), (0.3, 69)]); return x * np.clip(t / 0.08, 0, 1) * np.exp(-t * 1.1) * 0.4
+    def hum(d=2.0):          # la chiave vibra e si scalda
+        t = tt(d); return (np.sin(2 * np.pi * 110 * t) + 0.5 * np.sin(2 * np.pi * 220 * t)) * (0.6 + 0.4 * np.sin(2 * np.pi * 14 * t)) * np.sin(np.pi * t / d) * 0.35
+    def drop(f=1400): d = 0.25; t = tt(d); fr = f * (1 + 0.8 * np.exp(-t * 30)); return np.sin(2 * np.pi * np.cumsum(fr) / SR) * np.exp(-t * 18) * 0.4
+    fx(sparkle(5, 90), 1.0, 0.25); fx(keynote(72) * 0.5, 3.6, 0.3, 0.2)             # le chiavi brillano
+    fx(sparkle(10, 84), 8.0, 0.4)                                                    # tutti alzano la chiave
+    fx(keynote(76), 11.4, 0.5, -0.3); fx(whoosh(1.0), 11.5, 0.35, -0.2)              # Vento: le foglie volano
+    for i, a in enumerate((12.4, 12.7, 13.0)): fx(keynote(79), a, 0.5 * 0.55 ** i, (-1) ** i * 0.5)   # Eco: il suono rimbalza
+    fx(keynote(81), 13.5, 0.5); fx(sparkle(12, 86), 13.6, 0.35)                      # Colori: fontana arcobaleno
+    fx(keynote(84), 15.2, 0.45, 0.3)                                                 # Fuoco Gentile: candele
+    for a in (15.2, 15.6, 16.0): fx(flame() * 0.6, a, 0.35, 0.3)
+    fx(pop(380), 23.4, 0.25)                                                         # Leo abbassa la testa
+    fx(swish(0.4), 24.6, 0.35, 0.3); fx(step(0.4), 24.95, 0.3, 0.3)                  # Fuffi sulla spalla
+    t = 28.1
+    while t < 30.5: fx(step(0.8), t, 0.35, 0.4 - (t - 28.1) * 0.3); t += 0.21        # il Sindaco arriva di corsa
+    fx(pop(520), 30.6, 0.35); fx(pop(820), 30.95, 0.35)                              # braccia in alto · !
+    fx(bass_hit() * 0.35, 34.0, 0.35)                                                # la Porta d'Alba è vuota
+    t = 34.4; hi = True
+    while t < 61.0: fx(tock(hi), t, 0.16 + 0.06 * (t - 34.4) / 26.6, -0.2); hi = not hi; t += 0.75   # tic... tac...
+    fx(hum(2.2), 39.4, 0.45); fx(hum(1.6), 41.2, 0.3)                               # la chiave vibra e si scalda
+    fx(leonote(), 41.8, 0.55)                                                        # la prima nota della chiave di Leo
+    fx(sparkle(8, 86), 43.0, 0.35); fx(sparkle(10, 82), 43.8, 0.35)                  # stella → porta di luce
+    fx(click() * 1.6, 45.2, 0.9); fx(keynote(88) * 0.6, 45.22, 0.4); fx(sparkle(14, 90), 45.3, 0.45)   # CLICK!
+    fx(creak(0.8), 45.9, 0.3, 0.1); fx(whoosh(0.7), 46.0, 0.35)                      # la porta si apre
+    fx(leonote() * 0.8, 47.0, 0.45); fx(sparkle(6, 88), 48.8, 0.3)
+    for a, f in ((53.6, 600), (54.4, 700), (55.4, 800)): fx(pop(f), a, 0.28, np.sin(a) * 0.5)   # calzini, ombrelli, giocattoli
+    fx(sparkle(8, 84), 56.5, 0.3); fx(pop(500), 58.5, 0.25)
+    fx(sparkle(8, 86), 61.4, 0.35, -0.4); fx(sparkle(8, 80), 61.7, 0.3, 0.4)        # due porte
+    fx(keynote(76) * 0.6, 64.0, 0.35, -0.3); fx(sparkle(10, 88), 64.1, 0.35, -0.3)   # bagliore d'oro
+    for a in (66.5, 67.1, 67.8, 68.4): fx(drop(1500 - (a - 66.5) * 120), a, 0.3, 0.4)   # gocce di pioggia: qualcuno piange
+    fx(swish(0.4), 69.6, 0.3); fx(swish(0.3), 72.3, 0.25, -0.4); fx(swish(0.3), 73.0, 0.25, 0.4)
+    fx(leonote() * 0.6, 76.9, 0.3); fx(sparkle(6, 88), 83.4, 0.3)
 elif EP == 'p2a':
     fx(sparkle(8, 86), 0.9, 0.35); fx(flame(), 1.0, 0.3)                          # "la luce"
     fx(swish(0.4), 2.3, 0.3, 0.3); fx(bass_hit() * 0.6, 7.6, 0.6)                 # "segreto"

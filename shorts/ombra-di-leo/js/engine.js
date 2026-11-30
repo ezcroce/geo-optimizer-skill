@@ -22,7 +22,7 @@ export function createVideo(cfg) {
       g.words.push(w);
       const chars = g.words.reduce((a, x) => a + x.w.length + 1, 0);
       const next = TL.words[i + 1];
-      if (w.end || g.words.length >= 3 || chars > 15 || !next || next.t0 - w.t1 > 0.3) g = null;
+      if (w.end || g.words.length >= (cfg.maxWords || 3) || chars > (cfg.maxChars || 15) || !next || next.t0 - w.t1 > 0.3) g = null;
     });
     GROUPS.forEach(g => { g.t0 = g.words[0].t0; });
     GROUPS.forEach((g, i) => { const last = g.words[g.words.length - 1]; const nx = GROUPS[i + 1]; g.t1 = Math.min(nx ? nx.t0 : 1e9, last.t1 + 0.5); });
@@ -93,6 +93,7 @@ export function createVideo(cfg) {
     ctx.save(); ctx.translate(lerp(-560, 0, inA), 0); clip(0, 536, () => o.A.panel(ctx, gt, 0, top, 536, h)); ctx.restore();
     ctx.save(); ctx.translate(lerp(560, 0, inB), 0); clip(544, 536, () => o.B.panel(ctx, gt, 544, top, 536, h)); ctx.restore();
     ctx.fillStyle = '#fff'; ctx.fillRect(536, top, 8, h * Math.min(inA, inB));
+    if (o.center) o.center(ctx, gt, easeBack(E.seg(gt, t0 + 0.5, t0 + 0.9)));
     choiceButton(ctx, 268, top + 150, 'A', YEL, o.A.label, gt, 0, easeBack(E.seg(gt, t0 + 0.25, t0 + 0.65)));
     choiceButton(ctx, 812, top + 150, 'B', BLU, o.B.label, gt, Math.PI, easeBack(E.seg(gt, t0 + 0.4, t0 + 0.8)));
     const q = easeBack(E.seg(gt, o.abAt, o.abAt + 0.35));
@@ -126,14 +127,14 @@ export function createVideo(cfg) {
   function topLabel(ctx, t) {
     const i = sceneAt(t), S = SC[i];
     const k = easeBack(E.seg(t, S.t + 0.05, S.t + 0.35));
-    ctx.save(); ctx.font = '62px Luckiest'; const w = ctx.measureText(S.label).width + 80;
+    const LS = S.labelSize || 62; ctx.save(); ctx.font = `${LS}px Luckiest`; const w = ctx.measureText(S.label).width + 80;
     const x = LX + w / 2, y = HY;
     ctx.translate(x, y); ctx.scale(k, k);
     flat(ctx, rrect(-w / 2 + 5, -50 + 8, w, 100, 50), 'rgba(0,0,0,0.35)', 0);
     flat(ctx, rrect(-w / 2, -50, w, 100, 50), 'rgba(22,12,42,0.92)', 0);
     ctx.lineWidth = 4; ctx.strokeStyle = 'rgba(255,255,255,0.25)'; ctx.stroke(rrect(-w / 2, -50, w, 100, 50));
     flat(ctx, blob([[-w / 2 + 40, 44], [-w / 2 + 80, 44], [-w / 2 + 34, 76]], 0.1), 'rgba(22,12,42,0.92)', 0);
-    E.txt(ctx, S.label, 0, 23, { size: 62, lw: 0, shadow: false, fill: S.labelCol || (S.red ? '#ff8a96' : '#ffffff') });
+    E.txt(ctx, S.label, 0, 23 * LS / 62, { size: LS, lw: 0, shadow: false, fill: S.labelCol || (S.red ? '#ff8a96' : '#ffffff') });
     ctx.restore();
   }
   function clockHUD(ctx, t) {

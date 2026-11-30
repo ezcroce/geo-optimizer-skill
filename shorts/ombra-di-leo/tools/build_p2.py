@@ -66,6 +66,35 @@ EP = {
          'uno', 'solo', 'chiave', 'scegli', 'nove', 'commenti', 'orologio', 'piazza', 'parlato', 'aiuto'},
     BLU={'campanella', 'magica'}, POP={'domani', 'parlato', 'sempre', 'mezzanotte', 'tardi', 'tempo', 'addormentato', 'davvero', "d'oro", 'uno',
                                       'chiave', 'campanella', 'scegli', 'commenti', 'a', 'b', 'parli'}),
+ 'g2a': dict(dur=None, tail=7.6, lines=[
+    ('leo', 'leo', "Avete scelto la chiave d'oro. L'orologio è ripartito… ma adesso il tempo va all'indietro.", '@0.15'),
+    ('narr', 'narr', "Leo infilò la chiave nel buco vuoto. La chiave brillò, e si trasformò in un ingranaggio d'oro.", 1.0),
+    ('narr', 'narr', "Dong! Dong! L'orologio suonò le nove, e tutta la piazza si risvegliò.", 2.0),
+    ('fuffi', 'fuffi', "Ce l'hai fatta, Leo! Il tempo è salvo!", 0.5),
+    ('leo', 'leo', "Evviva!", 0.2),
+    ('narr', 'narr', "Il gelato cadde dritto nel cono, e il piccione volò via felice.", 1.0),
+    ('narr', 'narr', "Ma poi Fuffi si accorse di una cosa strana. La lancetta dei minuti girava all'indietro.", 2.2),
+    ('narr', 'narr', "Il gelato tornò su, il piccione volò al contrario, e la signora camminava all'indietro. La serata si stava riavvolgendo.", 1.4),
+    ('fuffi', 'fuffi', "Se le lancette tornano alle otto, oggi ricomincia da capo. E domani non arriverà mai.", 1.2),
+    ('narr', 'narr', "Ma la chiave ormai era diventata un ingranaggio, e non voleva più uscire.", 1.4),
+    ('leo', 'leo', "Ho due soluzioni: girare la chiave al contrario, ma non so cosa succederà. Oppure salire in cima alla torre e spingere le lancette con le mie mani. Cosa faccio? Scrivi A o B nei commenti.", 1.9),
+ ], YEL={"d'oro", 'indietro', 'brillò', 'ingranaggio', 'dong!', 'nove', 'risvegliò', 'salvo!', 'evviva!', 'cono', 'strana', 'contrario', 'riavvolgendo',
+         'otto', 'capo', 'domani', 'mai', 'uscire', 'chiave', 'torre', 'lancette', 'commenti', 'mani'},
+    BLU=set(), POP={"d'oro", 'indietro', 'ingranaggio', 'dong!', 'nove', 'risvegliò', 'salvo!', 'evviva!', 'strana', 'riavvolgendo', 'capo', 'mai',
+                    'uscire', 'contrario', 'torre', 'commenti', 'a', 'b'}),
+ 'g2b': dict(dur=None, tail=7.6, lines=[
+    ('leo', 'leo', "Avete scelto la campanella magica. L'ho suonata… e qualcuno ha risposto, da dentro l'orologio.", '@0.15'),
+    ('narr', 'narr', "Al terzo rintocco, lo sportellino si aprì. Ne uscì un ometto minuscolo, con la barba bianca e una lente sull'occhio.", 2.0),
+    ('custode', 'custode', "Buonasera! Sono il Custode del Tempo. Chi ha suonato la mia campanella?", 1.6),
+    ('fuffi', 'fuffi', "È stato lui, Leo. Io sono solo il gatto.", 0.5),
+    ('narr', 'narr', "Il Custode aveva in tasca un ingranaggio d'oro nuovo, proprio quello che mancava.", 1.4),
+    ('custode', 'custode', "Te lo do volentieri. Ma ogni ingranaggio costa un minuto. Un minuto del tuo tempo.", 0.6),
+    ('narr', 'narr', "Leo pensò ai suoi minuti più belli: il gol alla partita, l'abbraccio della nonna, la prima volta che Fuffi aveva parlato.", 2.0),
+    ('custode', 'custode', "Il minuto che mi darai, tu non lo ricorderai più. Scegli con il cuore.", 1.6),
+    ('narr', 'narr', "Le lancette tremavano. Mancava solo un minuto alle nove.", 1.8),
+    ('leo', 'leo', "Posso dargli il minuto del gol più bello, oppure il minuto in cui Fuffi ha parlato per la prima volta. Cosa faccio? Scrivi A o B nei commenti.", 1.9),
+ ], YEL={'risposto', 'orologio', 'minuscolo', 'tempo', "d'oro", 'mancava', 'minuto', 'gol', 'nonna', 'parlato', 'più', 'cuore', 'nove', 'commenti', 'barba', 'lente'},
+    BLU={'campanella', 'magica', 'custode'}, POP={'risposto', 'minuscolo', 'tempo', "d'oro", 'minuto', 'gol', 'nonna', 'parlato', 'cuore', 'nove', 'commenti', 'a', 'b', 'campanella', 'custode'}),
 }
 # il silenzio di 1 s prima della scelta finale: l'ultima battuta di Leo parte 1.9 s dopo la precedente (la musica si ferma nel mezzo)
 
@@ -76,7 +105,7 @@ def asr_tokens(ws):
     for w, a, b in ws:
         if w.startswith("'") and out: out[-1] = [out[-1][0] + w, out[-1][1], b]      # "l 'ombra" -> "l'ombra"
         else: out.append([w, a, b])
-    fix = {'sophia': 'sofia', 'tomaso': 'tommaso', 'tombaso': 'tommaso'}
+    fix = {'sophia': 'sofia', 'tomaso': 'tommaso', 'tombaso': 'tommaso', '8': 'otto', 'gola': 'gol', 'apri': 'aprì', 'torno': 'tornò', 'intasca': 'tasca'}
     res = []
     i = 0
     while i < len(out):
@@ -136,7 +165,7 @@ def main():
             if norm(w[0]) in cfg['POP']: print(f"      {w[0]:>14s} {s['at'] + w[1] - s['c0']:6.2f}")
     print('DUR', dur)
     if plan: return
-    N = int(SR * dur); full = np.zeros(N, np.float32); spk = {k: np.zeros(N, np.float32) for k in ('leo', 'narr', 'nonna', 'ombra', 'fuffi')}
+    N = int(SR * dur); full = np.zeros(N, np.float32); spk = {k: np.zeros(N, np.float32) for k in ('leo', 'narr', 'nonna', 'ombra', 'fuffi', 'custode')}
     words, lines = [], []
     for s in segs:
         x, sr = load(os.path.join(ROOT, 'audio', ep, 'vo', s['clip'] + '.wav')); assert sr == SR

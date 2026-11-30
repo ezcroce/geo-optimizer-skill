@@ -44,9 +44,33 @@ EPS = {
     chimes=[17.4, 36.6, 48.2, 59.8],
     whoosh=[9.0, 17.4, 19.9, 24.9, 36.6, 48.2, 59.8], swish_tr=[],
     choice=dict(split=77.9, ab=81.2, comments=82.0, final=83.4)),
+  'g2a': dict(DUR=81.8, S=(60.2, 61.2), urg=55.2, final=74.4,
+    sections=[(0, 6.3, ['Dm', 'Bb', 'Gm', 'A'], dict(vol=0.75, div=1, bass=False, cel=True, synth=1.3)),
+              (6.3, 13.4, ['Dm', 'Bb', 'Gm', 'A'], dict(vol=0.85, cel=True, cres=[0.8, 1.3])),
+              (13.4, 26.8, ['F', 'C', 'Dm', 'Bb', 'F', 'C', 'Bb', 'C'], dict(vol=1.0, div=4, bright=0.5, cel=True)),
+              (26.8, 32.8, ['F', 'C', 'Dm', 'Bb'], dict(vol=0.85, bright=0.35, pizz_pat=(0, 1, 2, 3, 2, 1), div=3, cel=True)),
+              (32.8, 39.4, ['Dm', 'Em7b5', 'Gm', 'A'], dict(vol=0.6, div=1, bass=False, synth=1.4)),
+              (39.4, 47.8, ['Dm', 'Bb', 'Em7b5', 'A'], dict(vol=0.8, div=4, cres=[0.9, 1.2])),
+              (47.8, 55.2, ['Dm', 'Bb', 'Gm', 'A'], dict(vol=0.7, div=1, bass=False, cel=True, synth=1.3)),
+              (55.2, 60.2, ['Dm', 'Bb', 'Gm', 'A'], dict(vol=1.0, div=4, bright=0.5, cres=[0.85, 1.6]))],
+    chimes=[6.3, 13.4, 26.8, 32.8, 39.4, 47.8, 55.2],
+    whoosh=[6.3, 13.4, 26.8, 32.8, 39.4, 47.8, 55.2], swish_tr=[],
+    choice=dict(split=70.85, ab=71.0, comments=72.05, final=74.4)),
+  'g2b': dict(DUR=82.8, S=(64.9, 65.9), urg=60.3, final=75.4,
+    sections=[(0, 7.0, ['F', 'C', 'Dm', 'Bb'], dict(vol=0.8, bright=0.35, cel=True)),
+              (7.0, 17.4, ['Dm', 'Bb', 'Gm', 'A'], dict(vol=0.75, div=1, bass=False, cel=True, synth=1.3)),
+              (17.4, 29.0, ['F', 'C', 'Dm', 'Bb', 'F', 'C', 'Gm', 'A'], dict(vol=0.8, bright=0.35, pizz_pat=(0, 1, 2, 3, 2, 1), div=3, cel=True)),
+              (29.0, 36.0, ['F', 'C', 'Dm', 'Bb'], dict(vol=0.8, cel=True)),
+              (36.0, 43.6, ['Dm', 'Em7b5', 'Gm', 'A'], dict(vol=0.7, div=1, bass=False, synth=1.3)),
+              (43.6, 52.7, ['Bb', 'F', 'Gm', 'Dm', 'Bb', 'F', 'C', 'A'], dict(vol=0.8, bright=0.2, cel=True, pizz_pat=(0, 2, 1, 2))),
+              (52.7, 60.3, ['Dm', 'Bb', 'F', 'A'], dict(vol=0.7, div=1, bass=False, cel=True, synth=1.4)),
+              (60.3, 64.9, ['Dm', 'Bb', 'Gm', 'A'], dict(vol=1.0, div=4, bright=0.5, cres=[0.85, 1.6]))],
+    chimes=[7.0, 17.4, 29.0, 43.6, 52.7, 60.3],
+    whoosh=[7.0, 17.4, 29.0, 43.6, 52.7, 60.3], swish_tr=[],
+    choice=dict(split=72.1, ab=72.2, comments=73.2, final=75.4)),
 }
 C = EPS[EP]; DUR = C['DUR']; N = int(SR * DUR); S0, S1 = C['S']
-rng = np.random.default_rng(11 if EP == 'p2a' else 23)
+rng = np.random.default_rng({'p2a': 11, 'g2a': 31, 'g2b': 37}.get(EP, 23))
 L = np.zeros(N); R = np.zeros(N); FX_L = np.zeros(N); FX_R = np.zeros(N)
 
 def tt(d): return np.arange(int(d * SR)) / SR
@@ -163,7 +187,71 @@ fx(pop(900), ch['ab'], 0.4); fx(pop(700), ch['comments'], 0.35); fx(sparkle(12, 
 def shutter():   # scatto della macchina fotografica
     out = np.zeros(int(0.3 * SR)); put(out, click() * 1.2, 0); put(out, click() * 0.9, 0.07); put(out, lp(noise(0.12), 3000) * np.exp(-tt(0.12) * 30) * 0.4, 0.02); return out
 
-if EP == 'p2a':
+def ding(f=1568): t = tt(1.4); return (np.sin(2 * np.pi * f * t) + 0.4 * np.sin(2 * np.pi * f * 2.01 * t) * np.exp(-t * 6)) * np.exp(-t * 3.5) * np.clip(t / 0.002, 0, 1) * 0.5
+def bellring(f0=1760):
+    t = tt(2.5); return sum(a * np.sin(2 * np.pi * f0 * r * t) * np.exp(-t * k) for a, r, k in [(1, 1, 2.2), (0.6, 2.76, 3.4), (0.35, 5.4, 5), (0.5, 0.5, 1.6)]) * np.clip(t / 0.002, 0, 1) * 0.3
+def creak(d=0.7):
+    t = tt(d); f = 180 + 120 * np.sin(2 * np.pi * 3 * t); return bp(noise(d), 300, 1800) * (0.5 + 0.5 * np.sin(2 * np.pi * np.cumsum(f) / SR)) * np.sin(np.pi * t / d) * 0.5
+def tock(hi): d = 0.09; t = tt(d); return (np.sin(2 * np.pi * (1500 if hi else 1100) * t) * 0.7 + lp(noise(d), 3000) * 0.5) * np.exp(-t * 60)
+def dong(f=196):     # rintocco grande della torre
+    t = tt(3.5); return sum(a * np.sin(2 * np.pi * f * r * t) * np.exp(-t * k) for a, r, k in [(1, 1, 0.9), (0.5, 2.0, 1.4), (0.35, 2.4, 1.8), (0.25, 3.0, 2.4), (0.6, 0.5, 0.7)]) * np.clip(t / 0.004, 0, 1) * 0.5
+def rewind(d=1.2):   # nastro che si riavvolge: fruscio + cinguettio che sale e scende veloce
+    t = tt(d); f = 900 + 700 * np.sin(2 * np.pi * 7 * t) + 500 * t / d; ch = np.sin(2 * np.pi * np.cumsum(f) / SR) * 0.25
+    return (bp(noise(d), 1500, 6000) * 0.35 + ch) * np.sin(np.pi * t / d) ** 0.5
+def flap(): d = 0.09; t = tt(d); return bp(noise(d), 300, 2500) * np.sin(np.pi * t / d) * 0.6
+def sand(d=2.0): t = tt(d); return bp(noise(d), 3000, 9000) * (0.5 + 0.5 * np.abs(np.sin(2 * np.pi * 13 * t))) * np.sin(np.pi * t / d) * 0.12
+
+if EP == 'g2a':
+    fx(sparkle(8, 86), 0.9, 0.35)                                                   # la chiave brilla
+    fx(ding(1320), 2.9, 0.35); t = 3.0; hi = True
+    while t < 4.4: fx(tock(hi), t, 0.3, -0.2); hi = not hi; t += 0.35               # l'orologio è ripartito
+    fx(rewind(1.4), 4.7, 0.4)                                                       # ...ma va all'indietro
+    fx(swish(0.6), 7.0, 0.3, 0.2); fx(clink(), 9.05, 0.45); fx(sparkle(6, 88), 9.3, 0.35)
+    fx(sparkle(10, 82), 10.4, 0.45); fx(ding(1568), 10.6, 0.35)                     # diventa un ingranaggio
+    t = 11.2; hi = True
+    while t < 13.3: fx(tock(hi), t, 0.25 + 0.1 * (t - 11.2), 0.2); hi = not hi; t += np.interp(t, [11.2, 13.3], [0.45, 0.2])
+    fx(dong(), 14.58, 0.8); fx(dong(), 15.28, 0.8); fx(dong(), 16.8, 0.35); fx(dong(), 18.6, 0.3)   # DONG! DONG!
+    for a in (20.9, 21.2, 21.5): fx(pop(500 + (a - 20.9) * 300), a, 0.3, np.sin(a * 5) * 0.5)        # tutti si svegliano
+    fx(sparkle(10, 84), 20.9, 0.4); fx(sparkle(6, 90), 22.5, 0.3)
+    fx(sparkle(12, 88), 25.0, 0.45); fx(pop(900), 25.1, 0.4); fx(pop(1100), 25.3, 0.35)                # Evviva!
+    fx(swish(0.3), 27.5, 0.3); fx(pop(320), 28.0, 0.45); fx(sparkle(5, 92), 28.0, 0.3)                 # gelato nel cono
+    t = 29.2
+    while t < 31.6: fx(flap(), t, 0.35, -0.5 + (t - 29.2) * 0.4); t += 0.13                          # il piccione vola via
+    fx(bass_hit() * 0.35, 34.0, 0.35); fx(pop(560), 35.2, 0.3)                                       # una cosa strana
+    fx(rewind(1.0), 37.4, 0.3); fx(bass_hit() * 0.4, 37.6, 0.4)
+    for a in (39.5, 40.8, 42.1, 43.4, 44.7, 46.0): fx(rewind(1.4), a, 0.32, np.sin(a) * 0.3)          # la serata si riavvolge
+    fx(swish(0.6), 40.0, 0.3)
+    t = 41.3
+    while t < 42.9: fx(flap(), t, 0.3, 0.5 - (t - 41.3) * 0.5); t += 0.11
+    t = 43.0
+    while t < 44.8: fx(step(0.6), t, 0.3, -0.2); t += 0.42
+    fx(bass_hit() * 0.6, 48.0, 0.55); fx(swish(0.5), 52.6, 0.3); fx(bass_hit() * 0.4, 53.0, 0.4)      # da capo · domani mai
+    for a in (55.4, 55.9, 56.5): fx(clink(), a, 0.3, np.sin(a) * 0.4)
+    fx(pop(800), 57.3, 0.35); fx(creak(0.8), 58.3, 0.4, 0.2); fx(creak(0.7), 59.2, 0.4, 0.2)         # la chiave non esce
+    fx(sparkle(6, 86), 61.4, 0.3); fx(pop(700), 63.3, 0.3); fx(rewind(0.8), 63.8, 0.2); fx(pop(560), 65.1, 0.3)
+    fx(swish(0.5), 66.8, 0.3); fx(sparkle(6, 90), 67.4, 0.3)
+elif EP == 'g2b':
+    fx(bellring(), 0.3, 0.4, 0.3); fx(bellring(), 1.4, 0.3, 0.3)                    # Leo suona la campanella
+    fx(bellring(2350), 3.1, 0.3, -0.2); fx(ding(1980), 3.7, 0.25, -0.2)             # qualcuno risponde
+    fx(ding(1760), 5.0, 0.2); fx(ding(1980), 5.9, 0.2); fx(sparkle(5, 92), 5.2, 0.25)
+    for i, a in enumerate((7.5, 8.0, 8.5)): fx(bellring(1760 - i * 120), a, 0.35 + 0.08 * i)          # tre rintocchi
+    fx(creak(0.8), 9.8, 0.45); fx(sparkle(8, 86), 10.0, 0.35)                        # lo sportellino si apre
+    t = 11.6
+    while t < 12.4: fx(step(0.3), t, 0.25, 0); t += 0.16                              # passettini
+    fx(pop(800), 12.8, 0.35); fx(ding(2640), 15.6, 0.2, 0.2)                          # la lente scintilla
+    fx(swish(0.4), 17.6, 0.3); fx(sparkle(6, 90), 17.8, 0.3)                          # Buonasera!
+    fx(pop(560), 23.4, 0.3); fx(pop(650), 26.3, 0.25, 0.3)
+    fx(sparkle(10, 84), 29.4, 0.4); fx(ding(1568), 29.6, 0.3)                          # ingranaggio d'oro
+    fx(pop(800), 32.3, 0.35); fx(sparkle(5, 90), 34.4, 0.3)
+    fx(sparkle(6, 80), 36.9, 0.3); fx(sand(3.0), 37.0, 0.5); fx(bass_hit() * 0.35, 37.0, 0.35)       # la clessidra
+    fx(sand(3.6), 40.0, 0.4)
+    fx(sparkle(8, 86), 43.8, 0.3)
+    for a in (46.1, 47.6, 49.0): fx(pop(620), a, 0.3); fx(sparkle(6, 88), a + 0.05, 0.3)             # ricordi
+    fx(pop(700), 51.0, 0.25, -0.4); fx(pop(760), 51.2, 0.25, 0.4)
+    fx(sparkle(10, 80), 54.9, 0.35, 0.3); fx(ding(1320), 57.3, 0.25)                 # il ricordo svanisce · col cuore
+    fx(bass_hit() * 0.5, 62.15, 0.45)                                                # manca un minuto
+    fx(pop(620), 66.5, 0.25, -0.3); fx(pop(700), 68.6, 0.25, 0.3)
+elif EP == 'p2a':
     fx(sparkle(8, 86), 0.9, 0.35); fx(flame(), 1.0, 0.3)                          # "la luce"
     fx(swish(0.4), 2.3, 0.3, 0.3); fx(bass_hit() * 0.6, 7.6, 0.6)                 # "segreto"
     t = 9.0

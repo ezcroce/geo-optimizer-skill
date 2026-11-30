@@ -1,5 +1,5 @@
 // "Il giorno che non voleva arrivare": piazza con l'Orologio, vista dalla finestra, ingranaggi, abitanti congelati, chiave d'oro, campanella magica.
-import { OUT, TAU, clamp, lerp, smooth, rng, tone, flat, ellipse, circle, rrect, blob, line, curve, sparkle, glow } from './draw.js';
+import { OUT, TAU, clamp, lerp, smooth, rng, tone, flat, ellipse, circle, rrect, blob, line, curve, sparkle, glow, fluffy, limb } from './draw.js';
 import { X0, X1, Y0, Y1, vgrad, cloudS } from './backgrounds.js';
 import { drawLeo } from './characters.js';
 
@@ -171,11 +171,13 @@ export function townsfolk(ctx, x, y, s, kind, t, o = {}) {
   if (kind !== 'pigeon') { ctx.fillStyle = 'rgba(20,10,40,0.22)'; ctx.fill(ellipse(0, -4, 120, 20)); }
   if (kind === 'lady') {
     // signora a metà passo, borsa a metà oscillazione
-    tone(ctx, rrect(-50, -180, 34, 180, 16), '#5a4a7a', '#463a62', 0, 0, 5);
-    ctx.save(); ctx.translate(28, -170); ctx.rotate(-0.5 + ph * 0.05); tone(ctx, rrect(-17, 0, 34, 160, 16), '#5a4a7a', '#463a62', 0, 0, 5); flat(ctx, ellipse(4, 160, 30, 14), '#c0404a', 4); ctx.restore();
-    flat(ctx, ellipse(-34, -4, 32, 14), '#c0404a', 4);
+    const wk = o.walk !== undefined ? Math.sin(o.walk * TAU) * 0.45 : null;
+    if (wk !== null) ctx.translate(0, -Math.abs(Math.cos(o.walk * TAU)) * 12);
+    ctx.save(); ctx.translate(-33, -170); ctx.rotate(wk !== null ? -wk : 0); tone(ctx, rrect(-17, 0, 34, 180, 16), '#5a4a7a', '#463a62', 0, 0, 5); ctx.restore();
+    ctx.save(); ctx.translate(28, -170); ctx.rotate(wk !== null ? wk : -0.5 + ph * 0.05); tone(ctx, rrect(-17, 0, 34, 160, 16), '#5a4a7a', '#463a62', 0, 0, 5); flat(ctx, ellipse(4, 160, 30, 14), '#c0404a', 4); ctx.restore();
+    if (wk === null) flat(ctx, ellipse(-34, -4, 32, 14), '#c0404a', 4);
     tone(ctx, blob([[-70, -420], [70, -420], [120, -150], [-120, -150]], 0.4), '#b86ad8', '#9a4fbc', 14, 0, 6);
-    ctx.save(); ctx.translate(70, -390); ctx.rotate(-1.35 + ph * 0.05); tone(ctx, rrect(-16, 0, 32, 130, 16), '#b86ad8', '#9a4fbc', 0, 0, 5); ctx.translate(0, 140); ctx.rotate(1.1);
+    ctx.save(); ctx.translate(70, -390); ctx.rotate((wk !== null ? -1.0 + wk * 0.4 : -1.35) + ph * 0.05); tone(ctx, rrect(-16, 0, 32, 130, 16), '#b86ad8', '#9a4fbc', 0, 0, 5); ctx.translate(0, 140); ctx.rotate(1.1);
     tone(ctx, rrect(-50, -10, 100, 80, 18), '#ff8a5a', '#e06a3a', 0, -6, 5); curve(ctx, -30, -10, 0, -50, 30, -10, 6); ctx.restore();
     tone(ctx, circle(0, -500, 82), '#ffd6b8', '#f0b894', 8, 6, 6);
     tone(ctx, circle(0, -585, 40), '#8a5a4a', '#6d4438', 0, 0, 5); tone(ctx, blob([[-84, -510], [-70, -580], [0, -600], [70, -580], [84, -510], [40, -560], [-40, -560]], 0.6), '#8a5a4a', '#6d4438', 0, 0, 5);
@@ -197,13 +199,13 @@ export function townsfolk(ctx, x, y, s, kind, t, o = {}) {
     drawLeo(ctx, 0, 0, 0.55, { kid: 'gio', t: 0, breathe: 0, expr: 'happy', mouth: 0.5, look: [0.4, -0.8], blink: 0, hands: [[150, -560], [-150, -172]] });
     const cx = 0.55 * 150, cy = 0.55 * -560;
     flat(ctx, blob([[cx - 22, cy - 10], [cx + 22, cy - 10], [cx, cy + 50]], 0.1), '#e8a860', 4);
-    const fy = cy - 90 - sl * 6;
+    const fy = cy - 90 - sl * 6 + (o.scoop || 0);
     tone(ctx, circle(cx + 20, fy, 30), '#ff9ac0', '#e878a0', 4, 4, 5); tone(ctx, circle(cx - 6, fy - 34, 26), '#9fe0c8', '#78c4a8', 4, 4, 5);
-    for (let i = 0; i < 3; i++) flat(ctx, ellipse(cx + 30 + i * 12, fy + 46 + i * 20, 5, 8), '#ff9ac0', 2);
-    line(ctx, [[cx + 60, fy - 20], [cx + 80, fy - 30]], 4, '#fff'); line(ctx, [[cx - 40, fy - 10], [cx - 64, fy - 6]], 4, '#fff');
+    if ((o.scoop || 0) < 40) for (let i = 0; i < 3; i++) flat(ctx, ellipse(cx + 30 + i * 12, fy + 46 + i * 20, 5, 8), '#ff9ac0', 2);
+    if (!o.scoop) line(ctx, [[cx + 60, fy - 20], [cx + 80, fy - 30]], 4, '#fff'); line(ctx, [[cx - 40, fy - 10], [cx - 64, fy - 6]], 4, '#fff');
   } else if (kind === 'pigeon') {
     // piccione bloccato in volo, piume sospese
-    const flap = ph * 0.06;
+    const flap = o.flap ? Math.sin(t * 18) * 0.6 * o.flap : ph * 0.06;
     ctx.save(); ctx.rotate(-0.12);
     for (const s2 of [-1, 1]) { ctx.save(); ctx.translate(s2 * 10, -20); ctx.rotate(s2 * (-0.9 + flap)); tone(ctx, blob([[0, 0], [s2 * 150, -60], [s2 * 190, -10], [s2 * 120, 30], [0, 26]], 0.5), '#a8b0c4', '#8890a8', 0, 0, 5); ctx.restore(); }
     tone(ctx, ellipse(0, 0, 70, 48), '#b8c0d4', '#9aa2b8', 0, 8, 5); flat(ctx, ellipse(10, 10, 40, 24), '#9a80c8', 0);
@@ -211,7 +213,7 @@ export function townsfolk(ctx, x, y, s, kind, t, o = {}) {
     flat(ctx, blob([[92, -30], [116, -24], [92, -18]], 0.2), '#ffb347', 3);
     tone(ctx, blob([[-60, 0], [-120, -20], [-120, 30], [-60, 20]], 0.3), '#8890a8', '#6a7290', 0, 0, 4);
     ctx.restore();
-    for (let i = 0; i < 3; i++) { ctx.save(); ctx.translate(-80 + i * 60, 90 + i * 30 + sl * 4); ctx.rotate(i + sl * 0.2); flat(ctx, blob([[0, -16], [8, 0], [0, 16], [-8, 0]], 0.5), '#dfe3ee', 3); ctx.restore(); }
+    if (!o.flap) for (let i = 0; i < 3; i++) { ctx.save(); ctx.translate(-80 + i * 60, 90 + i * 30 + sl * 4); ctx.rotate(i + sl * 0.2); flat(ctx, blob([[0, -16], [8, 0], [0, 16], [-8, 0]], 0.5), '#dfe3ee', 3); ctx.restore(); }
   } else if (kind === 'dog') {
     // cagnolino a metà salto, pallina ferma in aria
     ctx.save(); ctx.translate(0, -60); ctx.rotate(-0.25);
@@ -263,4 +265,100 @@ export function leaves(ctx, t, n = 14, seed = 3, speed = 1) {
     flat(ctx, blob([[0, -22], [14, 0], [0, 22], [-14, 0]], 0.6), ['#ff9f43', '#ffcf5a', '#e86a4a', '#c9a03a'][i % 4], 3); line(ctx, [[0, -18], [0, 18]], 2);
     ctx.restore();
   }
+}
+
+// ---------------------------------------------------------------- IL CUSTODE DEL TEMPO: ometto minuscolo, barba bianca, lente sull'occhio
+/** p: { t, mouth, blink, look, hands: [[x,y],[x,y]] (mani, coordinate locali), bow (0..1 inchino), hatTip, extra, heart } — piedi in (x,y), alto ~560 a s=1 */
+export function custode(ctx, x, y, s, p = {}) {
+  const t = p.t || 0, br = Math.sin(t * 2.2) * 3, m = clamp(p.mouth || 0), bow = p.bow || 0;
+  ctx.save(); ctx.translate(x, y); ctx.scale(s * (p.flip ? -1 : 1), s);
+  ctx.fillStyle = 'rgba(20,10,40,0.22)'; ctx.fill(ellipse(0, -4, 90, 16));
+  for (const q of [-1, 1]) { tone(ctx, rrect(q * 26 - 14, -110, 28, 100, 12), '#3b3550', '#2a2540', 0, 0, 5); tone(ctx, ellipse(q * 30 + q * 8, -8, 34, 16), '#8a5a3c', '#6d4129', 0, -4, 5); }
+  ctx.save(); ctx.translate(0, -110); ctx.rotate(bow * 0.35); ctx.translate(0, 110);
+  const sh = [-70, -270 + br], hands = p.hands || [[-80, -150], [80, -150]];
+  const arm = (q) => { const [hx, hy] = hands[q < 0 ? 0 : 1]; tone(ctx, limb(q * 62, -260 + br, hx, hy, 34), '#3f8f9a', '#2f6f78', 0, 0, 5); tone(ctx, circle(hx, hy, 20), '#ffd6b8', '#f0b894', 0, 0, 5); };
+  arm(-1);
+  // giacca da orologiaio con bottoni d'ottone e catenella dell'orologio da taschino
+  tone(ctx, blob([[-66, -280 + br], [66, -280 + br], [92, -110], [-92, -110]], 0.45), '#3f8f9a', '#2f6f78', 12, 0, 6);
+  tone(ctx, blob([[-40, -200], [40, -200], [52, -112], [-52, -112]], 0.3), '#f2e6c8', '#ddd0ae', 0, -4, 4);
+  for (let i = 0; i < 3; i++) flat(ctx, circle(0, -250 + i * 40 + br, 8), '#ffc93c', 3);
+  curve(ctx, -40, -170, -10, -150, 22, -168, 4, '#ffc93c'); flat(ctx, circle(26, -168, 12), '#ffc93c', 3);
+  arm(1);
+  // testa
+  const hy = -360 + br;
+  ctx.save(); ctx.translate(0, hy); ctx.rotate(p.tilt || 0);
+  for (const q of [-1, 1]) tone(ctx, ellipse(q * 82, 10, 18, 24), '#ffd6b8', '#f0b894', q * 4, 0, 5);
+  tone(ctx, circle(0, 0, 82), '#ffd6b8', '#f0b894', 10, 6, 6);
+  ctx.fillStyle = 'rgba(255,120,140,0.45)'; for (const q of [-1, 1]) ctx.fill(ellipse(q * 46, 20, 16, 10));
+  // barba (si muove quando parla)
+  const beard = fluffy(0, 64 + m * 6, 78, 70 + m * 8, 12, 0.1, t * 0.5);
+  tone(ctx, beard, '#ffffff', '#dfe3ee', 0, 8, 5);
+  if (m > 0.05) flat(ctx, ellipse(0, 46 + m * 6, 14 + m * 6, 4 + m * 14), '#7a2a3a', 4);
+  for (const q of [-1, 1]) tone(ctx, blob([[0, 30], [q * 30, 22], [q * 62, 34], [q * 70, 20], [q * 40, 42], [0, 40]], 0.5), '#ffffff', '#dfe3ee', 0, 0, 4);
+  tone(ctx, ellipse(0, 18, 20, 16), '#ffb89a', '#f09a7a', 0, 0, 4);
+  const lk = p.look || [0, 0], bl = clamp(p.blink || 0);
+  for (const q of [-1, 1]) {
+    const ex = q * 32 + lk[0] * 5, ey = -14 + lk[1] * 4;
+    if (bl > 0.8) curve(ctx, ex - 10, ey, ex, ey + 6, ex + 10, ey, 4); else { ctx.fillStyle = OUT; ctx.fill(ellipse(ex, ey, 8, 10 * (1 - bl))); ctx.fillStyle = '#fff'; ctx.fill(circle(ex - 3, ey - 4, 3)); }
+    tone(ctx, fluffy(q * 34, -36, 24, 10, 6, 0.2), '#ffffff', '#dfe3ee', 0, 0, 4);
+  }
+  // lente (monocolo) sull'occhio destro
+  ctx.lineWidth = 7; ctx.strokeStyle = '#ffc93c'; ctx.beginPath(); ctx.arc(32, -14, 24, 0, TAU); ctx.stroke(); ctx.lineWidth = 3; ctx.strokeStyle = OUT; ctx.beginPath(); ctx.arc(32, -14, 28, 0, TAU); ctx.stroke();
+  ctx.fillStyle = 'rgba(200,235,255,0.35)'; ctx.fill(circle(32, -14, 21)); ctx.fillStyle = 'rgba(255,255,255,0.8)'; ctx.fill(ellipse(24, -22, 6, 3, -0.6));
+  curve(ctx, 56, -8, 80, 40, 60, 90, 3, '#ffc93c');
+  // cappellino con un ingranaggio
+  ctx.save(); ctx.translate(0, -70); ctx.rotate(-0.08 - (p.hatTip || 0) * 0.5); ctx.translate((p.hatTip || 0) * 30, -(p.hatTip || 0) * 40);
+  tone(ctx, rrect(-90, -10, 180, 24, 12), '#2f3f7a', '#22305e', 0, 0, 5); tone(ctx, rrect(-58, -80, 116, 76, 20), '#2f3f7a', '#22305e', 6, 0, 5);
+  tone(ctx, rrect(-58, -26, 116, 16, 6), '#ffc93c', '#d99a1c', 0, 0, 4);
+  ctx.restore();
+  ctx.restore();
+  ctx.restore();
+  if (p.extra) p.extra(ctx);
+  ctx.restore();
+}
+
+// ---------------------------------------------------------------- bolla del ricordo
+export function memBubble(ctx, x, y, r, k, t, fn, col = '#ffd84a') {
+  if (k <= 0.01) return;
+  ctx.save(); ctx.translate(x, y); ctx.scale(k, k);
+  glow(ctx, 0, 0, r * 1.6, col === '#ffd84a' ? 'rgba(255,214,90,0.6)' : 'rgba(130,210,255,0.6)');
+  ctx.save(); ctx.beginPath(); ctx.arc(0, 0, r, 0, TAU); ctx.clip(); fn(ctx); ctx.restore();
+  ctx.lineWidth = 14; ctx.strokeStyle = col; ctx.beginPath(); ctx.arc(0, 0, r, 0, TAU); ctx.stroke(); ctx.lineWidth = 5; ctx.strokeStyle = OUT; ctx.beginPath(); ctx.arc(0, 0, r + 9, 0, TAU); ctx.stroke();
+  ctx.fillStyle = 'rgba(255,255,255,0.35)'; ctx.fill(ellipse(-r * 0.45, -r * 0.55, r * 0.28, r * 0.12, -0.6));
+  for (let i = 0; i < 5; i++) { const a = i / 5 * TAU + t * 0.7; sparkle(ctx, Math.cos(a) * r * 1.12, Math.sin(a) * r * 1.12, 16, '#fff', 0.5 + 0.5 * Math.sin(t * 4 + i)); }
+  ctx.restore();
+}
+/** la clessidra del "minuto" */
+export function hourglass(ctx, x, y, s, t, k = 1) {
+  if (k <= 0) return;
+  glow(ctx, x, y, 200 * s, 'rgba(160,220,255,0.8)', k * (0.7 + 0.3 * Math.sin(t * 4)));
+  ctx.save(); ctx.translate(x, y); ctx.scale(s * k, s * k); ctx.rotate(Math.sin(t * 1.5) * 0.06);
+  tone(ctx, rrect(-70, -110, 140, 22, 10), '#c08a4a', '#a06a2a', 0, 0, 5); tone(ctx, rrect(-70, 88, 140, 22, 10), '#c08a4a', '#a06a2a', 0, 0, 5);
+  const g = blob([[-52, -88], [52, -88], [10, 0], [52, 88], [-52, 88], [-10, 0]], 0.25);
+  flat(ctx, g, 'rgba(220,240,255,0.55)', 5);
+  const f = (t * 0.25) % 1;
+  ctx.save(); ctx.clip(g); ctx.fillStyle = '#ffd36b'; ctx.fillRect(-60, -88 + 70 * f, 120, 88 - 70 * f); ctx.fillRect(-60, 88 - 60 * f - 10, 120, 60 * f + 10); ctx.fillRect(-3, -10, 6, 98); ctx.restore();
+  ctx.restore();
+}
+/** il gol più bello (dentro un ricordo) */
+export function golScene(ctx, t, drawLeoFn) {
+  ctx.fillStyle = vgrad(ctx, -300, 300, [[0, '#8fd0ff'], [0.55, '#d8f0ff'], [0.56, '#6cc46c'], [1, '#4aa04a']]); ctx.fillRect(-320, -320, 640, 640);
+  ctx.save(); ctx.translate(120, 40);
+  ctx.strokeStyle = 'rgba(255,255,255,0.7)'; ctx.lineWidth = 3; for (let i = 0; i < 7; i++) { line(ctx, [[-90 + i * 30, -120], [-90 + i * 30, 40]], 3, 'rgba(255,255,255,0.7)'); } for (let j = 0; j < 6; j++) line(ctx, [[-90, -120 + j * 32], [90, -120 + j * 32]], 3, 'rgba(255,255,255,0.7)');
+  line(ctx, [[-100, 40], [-100, -130], [100, -130], [100, 40]], 14, '#ffffff'); line(ctx, [[-100, 40], [-100, -130], [100, -130], [100, 40]], 4);
+  ctx.restore();
+  const k = (t * 0.6) % 1, bx = lerp(-60, 150, k), by = lerp(110, -40, k) - Math.sin(k * Math.PI) * 60;
+  drawLeoFn(ctx, -130, 210, 0.4, k);
+  ctx.save(); ctx.translate(bx, by); ctx.rotate(t * 8); flat(ctx, circle(0, 0, 22), '#ffffff', 4); ctx.fillStyle = OUT; for (let i = 0; i < 5; i++) { const a = i / 5 * TAU; ctx.fill(circle(Math.cos(a) * 12, Math.sin(a) * 12, 5)); } ctx.restore();
+}
+/** effetto "riavvolgi": icona ◀◀ e righe orizzontali */
+export function rewindFx(ctx, t, k = 1, W = 1080, H = 1920) {
+  if (k <= 0) return;
+  ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.globalAlpha = 0.18 * k; ctx.fillStyle = '#9fd8ff'; ctx.fillRect(0, 0, W, H);
+  ctx.globalAlpha = 0.25 * k; ctx.fillStyle = '#fff'; const R = rng(Math.floor(t * 12)); for (let i = 0; i < 6; i++) ctx.fillRect(0, R() * H, W, 3 + R() * 8);
+  ctx.globalAlpha = k * (0.75 + 0.25 * Math.sin(t * 8));
+  ctx.translate(540, 330); const p = new Path2D(); for (const dx of [-10, 70]) { p.moveTo(dx, -50); p.lineTo(dx - 80, 0); p.lineTo(dx, 50); p.closePath(); }
+  ctx.fillStyle = '#ffffff'; ctx.fill(p); ctx.lineWidth = 8; ctx.strokeStyle = '#1b3a6a'; ctx.lineJoin = 'round'; ctx.stroke(p); ctx.fill(p);
+  ctx.restore();
 }

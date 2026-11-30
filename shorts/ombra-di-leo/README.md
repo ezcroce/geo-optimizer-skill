@@ -17,6 +17,9 @@ Tutto è disegnato via codice (Canvas 2D), frame per frame, con rendering determ
 | `6-parte-2.md` | Copioni, titoli, descrizioni, hashtag e idee per la Parte 3 di entrambe le versioni |
 | `il-giorno-che-non-voleva-arrivare.mp4` | **Nuova storia della serie di Leo**: "Il giorno che non voleva arrivare" (Fuffi, l'Orologio della Piazza), 90 s |
 | `7-il-giorno-che-non-voleva-arrivare.md` | Copione, testi di pubblicazione e idee per l'episodio 2 |
+| `il-giorno-parte2-A.mp4` | **Il giorno, Parte 2 se vince A** ("La chiave d'oro": il tempo va all'indietro), 81,8 s |
+| `il-giorno-parte2-B.mp4` | **Il giorno, Parte 2 se vince B** ("La campanella magica": il Custode del Tempo), 82,8 s |
+| `8-il-giorno-parte-2.md` | Copioni 2A/2B, testi di pubblicazione e idee per l'episodio 3 |
 
 ## Struttura
 - `stage.html` — pagina di rendering (`?m=video`, `?m=sheet`, `?m=thumb`, `&play=1` per l'anteprima live).
@@ -65,4 +68,13 @@ python asr_p2.py giorno && python build_p2.py giorno && python audio_p2.py giorn
 M=giorno node render.mjs video /tmp/fg
 ```
 Anteprima live: `stage.html?m=giorno&play=1`.
+
+### Il giorno — Parte 2 (A e B)
+```bash
+cd tools
+python asr_p2.py g2a g2b && python build_p2.py g2a && python build_p2.py g2b
+python audio_p2.py g2a && python audio_p2.py g2b
+M=g2a node render.mjs video /tmp/fa && M=g2b node render.mjs video /tmp/fb
+```
+Anteprima live: `stage.html?m=g2a&play=1` e `stage.html?m=g2b&play=1`.
 

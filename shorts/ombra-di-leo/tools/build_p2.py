@@ -115,6 +115,36 @@ EP = {
          'nuove', 'minuti', 'porte', 'bagliore', 'sola', 'sempre', 'scelgo?', 'scelgo', 'commenti', 'rotta'},
     BLU={'vocina', 'qualcuno'}, POP={'speciale', 'brilla', 'muta', 'aspettando', 'sole', 'sparita', 'persa', 'perse', 'corre', 'chiamando', 'nuove', 'minuti',
                                    'bagliore', 'vocina', 'sola', 'sempre', 'qualcuno', 'scelgo', 'commenti', 'a', 'b'}),
+ 'like': dict(dur=None, tail=4.6, lines=[
+    ('narr', 'narr', "In un mondo dove tutti nascono con un potere magico… esisteva un ragazzo che non avrebbe dovuto nemmeno essere vivo.", '@0.4'),
+    ('mago', 'mago', "Impossibile… questo ragazzo non possiede alcuna magia!", 0.8),
+    ('narr', 'narr', "Quella notte, Leo fuggì da solo nella foresta. Ma qualcosa lo stava seguendo.", 1.1),
+    ('leo', 'leo', "Chi… chi c'è?!", 0.6),
+    ('narr', 'narr', "Una creatura d'ombra. E Leo non aveva nessun potere.", 0.8),
+    ('sistema', 'sistema', "Sistema attivato. Potere speciale: Energia dell'Eternità.", 1.2),
+    ('sistema', 'sistema', "Il tuo potere cresce attraverso l'energia generata dagli altri.", 1.1),
+    ('leo', 'leo', "Cosa? Che cosa significa?", 0.4),
+    ('sistema', 'sistema', "Missione speciale. Ottieni 100 like per sbloccare la prima abilità.", 0.9),
+    ('narr', 'narr', "Leo è in pericolo! Se non diventa più forte, questa potrebbe essere la sua ultima notte. Aiutiamolo!", 0.4),
+    ('sistema', 'sistema', "100 like raggiunti. Nuova abilità sbloccata: Palla di fuoco.", 1.8),
+    ('leo', 'leo', "Palla di fuoco!", 0.3),
+    ('narr', 'narr', "Leo pensò di essere salvo. Ma dalla foresta uscirono altri tre mostri, ancora più grandi.", 1.9),
+    ('sistema', 'sistema', "Nuova missione. Raggiungi 500 like per sbloccare il livello 2.", 0.8),
+    ('narr', 'narr', "Aspettate! Non basta ancora! Leo ha bisogno di altri like, commenti e nuovi follower!", 0.4),
+    ('sistema', 'sistema', "500 like raggiunti. Livello 2 sbloccato: Fulmine celeste.", 1.8),
+    ('leo', 'leo', "Fulmine celeste!", 0.3),
+    ('narr', 'narr', "Poi, all'improvviso, il cielo diventò nero.", 1.9),
+    ('sistema', 'sistema', "Attenzione. Presenza rilevata. Livello del nemico: 999.", 1.0),
+    ('leo', 'leo', "Livello… 999?!", 0.4),
+    ('figura', 'figura', "Finalmente ti ho trovato… portatore dell'Energia dell'Eternità.", 1.0),
+    ('sistema', 'sistema', "Missione impossibile. 1000 like, 100 commenti e 50 nuovi follower.", 1.1),
+    ('narr', 'narr', "Riusciremo a salvare Leo? Lascia un like, scrivi nei commenti quale potere dovrebbe sbloccare, e seguici per continuare la sua avventura!", 0.5),
+    ('leo', 'leo', "Non ho paura di te.", 0.7),
+ ], YEL={'magico', 'vivo', 'magia!', 'magia', 'impossibile', 'ombra', "d'ombra", 'potere', 'nessun', 'pericolo!', 'pericolo', 'ultima', 'notte', 'aiutiamolo', '100', '500', '999', '1000', '50', 'like',
+         'commenti', 'follower', 'fuoco', 'celeste', 'livello', '2', 'tre', 'mostri', 'nero', 'salvare', 'seguici', 'paura', 'salvo', 'grandi', 'avventura'},
+    BLU={'sistema', 'energia', "dell'eternità", 'eternità', 'missione', 'abilità', 'attivato', 'speciale', 'sbloccata', 'sbloccato', 'raggiunti', 'attenzione', 'presenza', 'rilevata', 'impossibile.'},
+    POP={'vivo', 'magia', 'ombra', "d'ombra", 'nessun', "dell'eternità", 'eternità', 'pericolo', 'aiutiamolo', '100', '500', '999', '1000', '50', 'like', 'fuoco', 'celeste', 'mostri', 'nero',
+         'sistema', 'attivato', 'missione', 'sbloccata', 'sbloccato', 'attenzione', 'commenti', 'follower', 'seguici', 'paura', 'grandi'}),
 }
 # il silenzio di 1 s prima della scelta finale: l'ultima battuta di Leo parte 1.9 s dopo la precedente (la musica si ferma nel mezzo)
 
@@ -125,7 +155,7 @@ def asr_tokens(ws):
     for w, a, b in ws:
         if w.startswith("'") and out: out[-1] = [out[-1][0] + w, out[-1][1], b]      # "l 'ombra" -> "l'ombra"
         else: out.append([w, a, b])
-    fix = {'sophia': 'sofia', 'tomaso': 'tommaso', 'tombaso': 'tommaso', '8': 'otto', '7': 'sette', 'tocco': 'toccò', 'serota': 'rotta', 'sé': 'se', 'gola': 'gol', 'apri': 'aprì', 'torno': 'tornò', 'intasca': 'tasca'}
+    fix = {'sophia': 'sofia', 'tomaso': 'tommaso', 'tombaso': 'tommaso', '8': 'otto', '7': 'sette', 'tocco': 'toccò', 'serota': 'rotta', 'sé': 'se', 'gola': 'gol', 'apri': 'aprì', 'torno': 'tornò', 'intasca': 'tasca', 'etermità': 'eternità', "dell'etermità": "dell'eternità"}
     res = []
     i = 0
     while i < len(out):
@@ -185,7 +215,7 @@ def main():
             if norm(w[0]) in cfg['POP']: print(f"      {w[0]:>14s} {s['at'] + w[1] - s['c0']:6.2f}")
     print('DUR', dur)
     if plan: return
-    N = int(SR * dur); full = np.zeros(N, np.float32); spk = {k: np.zeros(N, np.float32) for k in ('leo', 'narr', 'nonna', 'ombra', 'fuffi', 'custode', 'mia', 'sindaco')}
+    N = int(SR * dur); full = np.zeros(N, np.float32); spk = {k: np.zeros(N, np.float32) for k in ('leo', 'narr', 'nonna', 'ombra', 'fuffi', 'custode', 'mia', 'sindaco', 'mago', 'figura', 'sistema')}
     words, lines = [], []
     for s in segs:
         x, sr = load(os.path.join(ROOT, 'audio', ep, 'vo', s['clip'] + '.wav')); assert sr == SR

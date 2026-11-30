@@ -182,7 +182,7 @@ export function createVideo(cfg) {
     const space = size * 0.38, maxW = 920;
     const lines = [[]]; let lw = 0;
     for (const w of words) { const ww = ctx.measureText(w.s).width; if (lw + ww > maxW && lines[lines.length - 1].length) { lines.push([]); lw = 0; } lines[lines.length - 1].push({ ...w, ww }); lw += ww + space; }
-    const baseY = t > cfg.splitAt ? (lines.length > 1 ? 1560 : 1620) : (lines.length > 1 ? 1430 : 1500), lh = size * 1.08;
+    const baseY = cfg.subY ? cfg.subY(lines.length, t) : t > cfg.splitAt ? (lines.length > 1 ? 1560 : 1620) : (lines.length > 1 ? 1430 : 1500), lh = size * 1.08;
     lines.slice(0, 2).forEach((L, li) => {
       const tot = L.reduce((a, w) => a + w.ww, 0) + space * (L.length - 1);
       let x = 540 - tot / 2; const y = baseY + li * lh;
@@ -225,9 +225,11 @@ export function createVideo(cfg) {
       ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.fillStyle = `rgba(255,240,220,${a * 0.6})`; ctx.fillRect(0, 0, W, H); ctx.restore();
     }
     if (GRAIN) { ctx.save(); ctx.globalAlpha = 0.07; ctx.globalCompositeOperation = 'overlay'; ctx.drawImage(GRAIN, 0, 0, W, H); ctx.restore(); }
+    if (cfg.post) cfg.post(ctx, t);                       // effetti a tutto schermo sopra l'inquadratura (es. impact frame)
+    if (cfg.hudUntil !== undefined && t >= cfg.hudUntil) return;
     title(ctx, t);
     topLabel(ctx, t);
-    clockHUD(ctx, t);
+    if (cfg.hudFn) cfg.hudFn(ctx, t); else clockHUD(ctx, t);   // HUD personalizzato (es. contatore dei like)
     subtitles(ctx, t);
   };
   return E;

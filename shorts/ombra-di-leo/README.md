@@ -23,6 +23,9 @@ Tutto è disegnato via codice (Canvas 2D), frame per frame, con rendering determ
 | `la-chiave-senza-luce.mp4` | **Nuova storia della serie di Leo**: "La chiave senza luce" (Aurora, il Giorno delle Chiavi, la Stanza delle Cose Perdute), 90 s |
 | `la-chiave-senza-luce-copertina.png` | Copertina dell'episodio |
 | `9-la-chiave-senza-luce.md` | Copione, testi di pubblicazione e prompt completi per la Parte 2A (la Chiave del Sole) e la Parte 2B (il piccolo Pip) |
+| `leo-like.mp4` | **Nuova serie fantasy anime**: "Leo – Il ragazzo che diventa più forte con i like" (Aetheria, il Sistema, Palla di fuoco, Fulmine celeste, nemico di livello 999), 120,8 s |
+| `leo-like-copertina.png` | Copertina dell'episodio |
+| `10-leo-il-ragazzo-dei-like.md` | Copione, testi di pubblicazione e prompt per l'Episodio 2 |
 
 ## Struttura
 - `stage.html` — pagina di rendering (`?m=video`, `?m=sheet`, `?m=thumb`, `&play=1` per l'anteprima live).
@@ -80,6 +83,8 @@ python audio_p2.py g2a && python audio_p2.py g2b
 M=g2a node render.mjs video /tmp/fa && M=g2b node render.mjs video /tmp/fb
 python asr_p2.py chiave && python build_p2.py chiave && python audio_p2.py chiave
 M=chiave FPS=24 node render.mjs video /tmp/fk   # copertina: M=thumb_chiave node render.mjs thumb out.png
+python asr_p2.py like && python build_p2.py like && python audio_p2.py like
+M=like FPS=24 node render.mjs video /tmp/fl   # copertina: M=thumb_like node render.mjs thumb out.png
 ```
 Anteprima live: `stage.html?m=g2a&play=1` e `stage.html?m=g2b&play=1`.
 

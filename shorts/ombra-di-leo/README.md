@@ -58,6 +58,21 @@ Tutto è disegnato via codice (Canvas 2D), frame per frame, con rendering determ
 | `il-messaggio-da-me-stesso.mp4` | **Nuova storia della serie di Leo, giallo leggero**: "Il messaggio da me stesso" (il tablet che predice il futuro, il contatore AVVERTIMENTI GIUSTI, il campanello delle 21:40 e un altro Leo dietro la porta), verticale 9:16, 120 s con scelta A/B |
 | `il-messaggio-da-me-stesso-copertina.png` | Copertina dell'episodio |
 | `20-il-messaggio-da-me-stesso.md` | Copione e tempi, l'indizio nascosto, testi di pubblicazione e note tecniche |
+| `il-gatto-dell-orologio-ep1.mp4` | **Nuova serie in 5 episodi "Il gatto dell'orologio"** (Fuffi è il gatto di una foto del 1975, viaggio nel tempo con il nonno bambino), verticale 9:16, 90 s — Episodio 1/5: La foto di 50 anni fa |
+| `il-gatto-dell-orologio-ep1-copertina.png` | Copertina dell'episodio 1/5 |
+| `21-il-gatto-dell-orologio-ep1.md` | Copione e tempi, colpi di scena, indizio nascosto, testi di pubblicazione |
+| `il-gatto-dell-orologio-ep2.mp4` | Episodio 2/5: Il bambino con gli occhiali |
+| `il-gatto-dell-orologio-ep2-copertina.png` | Copertina dell'episodio 2/5 |
+| `22-il-gatto-dell-orologio-ep2.md` | Copione e tempi, colpi di scena, indizio nascosto, testi di pubblicazione |
+| `il-gatto-dell-orologio-ep3.mp4` | Episodio 3/5: Sei ore |
+| `il-gatto-dell-orologio-ep3-copertina.png` | Copertina dell'episodio 3/5 |
+| `23-il-gatto-dell-orologio-ep3.md` | Copione e tempi, colpi di scena, indizio nascosto, testi di pubblicazione |
+| `il-gatto-dell-orologio-ep4.mp4` | Episodio 4/5: Il ladro del tempo |
+| `il-gatto-dell-orologio-ep4-copertina.png` | Copertina dell'episodio 4/5 |
+| `24-il-gatto-dell-orologio-ep4.md` | Copione e tempi, colpi di scena, indizio nascosto, testi di pubblicazione |
+| `il-gatto-dell-orologio-ep5.mp4` | Episodio 5/5: Ogni cinquant'anni (finale) |
+| `il-gatto-dell-orologio-ep5-copertina.png` | Copertina dell'episodio 5/5 |
+| `25-il-gatto-dell-orologio-ep5.md` | Copione e tempi, colpi di scena, indizio nascosto, testi di pubblicazione |
 
 ## Struttura
 - `stage.html` — pagina di rendering (`?m=video`, `?m=sheet`, `?m=thumb`, `&play=1` per l'anteprima live).
@@ -133,6 +148,7 @@ M=sigilli2a FPS=24 node render.mjs video /tmp/f2a    # Parte 2A 16:9 · vertical
 M=sigilli2b FPS=24 node render.mjs video /tmp/f2b    # Parte 2B 16:9 · verticale: M=sigilli2b_v · copertine: M=thumb_sigilli2b / thumb_sigilli2b_v
 python vo_fx.py messaggio && python asr_p2.py messaggio && python build_p2.py messaggio && python audio_p2.py messaggio
 M=messaggio FPS=24 node render.mjs video /tmp/fm   # Il messaggio da me stesso (120 s) · copertina: M=thumb_messaggio node render.mjs thumb out.png
+for e in fz1 fz2 fz3 fz4 fz5; do python audio_p2.py $e; M=$e FPS=24 node render.mjs video /tmp/$e; done   # Il gatto dell'orologio 1-5 (90 s) · copertine: M=thumb_fzN
 ```
 Anteprima live: `stage.html?m=g2a&play=1` e `stage.html?m=g2b&play=1`.
 

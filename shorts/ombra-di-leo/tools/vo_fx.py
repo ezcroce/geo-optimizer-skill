@@ -48,6 +48,11 @@ FX = {
         'msg': 'atempo=1.04,highpass=f=260,lowpass=f=6500,aecho=0.8:0.5:28:0.22,acompressor=threshold=-20dB:ratio=3:attack=5:release=80,volume=1.2',
         'altro': 'atempo=1.08,asetrate=44100*1.015,aresample=44100,tremolo=f=6:d=0.12,lowpass=f=3800,aecho=0.8:0.6:35|70:0.2|0.1,acompressor=threshold=-20dB:ratio=3:attack=5:release=80,volume=1.3',
     },
+    # Il gatto dell'orologio (serie in 5 episodi): narratore = Leo; i dialoghi sono in una clip sola (nonno, Bruno e Custode ricevono il loro effetto in build_p2)
+    **{f'fz{i}': {'narr': 'atempo=1.04,acompressor=threshold=-20dB:ratio=3:attack=5:release=80,lowshelf=g=2:f=180,volume=1.1',
+                  'dlg': 'atempo=1.02,acompressor=threshold=-18dB:ratio=2.5:attack=5:release=80'} for i in range(1, 6)},
+    'fz1': {'narr': 'atempo=1.08,acompressor=threshold=-20dB:ratio=3:attack=5:release=80,lowshelf=g=2:f=180,volume=1.1',
+            'dlg': 'atempo=1.02,acompressor=threshold=-18dB:ratio=2.5:attack=5:release=80'},
     'cromia': {
         'narr': 'atempo=1.1,acompressor=threshold=-18dB:ratio=3:attack=5:release=80,volume=1.1',
         'leo': 'acompressor=threshold=-18dB:ratio=2.5:attack=5:release=80',

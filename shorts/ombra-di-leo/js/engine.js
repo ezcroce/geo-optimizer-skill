@@ -184,13 +184,14 @@ export function createVideo(cfg) {
     for (const w of words) { const ww = ctx.measureText(w.s).width; if (lw + ww > maxW && lines[lines.length - 1].length) { lines.push([]); lw = 0; } lines[lines.length - 1].push({ ...w, ww }); lw += ww + space; }
     const baseY = cfg.subY ? cfg.subY(lines.length, t) : t > cfg.splitAt ? (lines.length > 1 ? 1560 : 1620) : (lines.length > 1 ? 1430 : 1500), lh = size * 1.08;
     lines.slice(0, 2).forEach((L, li) => {
-      const tot = L.reduce((a, w) => a + w.ww, 0) + space * (L.length - 1);
+      let tot = L.reduce((a, w) => a + w.ww, 0) + space * (L.length - 1);
+      const fit = Math.min(1, 980 / tot); if (fit < 1) { for (const w of L) w.ww *= fit; tot *= fit; }   // parola singola troppo lunga: rimpicciolisci
       let x = 540 - tot / 2; const y = baseY + li * lh;
       for (const w of L) {
         if (t >= w.t0 - 0.03) {
           const k = E.seg(t, w.t0 - 0.03, w.t0 + (w.pop ? 0.22 : 0.13));
           const sc = w.pop ? lerp(0.4, 1, easeBack(k)) * (1 + 0.12 * Math.sin(k * Math.PI)) : lerp(0.7, 1, easeOut(k));
-          ctx.save(); ctx.translate(x + w.ww / 2, y - size * 0.35); ctx.scale(sc, sc); ctx.rotate(w.pop ? (1 - k) * -0.08 : 0);
+          ctx.save(); ctx.translate(x + w.ww / 2, y - size * 0.35); ctx.scale(sc * fit, sc * fit); ctx.rotate(w.pop ? (1 - k) * -0.08 : 0);
           ctx.textAlign = 'center'; ctx.lineJoin = 'round';
           ctx.lineWidth = 22; ctx.strokeStyle = 'rgba(10,4,25,0.55)'; ctx.strokeText(w.s, 4, size * 0.35 + 8);
           ctx.lineWidth = 18; ctx.strokeStyle = '#150a28'; ctx.strokeText(w.s, 0, size * 0.35);

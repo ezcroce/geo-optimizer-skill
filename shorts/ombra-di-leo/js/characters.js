@@ -17,6 +17,10 @@ export const KIDS = {
   marta: { hair: 'bob', lash: true, pal: { skin: '#c98e63', skinS: '#a86f48', hair: '#1f1a26', hairS: '#0e0c14', hood: '#7fd0ff', hoodS: '#55aee6', jeans: '#3f63b8', jeansS: '#2f4b8f', iris: '#5a3420', stripe: '#7fd0ff' } },
   selene: { hair: 'pony', lash: true, jacket: true, pal: { skin: '#ffe0cc', skinS: '#f0b49a', hair: '#e8382e', hairS: '#b0201c', hood: '#ffe23d', hoodS: '#e8b416', jeans: '#2b2f55', jeansS: '#1d2040', iris: '#d98a1a', stripe: '#2b2f55', shoe: '#2b2f55', shoeS: '#1d2040' } },
   dorian: { hair: 'messy', scarf: true, pal: { skin: '#f6d6c0', skinS: '#ddb096', hair: '#46526e', hairS: '#2e3850', hood: '#3d5468', hoodS: '#2c3e50', jeans: '#262b3a', jeansS: '#181c28', iris: '#5aa8b8', stripe: '#3d5468', shoe: '#5a6070', shoeS: '#40454f' } },
+  // Bruno nel 1975 (il nonno da bambino): occhiali marroni tondi (gli stessi del nonno), maglione ruggine, pantaloncini e calzettoni
+  bruno: { hair: 'short', glasses: '#6a3e22', shorts: true, pal: { skin: '#ffdcc4', skinS: '#efb594', hair: '#7a4a2a', hairS: '#56321a', hood: '#d9673a', hoodS: '#b44e26', jeans: '#7a5a3a', jeansS: '#5c4128', iris: '#5a3a22', stripe: '#f2c14e', shoe: '#7a4a35', shoeS: '#5a3424' } },
+  // la bambina del 2075 (ultima foto)
+  nova: { hair: 'bob', lash: true, pal: { skin: '#f0c49e', skinS: '#d9a078', hair: '#5a3d8a', hairS: '#3f2866', hood: '#4fd1c5', hoodS: '#2fb0a4', jeans: '#3a3f6a', jeansS: '#2a2e52', iris: '#3f8a4a', stripe: '#4fd1c5' } },
   gio: { hair: 'short', pal: { skin: '#f3c9a6', skinS: '#dda57f', hair: '#6a4630', hairS: '#4b2f1f', hood: '#ff7a6b', hoodS: '#e0574a', jeans: '#4a4f6a', jeansS: '#363a52', iris: '#6a4a2a', stripe: '#ff7a6b' } },
 };
 function pigtails(ctx, hx, hy, r, sway, P) {
@@ -99,7 +103,8 @@ export function drawLeo(ctx, x, y, sc, p = {}) {
   const lean = p.lean || 0;
   if (!p.noGroundShadow) { ctx.fillStyle = 'rgba(20,10,40,0.22)'; ctx.fill(ellipse(0, -6 - bob, 140, 24)); }
   const hipY = -200;
-  legsAndShoes(ctx, P, p, hipY, P.jeans, P.jeansS, false);
+  legsAndShoes(ctx, P, p, hipY, P.jeans, P.jeansS, !!(K && K.shorts));
+  if (K && K.shorts) for (const q of [-1, 1]) tone(ctx, blob([[q * 8, hipY - 10], [q * 118, hipY - 10], [q * 112, hipY + 60], [q * 14, hipY + 60]], 0.3), P.jeans, P.jeansS, q * 6, 0, 6);
   ctx.save(); ctx.translate(0, hipY); ctx.rotate(lean); ctx.scale(1, 1 + br * 0.012 - (p.slump || 0) * 0.04); ctx.translate(0, -hipY);
   const torso = blob([[-96, -405], [96, -405], [122, -300], [128, -188], [0, -178], [-128, -188], [-122, -300]], 0.55);
   const drawArms = arms(ctx, P, { ...p, hands: p.hands ? p.hands.map(h => h && [h[0], h[1] + (p.slump || 0) * 30]) : [[-150, -172 + (p.slump || 0) * 20], [150, -172 + (p.slump || 0) * 20]] }, -385 + (p.slump || 0) * 22, 102, P.hood, P.hoodS, false);
@@ -121,6 +126,7 @@ export function drawLeo(ctx, x, y, sc, p = {}) {
     flat(ctx, blob([[-70, -330], [-50, -330], [-62, -300], [-46, -300], [-78, -258], [-68, -292], [-84, -292]], 0.05), '#2b2f55', 3);
     tone(ctx, rrect(-128, -214, 256, 30, 14), '#2b2f55', '#1d2040', 0, 0, 5);
   } else if (!p.back && !(K && K.dress)) {
+    if (K && K.shorts) { ctx.save(); ctx.clip(torso); flat(ctx, rrect(-140, -330, 280, 34, 0), P.stripe, 0); flat(ctx, rrect(-140, -280, 280, 16, 0), '#ffffff', 0); ctx.restore(); }
     tone(ctx, blob([[-70, -290], [70, -290], [86, -212], [-86, -212]], 0.3), P.hood, P.hoodS, 0, -10, 5);
     tone(ctx, blob([[-110, -418], [-40, -385], [0, -372], [40, -385], [110, -418], [60, -440], [-60, -440]], 0.7), P.hood, P.hoodS, 0, -10, 6);
     line(ctx, [[-28, -386], [-32, -330]], 6); line(ctx, [[28, -386], [32, -330]], 6);
@@ -262,6 +268,57 @@ export function drawNonna(ctx, x, y, sc, p = {}) {
   ctx.restore();
 }
 
+// ---------------------------------------------------------------- NONNO BRUNO (anziano): calvo, capelli bianchi ai lati, baffi, occhiali tondi marroni, cardigan verde
+/** p: { t, expr, mouth, blink, look, turn, headTilt, hands, armsFront, walk, extra, flip } — piedi in (x,y), alto ~900 a sc=1 */
+export function drawNonno(ctx, x, y, sc, p = {}) {
+  const P = { skin: '#f4cdb0', skinS: '#dea887', hair: '#f2f0f6', hairS: '#cfcbdb', iris: '#5a3a22', shoe: '#5a3a2a', shoeS: '#3e2618', jeans: '#6a6f86', jeansS: '#50546a', hood: '#5f8f6a', hoodS: '#47715a' };
+  const t = p.t || 0;
+  ctx.save(); ctx.translate(x, y); ctx.scale(sc * (p.flip ? -1 : 1), sc);
+  const br = Math.sin(t * 1.8) * (p.breathe ?? 1);
+  const walking = p.walk !== undefined && !Number.isNaN(p.walk);
+  const bob = walking ? -Math.abs(Math.sin(p.walk * TAU)) * 10 : 0;
+  ctx.translate(0, bob);
+  if (!p.noGroundShadow) { ctx.fillStyle = 'rgba(20,10,40,0.22)'; ctx.fill(ellipse(0, -6 - bob, 150, 24)); }
+  const hipY = -240;
+  legsAndShoes(ctx, P, p, hipY, P.jeans, P.jeansS, false);
+  ctx.save(); ctx.translate(0, hipY); ctx.rotate(p.lean || 0.04); ctx.scale(1, 1 + br * 0.01); ctx.translate(0, -hipY);
+  const torso = blob([[-104, -470], [104, -470], [136, -340], [140, -222], [0, -210], [-140, -222], [-136, -340]], 0.55);
+  const drawArms = arms(ctx, P, { ...p, hands: p.hands || [[-150, -210], [150, -210]] }, -450, 108, P.hood, P.hoodS, false);
+  tone(ctx, torso, P.hood, P.hoodS, 18, 0, 6);
+  // camicia e cardigan aperto con bottoni
+  tone(ctx, blob([[-40, -468], [40, -468], [22, -230], [-22, -230]], 0.3), '#f6efe2', '#e2d8c4', 0, -6, 5);
+  line(ctx, [[-36, -460], [-30, -226]], 6, P.hoodS); line(ctx, [[36, -460], [30, -226]], 6, P.hoodS);
+  for (let i = 0; i < 4; i++) flat(ctx, circle(-44, -420 + i * 52, 7), '#c99a5a', 3);
+  tone(ctx, blob([[-60, -476], [0, -446], [60, -476], [40, -490], [0, -470], [-40, -490]], 0.6), '#f6efe2', '#e2d8c4', 0, -4, 5);
+  for (const q of [-1, 1]) tone(ctx, rrect(q * 86 - 34, -330, 68, 54, 12), P.hoodS, P.hoodS, 0, 0, 5);   // tasche
+  ctx.restore();
+  if (!p.armsFront) drawArms();
+  // testa
+  const hx = 0, hy = -650 + br * 2, r = 150, turn = p.turn || 0;
+  ctx.save(); ctx.translate(hx, hy + 110); ctx.rotate(p.headTilt || 0); ctx.translate(-hx, -(hy + 110));
+  for (const s of [-1, 1]) tone(ctx, ellipse(hx + s * r * 0.98 + turn * -10, hy + r * 0.18, 26, 34), P.skin, P.skinS, s * 6, 0, 6);
+  tone(ctx, ellipse(hx, hy, r, r * 0.98), P.skin, P.skinS, 12 + turn * -10, 10, 6.5);
+  ctx.save(); ctx.globalAlpha = 0.35; flat(ctx, ellipse(hx - r * 0.3, hy - r * 0.62, r * 0.25, r * 0.12, -0.3), '#ffffff', 0); ctx.restore();   // lucido della pelata
+  for (const s of [-1, 1]) tone(ctx, fluffy(hx + s * r * 0.9 + turn * -8, hy - r * 0.2, r * 0.24, r * 0.4, 7, 0.2, s), P.hair, P.hairS, 0, 0, 5.5);
+  face(ctx, hx, hy + 6, r, { ...p, mouth: 0 }, P, { noLash: true });
+  // bocca sotto i baffi
+  const m = clamp(p.mouth || 0), ox = turn * r * 0.22;
+  if (m > 0.05) flat(ctx, ellipse(hx + ox, hy + r * 0.68 + m * 4, 20 + m * 8, 6 + m * 20), '#7a2a3a', 4);
+  else if (p.expr === 'happy') curve(ctx, hx + ox - 26, hy + r * 0.64, hx + ox, hy + r * 0.76, hx + ox + 26, hy + r * 0.64, 5);
+  else curve(ctx, hx + ox - 18, hy + r * 0.7, hx + ox, hy + r * 0.66, hx + ox + 18, hy + r * 0.7, 5);
+  for (const q of [-1, 1]) { ctx.save(); ctx.translate(hx + ox + q * 4, hy + r * 0.5 - m * 5); ctx.rotate(q * (0.12 + m * 0.1)); tone(ctx, blob([[0, -6], [q * 34, -12], [q * 70, 2], [q * 76, 18], [q * 40, 18], [0, 12]], 0.5), P.hair, P.hairS, 0, 0, 5); ctx.restore(); }
+  // rughe e occhiali tondi marroni (gli stessi di Bruno bambino)
+  const gy = hy + 6 + r * 0.12;
+  for (const s of [-1, 1]) { line(ctx, [[hx + ox + s * r * 0.66, gy - 4], [hx + ox + s * r * 0.76, gy - 10]], 3, '#c98a6a'); line(ctx, [[hx + ox + s * r * 0.66, gy + 8], [hx + ox + s * r * 0.77, gy + 10]], 3, '#c98a6a'); }
+  curve(ctx, hx + ox - r * 0.5, hy - r * 0.42, hx + ox, hy - r * 0.5, hx + ox + r * 0.5, hy - r * 0.42, 3, '#d99a7a');
+  for (const s of [-1, 1]) { const gx = hx + ox + s * r * 0.36; ctx.fillStyle = 'rgba(200,230,255,0.15)'; ctx.fill(circle(gx, gy, r * 0.3)); ctx.beginPath(); ctx.arc(gx, gy, r * 0.3, 0, TAU); ctx.lineWidth = 8; ctx.strokeStyle = '#6a3e22'; ctx.stroke(); }
+  curve(ctx, hx + ox - r * 0.07, gy - 4, hx + ox, gy - 14, hx + ox + r * 0.07, gy - 4, 7, '#6a3e22');
+  ctx.restore();
+  if (p.armsFront) drawArms();
+  if (p.extra) p.extra(ctx);
+  ctx.restore();
+}
+
 /** lanterna di ottone (spenta o accesa). (x,y) = punto di presa (anello in alto) */
 export function lantern(ctx, x, y, s, lit = 0, t = 0) {
   ctx.save(); ctx.translate(x, y); ctx.scale(s, s); ctx.rotate(Math.sin(t * 2.2) * 0.06);
@@ -282,6 +339,12 @@ export function lantern(ctx, x, y, s, lit = 0, t = 0) {
 /** p: { t, blink, look, hiss (0..1), run (fase), flip, tail } */
 /** Fuffi (serie "Il giorno che non voleva arrivare"): gatto grigio, pancia chiara, occhi verdi, coda lunga, niente collare */
 export const FUFFI = { pal: { eye: '#86dd5c', light: '#eeeaf4' }, noCollar: true, tailLen: 1.4 };
+/** cuore pieno (centro in x,y, larghezza ~2r) */
+export function heartPath(ctx, x, y, r, col, lw = 5, stroke = OUT) {
+  const p = new Path2D(); p.moveTo(x, y + r * 0.95); p.bezierCurveTo(x - r * 1.5, y + r * 0.05, x - r * 1.05, y - r * 1.15, x, y - r * 0.45);
+  p.bezierCurveTo(x + r * 1.05, y - r * 1.15, x + r * 1.5, y + r * 0.05, x, y + r * 0.95); p.closePath();
+  flat(ctx, p, col, lw, stroke); return p;
+}
 /**
  * p: { t, flip, run, hiss, tilt, blink, look, pal, noCollar, tailLen, wag (0..1 coda agitata), mouth (0..1 parla), halfEye (0..1 occhio socchiuso) }
  */
@@ -312,13 +375,15 @@ export function drawCat(ctx, x, y, sc, p = {}) {
   // corpo seduto (schiena inarcata se soffia)
   const body = hiss > 0.05 ? fluffy(0, -100 - hiss * 20, 92, 86 + hiss * 10, 10, 0.06 + hiss * 0.1, t * 8) : ellipse(0, -96, 90, 92);
   tone(ctx, body, P.fur, P.furS, 16, 6, 6);
-  flat(ctx, blob([[-30, -150], [30, -150], [40, -60], [0, -30], [-40, -60]], 0.8), P.light, 0);  // macchia bianca sul petto
+  if (p.heart) heartPath(ctx, 0, -96, 34, P.light, 0);   // macchia bianca a forma di cuore sul petto (Fuffi)
+  else flat(ctx, blob([[-30, -150], [30, -150], [40, -60], [0, -30], [-40, -60]], 0.8), P.light, 0);  // macchia bianca sul petto
   for (const s of [-1, 1]) { tone(ctx, rrect(s * 34 - 20, -80, 40, 80, 20), P.fur, P.furS, s * 4, 0, 5.5); flat(ctx, ellipse(s * 34, -6, 22, 12), P.light, 4.5); }
   // testa
   ctx.save(); ctx.translate(0, -200 - hiss * 20 + Math.sin(t * 2.4) * 2); ctx.rotate(p.tilt || 0);
   for (const s of [-1, 1]) {
     ctx.save(); ctx.translate(s * 52, -46 + (p.earsDown || 0) * 14); ctx.rotate(s * (0.15 + hiss * 0.9 + (p.earsDown || 0) * 1.05));
-    tone(ctx, blob([[-28, 20], [s * 6, -56], [28, 20]], 0.25), P.fur, P.furS, 0, 0, 5.5);
+    if (p.notch && s === 1) tone(ctx, blob([[-28, 20], [6, -56], [16, -34], [0, -24], [22, -4], [28, 20]], 0.05), P.fur, P.furS, 0, 0, 5.5);   // tacca sull'orecchio destro
+    else tone(ctx, blob([[-28, 20], [s * 6, -56], [28, 20]], 0.25), P.fur, P.furS, 0, 0, 5.5);
     flat(ctx, blob([[-14, 12], [s * 4, -34], [14, 12]], 0.25), '#ffc2cf', 0);
     ctx.restore();
   }
@@ -349,6 +414,10 @@ export function drawCat(ctx, x, y, sc, p = {}) {
   for (const s of [-1, 1]) for (const k of [-1, 1]) line(ctx, [[s * 34, 28 + k * 6], [s * (90 + hiss * 10), 20 + k * 14]], 3);
   ctx.restore();
   // collare con campanellino
+  if (p.charm) {   // collare marrone con il Cuore d'Oro appeso (1975)
+    tone(ctx, blob([[-60, -150], [0, -136], [60, -150], [62, -134], [0, -118], [-62, -134]], 0.6), '#8a4a2a', '#6a3418', 0, -6, 5);
+    ctx.save(); ctx.translate(0, -112); ctx.rotate(Math.sin(t * 4) * 0.12); line(ctx, [[0, -6], [0, 8]], 4, '#e0a020'); p.charm(ctx, 0, 30, 0.42, t); ctx.restore();
+  }
   if (!p.noCollar) {
   tone(ctx, blob([[-60, -150], [0, -136], [60, -150], [62, -134], [0, -118], [-62, -134]], 0.6), P.collar, '#d63f50', 0, -6, 5);
   ctx.save(); ctx.translate(0, -116); ctx.rotate(Math.sin(t * (6 + hiss * 30)) * (0.2 + hiss * 0.4)); flat(ctx, circle(0, 14, 15), P.bell, 4.5); line(ctx, [[-8, 16], [8, 16]], 3); ctx.restore();

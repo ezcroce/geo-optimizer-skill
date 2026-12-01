@@ -56,7 +56,7 @@ export function clockTower(ctx, x, y, s, t, o = {}) {
 }
 
 // ---------------------------------------------------------------- case della piazza
-function houses(ctx, t, n, base, sc, seed, px, lit = 1) {
+export function houses(ctx, t, n, base, sc, seed, px, lit = 1) {
   const R = rng(seed);
   ctx.save(); ctx.translate(-px, 0);
   for (let i = 0; i < 8; i++) {

@@ -298,6 +298,31 @@ EP = {
 
 norm = lambda w: re.sub(r"[^a-zàèéìòù0-9']", '', w.lower().replace('’', "'")).strip("'")
 
+# Il gatto dell'orologio (5 episodi): copione in fz_script.py · tutte le battute non del narratore stanno nella clip "dlg"
+from fz_script import S as FZ
+FZW = dict(
+ fz1=(set("foto anni gatto nonno album 1975 occhi verdi cuore tacca orologio torre matita fermo mezzanotte ripartito finestra piazza porticina ingranaggi muro anni? data novembre".split()), {'1975', 'ripartirà', 'ripartito', '1875', 'hai', 'sola', 'cuore'}),
+ fz2=(set("torre città indietro telefono rete occhiali nonno bambino fontana custode tempo cuore d'oro mezzanotte collare sparirà".split()), {'sbadigliò', "d'oro", 'casa', 'collare', 'sparirà'}),
+ fz3=(set("nonno tempo ore giardino miagolio amico fusa custode orologio torre sempre trasparente mezzanotte vuoto cuore cancellando".split()), {'amico', 'sempre', 'trasparente', 'sparirai', 'vuoto'}),
+ fz4=(set("mezzanotte cuore tempo tetto ombra tetti brillava vicoli lampione fuffi orecchie nonno piedi torre gradini minuto addio luce buio".split()), {'tetto', 'tu', 'piedi', 'minuto', 'luce', 'buio'}),
+ fz5=(set("letto diverso ciotola tablet torre orologio nonno anni album foto io gattino verdi cuore piazza mezzanotte rintocco 2075 1975".split()), {'diverso', 'sparite', 'cambiata', 'io', '2075', 'cuore'}),
+)
+for _ep, _L in FZ.items():
+    _y, _p = FZW[_ep]
+    EP[_ep] = dict(dur=90.0, tail=0, lines=[('narr' if w == 'narr' else 'dlg', w, t, g) for w, t, g in _L],
+                   YEL={norm(x) for x in _y | _p} | {'fuffi'}, BLU=set(), POP={norm(x) for x in _p},
+                   spkfx={'nonno': dict(rate=0.9, lp=3800), 'bruno': dict(rate=1.15), 'custode': dict(rate=0.93, echo=(0.045, 0.3))})
+
+def spk_fx(seg, f):
+    """effetto per personaggio sulle battute della clip comune: ricampiona (voce più acuta/grave e più veloce/lenta), filtro, eco"""
+    r = f.get('rate', 1.0)
+    if r != 1.0: n = int(len(seg) / r); seg = np.interp(np.arange(n) * r, np.arange(len(seg)), seg).astype(np.float32)
+    if f.get('lp'):
+        X = np.fft.rfft(seg); fr = np.fft.rfftfreq(len(seg), 1 / SR); seg = np.fft.irfft(X / np.sqrt(1 + (fr / f['lp']) ** 4), len(seg)).astype(np.float32)
+    if f.get('echo'):
+        d, g = f['echo']; k = int(d * SR); out = seg.copy(); out[k:] += seg[:-k] * g; out[2 * k:] += seg[:-2 * k] * g * 0.5; seg = out
+    return seg
+
 def asr_tokens(ws):
     out = []
     for w, a, b in ws:
@@ -358,29 +383,35 @@ def main():
     segs, t = [], 0.0
     for li, L in enumerate(cfg['lines']):
         clip, who, text, gap = L[:4]; ov = L[4] if len(L) > 4 else None
+        if gap == 'skip': continue              # battuta registrata ma tagliata al montaggio (serve solo all'allineamento)
         ws = words_by_line[li]
         if ov and ov[0] is not None:            # la clip contiene parole spurie prima: correggi l'inizio della prima parola
             k = ws[0][2] - ws[0][1]; ws[0][1] = ov[0]; ws[0][2] = max(ws[0][2], ov[0] + min(k, 0.5))
         c0 = max(0.0, ws[0][1] - 0.1); c1 = ws[-1][2] + 0.18
         at = float(gap[1:]) if isinstance(gap, str) else t + gap
-        segs.append(dict(li=li, clip=clip, who=who, c0=c0, c1=c1, at=at, words=ws))
-        t = at + (c1 - c0)
+        rate = cfg.get('spkfx', {}).get(who, {}).get('rate', 1.0)
+        segs.append(dict(li=li, clip=clip, who=who, c0=c0, c1=c1, at=at, words=ws, rate=rate))
+        t = at + (c1 - c0) / rate
     dur = cfg['dur'] or round(t + cfg['tail'], 1)
     for s in segs:
-        print(f"{s['li']:2d} {s['who']:5s} {s['at']:6.2f} – {s['at'] + s['c1'] - s['c0']:6.2f}  ({s['c1'] - s['c0']:4.2f}s)  {cfg['lines'][s['li']][2][:70]}")
+        d = (s['c1'] - s['c0']) / s['rate']
+        print(f"{s['li']:2d} {s['who']:5s} {s['at']:6.2f} – {s['at'] + d:6.2f}  ({d:4.2f}s)  {cfg['lines'][s['li']][2][:70]}")
         for w in s['words']:
-            if norm(w[0]) in cfg['POP']: print(f"      {w[0]:>14s} {s['at'] + w[1] - s['c0']:6.2f}")
+            if norm(w[0]) in cfg['POP']: print(f"      {w[0]:>14s} {s['at'] + (w[1] - s['c0']) / s['rate']:6.2f}")
     print('DUR', dur)
     if plan: return
-    N = int(SR * dur); full = np.zeros(N, np.float32); spk = {k: np.zeros(N, np.float32) for k in ('leo', 'narr', 'nonna', 'ombra', 'fuffi', 'custode', 'mia', 'sindaco', 'mago', 'figura', 'sistema', 'orsolo', 'nebbio', 'giudice', 'selene', 'dorian', 'malvia', 'orfeo', 'servitore', 'msg', 'altro')}
+    N = int(SR * dur); full = np.zeros(N, np.float32); spk = {k: np.zeros(N, np.float32) for k in ('leo', 'narr', 'nonna', 'ombra', 'fuffi', 'custode', 'mia', 'sindaco', 'mago', 'figura', 'sistema', 'orsolo', 'nebbio', 'giudice', 'selene', 'dorian', 'malvia', 'orfeo', 'servitore', 'msg', 'altro', 'nonno', 'bruno')}
     words, lines = [], []
     for s in segs:
         x, sr = load(os.path.join(ROOT, 'audio', src_ep.get(s['li'], ep), 'vo', s['clip'] + '.wav')); assert sr == SR
         seg = x[int(s['c0'] * SR):int(s['c1'] * SR)].copy(); fade = int(0.02 * SR)
         seg[:fade] *= np.linspace(0, 1, fade); seg[-fade:] *= np.linspace(1, 0, fade)
+        fxs = cfg.get('spkfx', {}).get(s['who'])
+        if fxs: seg = spk_fx(seg, fxs)
+        rt = s['rate']
         i0 = int(s['at'] * SR); n = min(len(seg), N - i0); full[i0:i0 + n] += seg[:n]; spk[s['who']][i0:i0 + n] += seg[:n]
         off = s['at'] - s['c0']; ws = s['words']
-        lines.append({'t0': round(s['at'], 3), 't1': round(s['at'] + s['c1'] - s['c0'], 3), 'who': s['who'], 'text': cfg['lines'][s['li']][2]})
+        lines.append({'t0': round(s['at'], 3), 't1': round(s['at'] + (s['c1'] - s['c0']) / rt, 3), 'who': s['who'], 'text': cfg['lines'][s['li']][2]})
         for k, (w, a, b) in enumerate(ws):
             key = norm(w)
             col = 'blu' if key in cfg['BLU'] else ('yel' if key in cfg['YEL'] else ('vio' if key in cfg.get('VIO', ()) else ''))
@@ -388,7 +419,8 @@ def main():
             if key == 'b' and k > 0 and norm(ws[k - 1][0]) == 'o': col = 'blu'
             if ep == 'messaggio' and key == 'non' and k + 1 < len(ws) and norm(ws[k + 1][0]) == 'aprire': col = 'yel'
             nxt = ws[k + 1][1] if k + 1 < len(ws) else b + 0.3
-            words.append({'w': w.upper(), 't0': round(off + a, 3), 't1': round(off + min(b, nxt), 3), 'col': col,
+            tA = s['at'] + (a - s['c0']) / rt; tB = s['at'] + (min(b, nxt) - s['c0']) / rt
+            words.append({'w': w.upper(), 't0': round(tA, 3), 't1': round(tB, 3), 'col': col,
                           'pop': bool(col) and key in cfg['POP'] or key in ('no',) and s['who'] == 'leo', 'end': bool(re.search(r'[.!?…:,]$', w)), 'who': s['who']})
     full *= 0.7 / (np.abs(full).max() + 1e-9)
     os.makedirs(os.path.join(ROOT, 'audio', ep), exist_ok=True)

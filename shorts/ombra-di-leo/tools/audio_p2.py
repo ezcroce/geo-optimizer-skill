@@ -228,9 +228,35 @@ EPS['messaggio'] = dict(DUR=120.0, S=(109.8, 110.3), urg=109.79, final=117.6,
               (98.0, 109.8, ['Dm', 'Bb', 'Gm', 'A'], dict(mode='tense', vol=0.8, cres=[0.8, 1.5]))],
     chimes=[], whoosh=[17.0, 31.0, 45.6, 58.7, 86.6], swish_tr=[2.4, 7.0, 12.0, 20.4, 35.6, 50.2, 64.0, 75.6, 81.0, 90.4, 95.2, 100.0],
     choice=dict(split=114.7, ab=115.3, comments=116.2, final=117.6))
+# Il gatto dell'orologio (serie verticale 2D, 5 × 90 s): stessa tavolozza del messaggio · cliffhanger con 0.4–0.6 s di silenzio
+import re as _re
+_M, _H, _C, _T, _K = 'myst', 'hush', 'calm', 'tense', 'comic'
+_DM = ['Dm', 'Bb', 'Gm', 'A']; _CA = ['F', 'C', 'Dm', 'Bb', 'F', 'C', 'Gm', 'C']; _HU = ['Dm', 'Em7b5', 'Dm']; _TE = ['Dm', 'Em7b5', 'Bb', 'A']; _CO = ['F', 'C', 'Bb', 'C']
+FZ = {
+  'fz1': dict(S=(81.45, 81.85), urg=75.9, final=85.6, secs=[(0, 17.4, _DM, _M, 0.8), (17.4, 23.6, _CA, _C, 0.75), (23.6, 35.5, _CA, _C, 0.7), (35.5, 41.3, _DM, _M, 0.8),
+         (41.3, 48.0, _HU, _H, 0.8), (48.0, 56.3, _TE, _T, 0.75), (56.3, 75.8, _DM, _M, 0.8), (75.8, 81.45, _TE, _T, 0.8, [0.8, 1.4])]),
+  'fz2': dict(S=(84.95, 85.55), urg=81.9, final=86.6, secs=[(0, 12.6, _CO, _K, 0.75), (12.6, 21.9, _CA, _C, 0.75), (21.9, 31.9, _DM, _M, 0.8), (31.9, 45.9, _CA, _C, 0.7),
+         (45.9, 57.0, _CO, _K, 0.75), (57.0, 66.7, _TE, _T, 0.75), (66.7, 76.9, _DM, _M, 0.8), (76.9, 84.95, _TE, _T, 0.8, [0.8, 1.5])]),
+  'fz3': dict(S=(78.9, 79.5), urg=72.0, final=83.9, secs=[(0, 13.8, _TE, _T, 0.8), (13.8, 27.0, _HU, _H, 0.8), (27.0, 31.6, _CA, _C, 0.7), (31.6, 41.6, _DM, _M, 0.8),
+         (41.6, 53.6, _DM, _M, 0.8), (53.6, 69.3, _TE, _T, 0.75), (69.3, 78.9, _TE, _T, 0.8, [0.8, 1.5])]),
+  'fz4': dict(S=(82.9, 83.6), urg=82.89, final=86.4, secs=[(0, 7.4, _TE, _T, 0.8), (7.4, 21.5, _TE, _T, 0.85, [0.9, 1.2]), (21.5, 36.3, _DM, _M, 0.8), (36.3, 51.4, _HU, _H, 0.8),
+         (51.4, 64.3, _TE, _T, 0.8, [0.8, 1.5]), (64.3, 70.6, _DM, _M, 0.9), (70.6, 77.6, _CA, _C, 0.7), (77.6, 82.9, _HU, _H, 0.45)]),
+  'fz5': dict(S=(82.1, 82.7), urg=82.09, final=86.0, secs=[(0, 12.9, _HU, _H, 0.8), (12.9, 21.4, _DM, _M, 0.8), (21.4, 35.4, _CA, _C, 0.7), (35.4, 51.9, _CA, _C, 0.6),
+         (51.9, 64.5, _TE, _T, 0.75, [0.8, 1.3]), (64.5, 76.2, _CA, _C, 0.75), (76.2, 82.1, _DM, _M, 0.8, [0.8, 1.3])]),
+}
+def _fz_entry(ep, c):
+    src = open(os.path.join(ROOT, f'js/{ep}.js')).read(); end = float(_re.search(r'const END = ([\d.]+)', src).group(1))
+    sh = [(float(a), k) for a, k in _re.findall(r"shot\(([\d.]+), (?:[\d.]+|END|DUR), '(\w+)'", src)]
+    wh = [a for a, k in sh if k == 'whoosh' and a > 1]
+    sw, last = [], 0
+    for a, k in sh:
+        if k == 'cut' and a > 1 and a - last >= 3.5 and a < c['S'][0] - 0.5: sw.append(a); last = a
+    secs = [(a, b, pr, dict(mode=m, vol=v, **({'cres': x[0]} if x else {}))) for a, b, pr, m, v, *x in c['secs']]
+    return dict(DUR=90.0, S=c['S'], urg=c['urg'], final=c['final'], sections=secs, chimes=[], whoosh=wh, swish_tr=sw, choice=None)
+if EP in FZ: EPS[EP] = _fz_entry(EP, FZ[EP])
 C = EPS[EP]; DUR = C['DUR']; N = int(SR * DUR); S0, S1 = C['S']
 SIGEPS = ('sigilli', 'sigillib', 'sig2a', 'sig2b')
-rng = np.random.default_rng({'p2a': 11, 'g2a': 31, 'g2b': 37, 'chiave': 41, 'like': 53, 'likea': 59, 'cromia': 61, 'sigilli': 67, 'sigillib': 71, 'sig2a': 73, 'sig2b': 79, 'messaggio': 83}.get(EP, 23))
+rng = np.random.default_rng({'p2a': 11, 'g2a': 31, 'g2b': 37, 'chiave': 41, 'like': 53, 'likea': 59, 'cromia': 61, 'sigilli': 67, 'sigillib': 71, 'sig2a': 73, 'sig2b': 79, 'messaggio': 83, 'fz1': 89, 'fz2': 97, 'fz3': 101, 'fz4': 103, 'fz5': 107}.get(EP, 23))
 L = np.zeros(N); R = np.zeros(N); FX_L = np.zeros(N); FX_R = np.zeros(N)
 
 def tt(d): return np.arange(int(d * SR)) / SR
@@ -487,7 +513,7 @@ def mist_section(t0, t1, prog, mode='calm', vol=1.0, cres=None, **_):
             if k % 2 == 1: put2(L, R, piano(mtof(tones[0] + 12), 2.6, 0.7), t + MBEAT * 2, 0.2 * cv, -0.2)
         t += bar; k += 1
 def section(t0, t1, prog, **o):
-    if EP == 'messaggio': return mist_section(t0, t1, prog, **({'mode': 'calm', 'vol': o.get('vol', 0.8), 'cres': o.get('cres')} if 'mode' not in o else o))
+    if EP == 'messaggio' or EP.startswith('fz'): return mist_section(t0, t1, prog, **({'mode': 'calm', 'vol': o.get('vol', 0.8), 'cres': o.get('cres')} if 'mode' not in o else o))
     if EP in SIGEPS:
         kd = o.get('kind', 'anime')
         if kd == 'piano': return piano_section(t0, t1, prog, **o)
@@ -873,6 +899,79 @@ elif EP == 'messaggio':
     t = 98.2
     while t < 109.75: fx(beat(), t, 0.4 + 0.25 * (t - 98.2) / 11.6, 0); t += float(np.interp(t, [98.2, 109.8], [0.9, 0.5]))   # battito del cuore
     for a in (104.0, 105.0, 106.0, 107.0, 108.0): fx(swish(0.25), a, 0.2)   # tagli veloci
+elif EP.startswith('fz'):
+    def okding(): out = np.zeros(int(1.8 * SR)); put(out, ding(2349), 0); put(out, ding(3136) * 0.6, 0.07); put(out, sparkle(6, 96) * 0.6, 0.05); return out   # contatore indizi +1
+    def purr(d=1.6): t = tt(d); return lp(noise(d), 160) * (0.6 + 0.4 * np.sin(2 * np.pi * 24 * t)) * np.sin(np.pi * t / d) * 0.5
+    def yawn(d=0.8): t = tt(d); f = 700 - 380 * t / d; return np.sin(2 * np.pi * np.cumsum(f) / SR) * np.sin(np.pi * t / d) * 0.14
+    def car(d=1.6, flip=1): t = tt(d); return lp(np.sin(2 * np.pi * np.cumsum(70 + 18 * np.sin(2 * np.pi * 9 * t)) / SR) + noise(d) * 0.3, 900) * np.sin(np.pi * t / d) ** 2 * 0.5
+    def horn(): t = tt(0.35); return lp(np.sign(np.sin(2 * np.pi * 420 * t)) * 0.3 + np.sign(np.sin(2 * np.pi * 530 * t)) * 0.2, 2000) * np.sin(np.pi * t / 0.35) * 0.35
+    def slam(): out = np.zeros(int(1.4 * SR)); put(out, thump(1.0, 55, 1.4), 0); put(out, lp(noise(0.3), 600) * np.exp(-tt(0.3) * 14) * 0.6, 0); return lp(out, 700)
+    def run(t0, t1, dt=0.16, g=0.3, pan=0.0):
+        t = t0
+        while t < t1: fx(step(0.8), t, g, pan + np.sin(t * 3) * 0.2); t += dt
+    def ticks(t0, t1, dt0, dt1, g=0.16):
+        t = t0; hi = True
+        while t < t1: fx(tock(hi), t, g, -0.2); hi = not hi; t += float(np.interp(t, [t0, t1], [dt0, dt1]))
+    src = open(os.path.join(ROOT, f'js/{EP}.js')).read()
+    for a in [float(x) for x in _re.search(r'const CLUES = \[([^\]]*)\]', src).group(1).split(',')]: fx(okding(), a, 0.4, 0.35)
+    if EP == 'fz1':
+        fx(sparkle(6, 84), 0.3, 0.25); fx(bass_hit() * 0.35, 5.6, 0.35)                   # "il mio gatto"
+        fx(swish(0.4), 30.6, 0.2); ticks(35.6, 41.2, 0.75, 0.75, 0.1)                  # la torre ferma alle 11:59: tic che non c'è
+        fx(dong(196), 46.6, 0.75); fx(dong(196), 48.05, 0.5)                            # l'orologio riparte
+        ticks(48.9, 56.2, 0.6, 0.5, 0.12)
+        run(51.6, 54.6, 0.14, 0.22, 0.2); fx(pop(500), 51.75, 0.2)                      # Fuffi salta giù dalla finestra
+        fx(creak(0.8), 56.4, 0.35, 0.2)                                                 # porticina aperta
+        fx(sparkle(8, 80), 62.4, 0.25); fx(sparkle(8, 84), 69.4, 0.2); fx(sparkle(8, 76), 71.6, 0.2)
+        fx(creak(0.5), 76.6, 0.25, 0.3); fx(shutter(), 77.93, 0.75, 0.3); fx(sparkle(12, 90), 78.0, 0.3)
+        fx(bass_hit() * 0.6, 84.03, 0.6)                                                # 1975
+    elif EP == 'fz2':
+        fx(sparkle(10, 84), 0.4, 0.3); fx(car(1.8), 1.6, 0.45, -0.5); fx(horn(), 2.5, 0.3, -0.3); fx(car(1.6), 4.4, 0.45, 0.5)
+        fx(bass_hit() * 0.35, 10.9, 0.3)                                                # nessuna rete
+        fx(bass_hit() * 0.5, 23.9, 0.45)                                                # "nonno?!"
+        fx(pop(600), 33.4, 0.2); fx(purr(1.4), 41.0, 0.35); fx(yawn(), 44.2, 0.6)       # Fuffi sbadiglia
+        fx(pop(900), 46.1, 0.25); run(46.3, 47.3, 0.12, 0.18, 0.3)                      # il custode arriva di corsa
+        fx(bass_hit() * 0.35, 59.5, 0.35); fx(slam(), 62.3, 0.6)                        # la porta si chiude per sempre
+        fx(sparkle(12, 86), 67.4, 0.35); fx(sparkle(8, 92), 70.4, 0.25)                # il Cuore brilla
+        fx(bass_hit() * 0.5, 74.44, 0.45)                                               # SPARIRÀ
+        run(77.0, 80.6, 0.15, 0.3, -0.2); fx(whoosh(0.5), 78.2, 0.3)                    # Bruno scappa
+        ticks(80.6, 84.9, 0.5, 0.25, 0.14)
+        fx(bass_hit() * 0.7, 85.63, 0.6)                                                # MIO NONNO
+    elif EP == 'fz3':
+        fx(bass_hit() * 0.4, 4.06, 0.35); run(5.9, 8.5, 0.18, 0.2)
+        ticks(10.5, 13.8, 0.12, 0.06, 0.1)                                              # il tempo vola
+        fx(swish(0.5), 16.3, 0.35, 0.4); fx(pop(700), 16.45, 0.2, 0.4)                  # cespuglio · miagolio
+        fx(purr(2.4), 29.3, 0.4)
+        fx(sparkle(6, 88), 33.6, 0.2); fx(pop(900), 43.05, 0.3); fx(sparkle(5, 92), 43.1, 0.2)   # lampadina
+        for i in range(6): fx(step(0.6), 44.6 + i * 0.6, 0.15, -0.5 + i * 0.2)        # Fuffi corre lungo gli anni
+        fx(sparkle(14, 84), 55.8, 0.3); fx(swish(1.2), 56.6, 0.3)                       # la mano diventa trasparente
+        fx(pop(500), 58.95, 0.25); fx(bass_hit() * 0.5, 64.18, 0.45)                    # SPARIRAI
+        run(69.3, 72.0, 0.14, 0.28); ticks(72.2, 78.85, 0.5, 0.22, 0.16)
+        fx(bass_hit() * 0.7, 80.85, 0.6)                                                # VUOTO
+    elif EP == 'fz4':
+        ticks(0.2, 5.1, 0.5, 0.5, 0.12); fx(bass_hit() * 0.4, 3.22, 0.35); fx(pop(900), 5.3, 0.3)
+        run(7.4, 10.0, 0.11, 0.12, 0.3); run(13.1, 16.4, 0.13, 0.3); fx(whoosh(0.4), 16.9, 0.3); fx(pop(400), 17.6, 0.25)   # inseguimento
+        run(17.9, 21.4, 0.14, 0.25, -0.2); fx(sparkle(6, 88), 11.6, 0.25)
+        fx(sparkle(10, 80), 24.7, 0.3); fx(bass_hit() * 0.5, 27.58, 0.45)               # FUFFI?!
+        fx(yawn(0.6) * 0.6, 31.3, 0.4); fx(bass_hit() * 0.6, 38.96, 0.5)                # era stato Fuffi
+        fx(clink(), 49.85, 0.45); fx(clink() * 0.6, 50.1, 0.3); fx(sparkle(8, 88), 49.9, 0.25)   # il Cuore cade
+        run(51.5, 55.2, 0.16, 0.3); ticks(55.3, 64.2, 0.5, 0.3, 0.18)
+        fx(click(), 65.8, 0.5); fx(sparkle(12, 86), 65.85, 0.35)                        # il Cuore entra
+        for i in range(11): fx(dong(196), 66.85 + i * 0.33, 0.35 + i * 0.02)          # rintocchi
+        fx(dong(147), 71.47, 0.8); fx(whoosh(1.4), 72.4, 0.35); fx(sparkle(16, 90), 73.0, 0.4)   # 12° rintocco · luce
+        fx(sparkle(14, 94), 74.9, 0.35)
+        fx(thump(1.4, 45, 1.0), 77.6, 0.35)                                             # buio
+    elif EP == 'fz5':
+        fx(sparkle(5, 84), 0.4, 0.15); fx(pop(400), 8.74, 0.2); fx(bass_hit() * 0.3, 8.74, 0.25)
+        ticks(15.3, 19.1, 0.5, 0.5, 0.14); run(19.3, 21.3, 0.13, 0.25)
+        fx(sparkle(12, 86), 29.6, 0.35); fx(bass_hit() * 0.45, 29.68, 0.4)              # la foto è cambiata
+        fx(sparkle(8, 90), 33.7, 0.25); run(51.9, 53.5, 0.18, 0.18)
+        fx(dong(220), 53.76, 0.45); fx(dong(208), 54.8, 0.5); fx(dong(196), 55.7, 0.6)
+        for i in range(11): fx(dong(196), 56.0 + i * 0.4, 0.3)                          # dodici rintocchi
+        fx(dong(147), 60.3, 0.7); fx(creak(1.0), 62.3, 0.4); fx(sparkle(10, 84), 62.6, 0.3)
+        fx(pop(800), 65.3, 0.2); fx(sparkle(6, 92), 66.9, 0.2); fx(sparkle(6, 88), 68.9, 0.2)
+        fx(whoosh(0.4), 71.7, 0.3); fx(purr(3.0), 72.4, 0.45)
+        fx(creak(0.5), 76.7, 0.25, 0.3); fx(shutter(), 78.46, 0.75, 0.3); fx(sparkle(12, 90), 78.5, 0.3)
+        fx(bass_hit() * 0.7, 83.38, 0.6)                                                # 2075
 elif EP == 'p2a':
     fx(sparkle(8, 86), 0.9, 0.35); fx(flame(), 1.0, 0.3)                          # "la luce"
     fx(swish(0.4), 2.3, 0.3, 0.3); fx(bass_hit() * 0.6, 7.6, 0.6)                 # "segreto"

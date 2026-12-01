@@ -47,6 +47,14 @@ Tutto è disegnato via codice (Canvas 2D), frame per frame, con rendering determ
 | `sigilli-di-tempesta-verticale.mp4` | **Sigilli di Tempesta 1:30 con scelta A/B in verticale 9:16, stile "3D morbido"** (volumi sfumati, luce dell'ora dorata, bloom; reinquadrato per inquadratura, A/B impilati) |
 | `sigilli-di-tempesta-verticale-copertina.png` | Copertina 9:16 della versione verticale |
 | `17-sigilli-di-tempesta-verticale.md` | Stile morbido, reinquadratura, scelta impilata e testi di pubblicazione |
+| `sigilli-di-tempesta-parte2-A.mp4` | **Sigilli di Tempesta · Parte 2A "Il frammento"** (seguito della scelta A: un frammento della Regina resta dentro Leo), 16:9 anime, 1:32, con nuova scelta A/B |
+| `sigilli-di-tempesta-parte2-A-verticale.mp4` | Parte 2A in verticale 9:16, stile "3D morbido" |
+| `sigilli-di-tempesta-parte2-A-copertina.png` · `-verticale-copertina.png` | Copertine 16:9 e 9:16 della Parte 2A |
+| `18-sigilli-di-tempesta-parte2-A.md` | Copione, nuova scelta A/B e testi di pubblicazione della Parte 2A |
+| `sigilli-di-tempesta-parte2-B.mp4` | **Sigilli di Tempesta · Parte 2B "Insieme"** (seguito della scelta B: in tre spezzano il Sigillo nero, poi il sorteggio truccato), 16:9 anime, 1:32, con nuova scelta A/B |
+| `sigilli-di-tempesta-parte2-B-verticale.mp4` | Parte 2B in verticale 9:16, stile "3D morbido" |
+| `sigilli-di-tempesta-parte2-B-copertina.png` · `-verticale-copertina.png` | Copertine 16:9 e 9:16 della Parte 2B |
+| `19-sigilli-di-tempesta-parte2-B.md` | Copione, nuova scelta A/B e testi di pubblicazione della Parte 2B |
 
 ## Struttura
 - `stage.html` — pagina di rendering (`?m=video`, `?m=sheet`, `?m=thumb`, `&play=1` per l'anteprima live).
@@ -117,6 +125,9 @@ M=sigilli FPS=24 node render.mjs video /tmp/fS   # Sigilli di Tempesta (1920×10
 python vo_fx.py sigillib && python asr_p2.py sigillib && python build_p2.py sigillib && python audio_p2.py sigillib
 M=sigillib FPS=24 node render.mjs video /tmp/fB   # Sigilli di Tempesta 1:30 con scelta A/B · copertina: M=thumb_sigillib node render.mjs thumb out.png
 M=sigillib_v FPS=24 node render.mjs video /tmp/fV   # stessa versione in verticale 9:16, stile "3D morbido" (stesso audio) · copertina: M=thumb_sigillib_v node render.mjs thumb out.png
+python vo_fx.py sig2a && python asr_p2.py sig2a && python build_p2.py sig2a && python audio_p2.py sig2a   # Parte 2A (idem con sig2b per la Parte 2B)
+M=sigilli2a FPS=24 node render.mjs video /tmp/f2a    # Parte 2A 16:9 · verticale: M=sigilli2a_v · copertine: M=thumb_sigilli2a / thumb_sigilli2a_v
+M=sigilli2b FPS=24 node render.mjs video /tmp/f2b    # Parte 2B 16:9 · verticale: M=sigilli2b_v · copertine: M=thumb_sigilli2b / thumb_sigilli2b_v
 ```
 Anteprima live: `stage.html?m=g2a&play=1` e `stage.html?m=g2b&play=1`.
 

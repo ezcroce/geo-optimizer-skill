@@ -27,6 +27,21 @@ FX = {
         'orfeo_p': 'lowshelf=g=2:f=180,aecho=0.85:0.8:50:0.12,acompressor=threshold=-20dB:ratio=2.5:attack=5:release=80,volume=2dB',
         'leo_ab': 'atempo=1.06,acompressor=threshold=-18dB:ratio=2.5:attack=5:release=80',
     },
+    'sig2a': {         # Sigilli di Tempesta parte 2 (scelta A): stesse voci ed effetti del pilota
+        'leo': 'atempo=1.04,acompressor=threshold=-18dB:ratio=2.5:attack=5:release=80',
+        'selene': 'acompressor=threshold=-18dB:ratio=2.5:attack=5:release=80',
+        'dorian': 'atempo=0.97,lowshelf=g=2:f=160',
+        'malvia': 'lowshelf=g=3:f=170,aecho=0.8:0.7:110|240:0.28|0.16,volume=1.15',
+        'orfeo': 'lowshelf=g=2:f=180,aecho=0.85:0.8:50:0.12,acompressor=threshold=-20dB:ratio=2.5:attack=5:release=80,volume=2dB',
+    },
+    'sig2b': {         # Sigilli di Tempesta parte 2 (scelta B): stesse voci ed effetti del pilota
+        'leo': 'atempo=1.04,acompressor=threshold=-18dB:ratio=2.5:attack=5:release=80',
+        'selene': 'acompressor=threshold=-18dB:ratio=2.5:attack=5:release=80',
+        'dorian': 'atempo=0.97,lowshelf=g=2:f=160',
+        'malvia': 'lowshelf=g=3:f=170,aecho=0.8:0.7:110|240:0.28|0.16,volume=1.15',
+        'orfeo': 'lowshelf=g=2:f=180,aecho=0.85:0.8:50:0.12,acompressor=threshold=-20dB:ratio=2.5:attack=5:release=80,volume=2dB',
+        'giudice': 'aecho=0.85:0.9:70:0.15,acompressor=threshold=-24dB:ratio=3:attack=5:release=80,volume=15dB',
+    },
     'cromia': {
         'narr': 'atempo=1.1,acompressor=threshold=-18dB:ratio=3:attack=5:release=80,volume=1.1',
         'leo': 'acompressor=threshold=-18dB:ratio=2.5:attack=5:release=80',

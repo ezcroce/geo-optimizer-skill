@@ -176,9 +176,46 @@ EPS = {
               (68.45, 75.7, ['Dm', 'Bb', 'Gm', 'A', 'Dm'], dict(kind='anime', mode='build', vol=0.65, cres=[0.8, 1.4]))],
     chimes=[], whoosh=[24.1, 36.5], swish_tr=[4.1, 15.1, 19.6, 22.4, 27.1, 28.7, 33.3, 39.9, 41.3, 44.4, 57.5, 60.3, 61.5, 70.6, 73.3],
     choice=dict(split=76.7, ab=81.08, comments=86.56, final=88.6)),
+  # Sigilli di Tempesta · Parte 2 (scelta A: il frammento · scelta B: insieme)
+  'sig2a': dict(DUR=92.5, S=(75.7, 76.7), urg=71.6, final=91.7,
+    sections=[(0, 5.6, ['Dm', 'Em7b5', 'Bb', 'A'], dict(kind='anime', mode='mystery', vol=0.9)),
+              (5.6, 8.0, ['Dm', 'Bb', 'F'], dict(kind='anime', mode='epic', vol=1.1)),
+              (8.0, 11.0, ['Gm', 'A', 'Dm'], dict(kind='anime', mode='build', vol=0.9, cres=[0.9, 1.4])),
+              (11.0, 14.5, ['F', 'C', 'Dm', 'Bb'], dict(kind='anime', mode='epic', vol=0.85)),
+              (14.5, 21.8, ['Dm', 'Em7b5', 'Bb', 'A'], dict(kind='anime', mode='mystery', vol=0.8)),
+              (21.8, 28.6, ['Dm', 'Bb', 'F', 'C'], dict(kind='anime', mode='calm', vol=0.7)),
+              (28.6, 36.2, ['Dm', 'Em7b5', 'Bb', 'A'], dict(kind='anime', mode='mystery', vol=0.9)),
+              (36.2, 43.6, ['Dm', 'Em7b5', 'Bb', 'A'], dict(kind='anime', mode='mystery', vol=1.0)),
+              (43.6, 52.2, ['Dm', 'Bb', 'F', 'C', 'Dm', 'Bb'], dict(kind='piano', vol=0.85)),
+              (52.2, 57.6, ['F', 'C', 'Dm', 'Bb'], dict(kind='fairy', mode='magic', vol=0.6)),
+              (57.6, 65.0, ['Dm', 'Em7b5', 'Bb', 'A'], dict(kind='anime', mode='mystery', vol=1.0)),
+              (65.0, 71.6, ['Dm', 'Bb', 'Gm', 'A'], dict(kind='anime', mode='build', vol=1.0, cres=[0.9, 1.4])),
+              (71.6, 75.7, ['Dm', 'Bb', 'Gm', 'A'], dict(kind='anime', mode='build', vol=0.65, cres=[0.8, 1.4]))],
+    chimes=[], whoosh=[36.2, 65.0], swish_tr=[5.6, 8.0, 11.0, 14.5, 18.0, 21.8, 24.6, 28.6, 32.4, 38.4, 48.2, 52.2, 57.6, 61.2, 68.4, 71.6],
+    choice=dict(split=76.7, ab=82.82, comments=89.6, final=91.7)),
+  'sig2b': dict(DUR=92.5, S=(75.7, 76.7), urg=72.4, final=90.3,
+    sections=[(0, 4.4, ['Dm', 'Bb', 'F', 'C'], dict(kind='anime', mode='build', vol=0.8)),
+              (4.4, 7.6, ['F', 'C'], dict(kind='fairy', mode='magic', vol=0.7)),
+              (7.6, 11.2, ['Dm', 'Bb', 'Gm', 'A'], dict(kind='anime', mode='build', vol=0.9, cres=[0.9, 1.5])),
+              (11.2, 13.6, ['Dm', 'A'], dict(kind='anime', mode='epic', vol=1.0)),
+              (13.6, 19.6, ['Dm', 'Em7b5', 'Bb', 'A'], dict(kind='anime', mode='mystery', vol=0.9)),
+              (19.6, 22.6, ['Gm', 'A'], dict(kind='anime', mode='build', vol=1.0, cres=[1.0, 1.5])),
+              (22.6, 25.0, ['Dm', 'Bb', 'F'], dict(kind='anime', mode='epic', vol=1.1)),
+              (25.0, 28.0, ['F', 'C', 'Bb', 'C'], dict(kind='anime', mode='epic', vol=0.8)),
+              (28.0, 34.6, ['F', 'C', 'Dm', 'Bb'], dict(kind='anime', mode='calm', vol=0.7)),
+              (34.6, 42.4, ['F', 'C', 'Dm', 'Bb', 'F', 'C', 'Bb', 'C'], dict(kind='piano', vol=0.9)),
+              (42.4, 50.4, ['Dm', 'Em7b5', 'Bb', 'A'], dict(kind='anime', mode='mystery', vol=1.0)),
+              (50.4, 53.6, ['F', 'C', 'Dm', 'Bb'], dict(kind='anime', mode='epic', vol=0.9)),
+              (53.6, 59.4, ['Dm', 'Bb', 'Gm', 'A'], dict(kind='anime', mode='build', vol=0.85)),
+              (59.4, 65.4, ['Dm', 'Bb', 'Gm', 'A'], dict(kind='anime', mode='build', vol=0.8, cres=[0.8, 1.3])),
+              (65.4, 72.4, ['Dm', 'Em7b5', 'Bb', 'A'], dict(kind='anime', mode='mystery', vol=0.9)),
+              (72.4, 75.7, ['Dm', 'Bb', 'Gm', 'A'], dict(kind='anime', mode='build', vol=0.65, cres=[0.8, 1.4]))],
+    chimes=[], whoosh=[19.6, 42.4], swish_tr=[4.4, 7.6, 13.6, 16.3, 25.0, 28.0, 32.2, 34.6, 38.6, 44.8, 53.6, 56.4, 59.4, 65.4, 68.6, 72.4],
+    choice=dict(split=76.7, ab=81.84, comments=88.2, final=90.3)),
 }
 C = EPS[EP]; DUR = C['DUR']; N = int(SR * DUR); S0, S1 = C['S']
-rng = np.random.default_rng({'p2a': 11, 'g2a': 31, 'g2b': 37, 'chiave': 41, 'like': 53, 'likea': 59, 'cromia': 61, 'sigilli': 67, 'sigillib': 71}.get(EP, 23))
+SIGEPS = ('sigilli', 'sigillib', 'sig2a', 'sig2b')
+rng = np.random.default_rng({'p2a': 11, 'g2a': 31, 'g2b': 37, 'chiave': 41, 'like': 53, 'likea': 59, 'cromia': 61, 'sigilli': 67, 'sigillib': 71, 'sig2a': 73, 'sig2b': 79}.get(EP, 23))
 L = np.zeros(N); R = np.zeros(N); FX_L = np.zeros(N); FX_R = np.zeros(N)
 
 def tt(d): return np.arange(int(d * SR)) / SR
@@ -403,7 +440,7 @@ def piano_section(t0, t1, prog, vol=1.0, **_):
             if t + i * PBEAT < t1: put2(L, R, piano(mtof(tones[j] + 12), 2.2, 0.9 if i == 0 else 0.7), t + i * PBEAT, 0.3 * vol, 0.25)
         t += bar; k += 1
 def section(t0, t1, prog, **o):
-    if EP in ('sigilli', 'sigillib'):
+    if EP in SIGEPS:
         kd = o.get('kind', 'anime')
         if kd == 'piano': return piano_section(t0, t1, prog, **o)
         if kd == 'fairy': return fairy_section(t0, t1, prog, **o)
@@ -850,7 +887,7 @@ elif EP == 'cromia':
     # 3%
     fx(hum(1.8, 233), 76.4, 0.5); fx(bass_hit() * 0.6, 76.45, 0.5); fx(hum(1.6, 247), 78.2, 0.4); fx(sparkle(6, 92), 78.4, 0.3)
 
-elif EP in ('sigilli', 'sigillib'):
+elif EP in SIGEPS:
     if EP == 'sigillib':     # stessi effetti dell'episodio lungo, spostati sul nuovo montaggio (quelli fuori dai pezzi tenuti si scartano)
         REMAP = [(1.8, 5.9), (13.0, 16.4), (20.7, 28.3), (38.3, 42.8), (44.0, 45.4), (46.0, 47.4), (49.2, 50.9), (55.0, 56.6), (58.2, 59.8), (60.8, 62.2), (63.2, 67.8),
                  (68.2, 71.4), (72.2, 75.6), (76.6, 78.0), (80.3, 83.4), (84.2, 88.4), (91.0, 99.9), (100.4, 101.6), (108.0, 109.6), (110.4, 111.6), (113.0, 119.95)]
@@ -877,59 +914,106 @@ elif EP in ('sigilli', 'sigillib'):
     def hoot(): t = tt(0.5); return np.sin(2 * np.pi * np.cumsum(520 + 60 * np.sin(np.pi * t / 0.5)) / SR) * np.sin(np.pi * t / 0.5) ** 1.5 * 0.3
     def snore(d=1.6): t = tt(d); return lp(noise(d), 500) * np.sin(np.pi * t / d) ** 2 * 0.5
     def beep(f=1200): d = 0.12; t = tt(d); return np.sin(2 * np.pi * f * t) * np.exp(-t * 20) * 0.35
-    SIG_T = [4.5, 4.9, 5.3, 7.55, 20.9, 70.4, 72.5, 76.8, 90.6, 94.3, 147.8, 166.0]
-    for a in SIG_T:                          # ogni Sigillo che si disegna: penna + luccichio quando si accende
-        d = {20.9: 1.4, 94.3: 2.0, 166.0: 4.0, 147.8: 1.0}.get(a, 1.0)
-        fx(pen(d), a, 0.55 if a not in (94.3, 166.0) else 0.65, 0.2); fx(sparkle(8, 86), a + d, 0.3)
-    # scena 1: folla dell'arena
-    fx(crowd(54.0, 0, 0.5), 0.0, 0.6); fx(rise(1.0, 300, 1200), 8.0, 0.4); fx(thump(0.5, 80, 1.0), 8.55, 0.5)
-    fx(hoot(), 15.6, 0.4, 0.3); fx(clink(), 16.5, 0.4)
-    # scena 2: il test
-    fx(rise(1.8, 300, 2200), 20.9, 0.5); fx(boom(), 22.75, 0.9); fx(crackle(1.2), 22.8, 0.5)
-    for i in range(3): fx(whoosh(0.5), 22.9 + i * 0.15, 0.4, -0.5 + i * 0.5)
-    fx(crowd(2.6, 1.0, 1.6), 23.0, 0.8); fx(crowd(1.6, 1.0, 1.0), 28.1, 0.5); fx(zapS(0.3) * 0.4, 33.0, 0.3, 0.3)
-    # scena 3: rivali
-    fx(zapS(1.2), 46.05, 0.6); fx(crackle(2.0), 46.1, 0.5); fx(snore(1.4), 48.7, 0.35, -0.4); fx(snore(1.4), 50.8, 0.3, -0.4); fx(hiss(0.8), 52.6, 0.25)
-    # scena 4: la Regina
-    fx(lowthunder(4.0), 54.4, 0.9); fx(lowthunder(4.0), 57.0, 0.9); fx(thunder(3.0), 58.8, 0.7); fx(zapS(0.8), 59.0, 0.4, -0.4); fx(zapS(0.8), 59.4, 0.4, 0.4)
-    for i in range(9): fx(splat(), 60.7 + i * 0.25, 0.4, np.sin(i * 1.7) * 0.6)
-    fx(crowd(8.0, 0, 1.2), 60.0, 0.5); fx(lowthunder(4.0), 63.3, 0.9); fx(rise(1.0, 300, 1500), 70.4, 0.4); fx(swish(1.0), 71.4, 0.4)
-    # scena 5: Selene in pericolo
-    fx(whoosh(0.6), 72.1, 0.5); fx(zapS(0.5), 73.25, 0.6)
-    for a in (74.45, 74.75, 75.05, 75.35): fx(thunder(1.2), a, 0.55, (a - 74.9) * 2); fx(zapS(0.5), a, 0.5); fx(splat(), a + 0.05, 0.4)
-    for i in range(4): fx(beep(1400 if i % 2 else 1100), 77.0 + i * 0.22, 0.4)
-    fx(thump(0.5, 70, 1.0), 79.0, 0.6); fx(rise(2.0, 200, 900), 83.5, 0.4); fx(whoosh(0.6), 85.8, 0.6)
-    for i in range(4): fx(step(1.0), 85.85 + i * 0.13, 0.5)
-    # scena 6: il Sigillo Vuoto
-    fx(lowthunder(3.0), 90.1, 0.8); fx(crackle(1.5), 90.6, 0.4); fx(rise(1.0, 400, 3000), 92.4, 0.5); fx(bell(mtof(93), 2.0), 93.0, 0.4)
-    fx(thunder(2.0), 97.3, 0.7); fx(zapS(1.0), 97.3, 0.6); fx(rise(1.3, 300, 1800), 97.7, 0.5)
-    fx(boom(), 99.0, 1.0); fx(zapS(1.6), 99.0, 0.8); fx(thunder(3.0), 99.1, 0.7); fx(whoosh(1.2), 100.4, 0.6); fx(crackle(1.6), 100.5, 0.4)
-    # scena 7: contrattacco
-    fx(boom(), 108.3, 1.0); fx(thunder(3.0), 108.35, 0.7); fx(swish(2.0), 110.3, 0.5); fx(lowthunder(3.0), 110.5, 0.6)
-    fx(bell(mtof(74), 2.0), 113.3, 0.3); fx(bell(mtof(73), 2.0), 113.8, 0.25); fx(lowthunder(3.5), 118.6, 0.6); fx(swish(2.0), 120.4, 0.45)
-    fx(thump(0.6, 60, 1.0), 125.85, 0.6); fx(hoot(), 125.5, 0.4, 0.3)
-    # scena 8: dopo la tempesta (solo un po' di vento)
-    fx(lp(noise(16.0), 300) * np.sin(np.pi * tt(16.0) / 16.0) * 0.3, 127.0, 0.5); fx(flap(), 135.3, 0.4); fx(flap(), 135.5, 0.4); fx(hoot(), 136.1, 0.35, 0.2)
-    # scena 9: la torre della Regina
-    fx(lowthunder(4.0), 144.2, 0.8); fx(thunder(2.5), 146.4, 0.4, -0.4); fx(lowthunder(3.5), 152.8, 0.6); fx(lowthunder(3.5), 157.0, 0.6)
-    fx(splat(), 160.05, 0.5); fx(sparkle(10, 90), 160.05, 0.3); fx(bass_hit() * 0.8, 160.7, 0.8)
-    # scena 10: titolo
-    for a in (162.0, 164.4, 167.4, 176.6): fx(thunder(2.5), a, 0.45, np.sin(a) * 0.5)
-    fx(thunder(2.5), 172.3, 0.2, 0.5)
-    fx(boom() * 0.7, 170.0, 0.8); fx(sparkle(14, 86), 170.05, 0.45); fx(bell(mtof(86), 2.4), 176.2, 0.3)
-    if EP == 'sigillib':
-        fx = _fx0
-        fx(crowd(24.0, 0, 0.5), 0.0, 0.6)                                   # folla dell'arena (il pezzo lungo inizia prima del primo taglio)
-        # il Sigillo nero resta aperto e risucchia l'arena
-        fx(lowthunder(4.0), 68.5, 0.9); fx(thunder(2.5), 68.6, 0.5); fx(rise(3.0, 120, 600) * 0.8, 68.6, 0.5)
-        d = 7.2; t = tt(d); fx(lp(noise(d), 380) * (0.5 + 0.5 * np.sin(2 * np.pi * 0.7 * t) ** 2) * np.clip(t / 1.0, 0, 1) * np.clip((d - t) / 0.3, 0, 1) * 1.6, 68.5, 0.3)
-        for a in (69.2, 69.9, 71.0, 72.3): fx(zapS(0.5), a, 0.2, np.sin(a * 3) * 0.6)
-        fx(lowthunder(3.0), 71.6, 0.35); fx(thump(0.5, 60, 1.0), 73.3, 0.5)
-        for i in range(5): fx(beep(900 if i % 2 else 760), 73.5 + i * 0.42, 0.35)    # l'inchiostro sta finendo
-        # la scelta
-        fx(bass_hit() * 0.7, 76.72, 0.6); fx(lowthunder(2.5) * 0.6, 76.9, 0.4, -0.5); fx(bell(mtof(62), 2.0), 76.9, 0.35, -0.5)
-        fx(zapS(0.6), 81.08, 0.45, 0.5); fx(bell(mtof(81), 2.0), 81.1, 0.35, 0.5); fx(sparkle(10, 88), 81.15, 0.3, 0.5)
-        fx(pop(800), 86.6, 0.4, -0.3); fx(pop(950), 86.95, 0.4, 0.3)
+    def hum(d=2.0, f=220): t = tt(d); return (np.sin(2 * np.pi * f * t) + 0.5 * np.sin(2 * np.pi * f * 2.01 * t)) * (0.6 + 0.4 * np.sin(2 * np.pi * 7 * t)) * np.sin(np.pi * t / d) * 0.3
+    def wind(d, g=0.3): t = tt(d); return lp(noise(d), 300) * np.sin(np.pi * t / d) * g
+    def whisper(d=2.4): t = tt(d); return bp(noise(d), 1200, 5000) * (0.5 + 0.5 * np.sin(2 * np.pi * 5.3 * t) * np.sin(2 * np.pi * 0.9 * t)) * np.sin(np.pi * t / d) * 0.35
+    if EP == 'sig2a':
+        fx(lowthunder(3.0), 0.2, 0.7); fx(rise(2.4, 200, 900), 1.0, 0.45); fx(crackle(4.0), 0.6, 0.35); fx(zapS(1.0), 0.5, 0.35, 0.4)
+        fx(boom(), 5.65, 1.0); fx(zapS(1.6), 5.65, 0.8); fx(thunder(3.0), 5.7, 0.7)                     # il fulmine torna nel portale
+        fx(lowthunder(3.0), 8.2, 0.8); fx(whoosh(1.4), 8.6, 0.5); fx(boom() * 0.6, 9.9, 0.7); fx(sparkle(14, 86), 10.1, 0.4)
+        fx(crowd(3.6, 0, 1.6), 11.0, 0.8); fx(crowd(1.4, 1.0, 1.0), 12.4, 0.4)
+        fx(hiss(1.2), 15.0, 0.35); fx(crackle(2.0), 15.2, 0.25); fx(bass_hit() * 0.5, 16.6, 0.5)
+        fx(bass_hit() * 0.8, 18.6, 0.7); fx(lowthunder(2.5) * 0.6, 18.6, 0.5); fx(hum(2.0, 147), 18.7, 0.3)
+        fx(wind(7.0, 0.25), 21.8, 0.4); fx(crackle(0.9), 26.6, 0.3)
+        fx(pen(1.0), 28.8, 0.55, 0.2); fx(sparkle(8, 86), 29.8, 0.3)
+        fx(lowthunder(3.0), 32.6, 0.5); fx(hiss(2.0), 33.4, 0.3); fx(crackle(2.4), 33.5, 0.3)
+        fx(lowthunder(4.0), 36.2, 0.8); fx(thunder(2.5), 37.4, 0.35, -0.4)
+        fx(pen(1.0), 38.6, 0.5, 0.3); fx(sparkle(8, 84), 39.6, 0.3)
+        fx(wind(8.6, 0.3), 43.6, 0.45); fx(hoot(), 45.2, 0.35, 0.3); fx(hum(2.4, 147), 46.0, 0.2)
+        fx(pen(1.2), 49.4, 0.5, 0.2); fx(crackle(1.2), 50.3, 0.4); fx(bass_hit() * 0.5, 50.4, 0.45)
+        fx(pen(1.0), 54.4, 0.45, 0.4); fx(sparkle(8, 88), 55.4, 0.3)
+        fx(lowthunder(3.5), 57.8, 0.7); fx(rise(1.8, 150, 700), 57.9, 0.4); fx(whisper(3.0), 58.2, 0.6, -0.3); fx(whisper(2.6), 59.0, 0.5, 0.3)
+        fx(lowthunder(3.5), 61.2, 0.7); fx(whisper(3.4), 61.6, 0.4)
+        fx(zapS(0.6), 65.4, 0.4); fx(pen(1.0), 65.6, 0.55, -0.3); fx(sparkle(10, 86), 66.6, 0.35); fx(hum(3.0, 196), 66.7, 0.3)
+        fx(lowthunder(3.0), 71.6, 0.6); fx(crackle(3.5), 71.8, 0.35); fx(whisper(3.0), 72.2, 0.35, -0.5)
+        fx(bass_hit() * 0.7, 76.72, 0.6); fx(lowthunder(2.5) * 0.6, 76.9, 0.4, -0.5); fx(bell(mtof(62), 2.0), 77.0, 0.35, -0.5)
+        fx(bell(mtof(81), 2.0), 82.85, 0.35, 0.5); fx(sparkle(10, 88), 82.9, 0.3, 0.5)
+        fx(pop(800), 89.65, 0.4, -0.3); fx(pop(950), 90.0, 0.4, 0.3)
+    elif EP == 'sig2b':
+        fx(crowd(2.0, 0, 0.6), 0.0, 0.3); fx(lowthunder(3.0), 0.3, 0.5); fx(pen(2.4), 1.2, 0.55, 0.0); fx(sparkle(8, 86), 3.6, 0.3)
+        fx(clink(), 5.6, 0.5); fx(pen(1.2), 5.6, 0.5); fx(sparkle(10, 88), 6.8, 0.35); fx(zapS(0.5) * 0.4, 7.0, 0.3)
+        fx(pop(700), 8.9, 0.35, -0.3); fx(pop(820), 9.5, 0.35, -0.1); fx(bass_hit() * 0.6, 10.2, 0.5); fx(zapS(0.8), 10.2, 0.3)
+        fx(boom(), 11.25, 1.0); fx(zapS(1.6), 11.25, 0.8); fx(thunder(3.0), 11.3, 0.7)
+        fx(crackle(1.6), 13.7, 0.5); fx(boom() * 0.6, 13.7, 0.7); fx(lowthunder(3.0), 15.0, 0.6); fx(hiss(1.2), 15.4, 0.3)
+        fx(wind(3.0, 0.5), 19.6, 0.6); fx(pen(1.0), 20.2, 0.5, 0.3); fx(sparkle(8, 88), 21.2, 0.3)
+        fx(rise(0.5, 400, 2000), 22.7, 0.5); fx(boom(), 23.2, 1.0); fx(zapS(1.6), 23.2, 0.8); fx(thunder(3.0), 23.25, 0.8)
+        fx(boom() * 0.8, 25.0, 0.8); fx(crackle(2.0), 25.05, 0.4); fx(sparkle(16, 90), 25.1, 0.4); fx(whoosh(1.4), 25.4, 0.4)
+        fx(wind(6.0, 0.25), 28.0, 0.35); fx(pop(600), 33.0, 0.35); fx(flap(), 33.1, 0.35); fx(flap(), 33.3, 0.35); fx(hoot(), 33.6, 0.3, 0.3)
+        fx(sparkle(10, 86), 41.0, 0.4); fx(pop(900), 41.05, 0.35)
+        fx(lowthunder(4.0), 42.4, 0.8); fx(thunder(2.5), 43.6, 0.35, -0.4); fx(pen(1.0), 45.0, 0.5, 0.3); fx(sparkle(8, 84), 46.0, 0.3)
+        fx(zapS(0.6) * 0.5, 48.6, 0.4); fx(splat(), 48.65, 0.5); fx(bass_hit() * 0.6, 49.0, 0.5)
+        fx(crowd(22.0, 0, 1.0), 50.4, 0.55); fx(bell(mtof(74), 1.6), 50.7, 0.3); fx(bell(mtof(78), 1.6), 51.0, 0.3); fx(bell(mtof(81), 2.0), 51.3, 0.3)
+        fx(thump(0.5, 80, 1.0), 53.65, 0.5); fx(bell(mtof(86), 2.0), 57.0, 0.35); fx(pop(700), 57.05, 0.35); fx(crowd(2.0, 1.0, 1.2), 57.6, 0.5)
+        fx(crackle(2.4), 63.0, 0.35); fx(snore(1.4), 65.6, 0.3, -0.3)
+        fx(hiss(1.0), 69.4, 0.35); fx(bass_hit() * 0.6, 69.5, 0.5); fx(lowthunder(3.0), 70.0, 0.5)
+        fx(crowd(3.3, 0, 0.8), 72.4, 0.4); fx(lowthunder(2.5), 72.6, 0.4)
+        fx(bass_hit() * 0.7, 76.72, 0.6); fx(zapS(0.6), 77.0, 0.45, -0.5); fx(bell(mtof(81), 2.0), 77.0, 0.35, -0.5)
+        fx(lowthunder(2.5) * 0.6, 81.85, 0.4, 0.5); fx(bell(mtof(62), 2.0), 81.9, 0.35, 0.5); fx(sparkle(10, 88), 81.95, 0.3, 0.5)
+        fx(pop(800), 88.25, 0.4, -0.3); fx(pop(950), 88.6, 0.4, 0.3)
+    else:
+        SIG_T = [4.5, 4.9, 5.3, 7.55, 20.9, 70.4, 72.5, 76.8, 90.6, 94.3, 147.8, 166.0]
+        for a in SIG_T:                          # ogni Sigillo che si disegna: penna + luccichio quando si accende
+            d = {20.9: 1.4, 94.3: 2.0, 166.0: 4.0, 147.8: 1.0}.get(a, 1.0)
+            fx(pen(d), a, 0.55 if a not in (94.3, 166.0) else 0.65, 0.2); fx(sparkle(8, 86), a + d, 0.3)
+        # scena 1: folla dell'arena
+        fx(crowd(54.0, 0, 0.5), 0.0, 0.6); fx(rise(1.0, 300, 1200), 8.0, 0.4); fx(thump(0.5, 80, 1.0), 8.55, 0.5)
+        fx(hoot(), 15.6, 0.4, 0.3); fx(clink(), 16.5, 0.4)
+        # scena 2: il test
+        fx(rise(1.8, 300, 2200), 20.9, 0.5); fx(boom(), 22.75, 0.9); fx(crackle(1.2), 22.8, 0.5)
+        for i in range(3): fx(whoosh(0.5), 22.9 + i * 0.15, 0.4, -0.5 + i * 0.5)
+        fx(crowd(2.6, 1.0, 1.6), 23.0, 0.8); fx(crowd(1.6, 1.0, 1.0), 28.1, 0.5); fx(zapS(0.3) * 0.4, 33.0, 0.3, 0.3)
+        # scena 3: rivali
+        fx(zapS(1.2), 46.05, 0.6); fx(crackle(2.0), 46.1, 0.5); fx(snore(1.4), 48.7, 0.35, -0.4); fx(snore(1.4), 50.8, 0.3, -0.4); fx(hiss(0.8), 52.6, 0.25)
+        # scena 4: la Regina
+        fx(lowthunder(4.0), 54.4, 0.9); fx(lowthunder(4.0), 57.0, 0.9); fx(thunder(3.0), 58.8, 0.7); fx(zapS(0.8), 59.0, 0.4, -0.4); fx(zapS(0.8), 59.4, 0.4, 0.4)
+        for i in range(9): fx(splat(), 60.7 + i * 0.25, 0.4, np.sin(i * 1.7) * 0.6)
+        fx(crowd(8.0, 0, 1.2), 60.0, 0.5); fx(lowthunder(4.0), 63.3, 0.9); fx(rise(1.0, 300, 1500), 70.4, 0.4); fx(swish(1.0), 71.4, 0.4)
+        # scena 5: Selene in pericolo
+        fx(whoosh(0.6), 72.1, 0.5); fx(zapS(0.5), 73.25, 0.6)
+        for a in (74.45, 74.75, 75.05, 75.35): fx(thunder(1.2), a, 0.55, (a - 74.9) * 2); fx(zapS(0.5), a, 0.5); fx(splat(), a + 0.05, 0.4)
+        for i in range(4): fx(beep(1400 if i % 2 else 1100), 77.0 + i * 0.22, 0.4)
+        fx(thump(0.5, 70, 1.0), 79.0, 0.6); fx(rise(2.0, 200, 900), 83.5, 0.4); fx(whoosh(0.6), 85.8, 0.6)
+        for i in range(4): fx(step(1.0), 85.85 + i * 0.13, 0.5)
+        # scena 6: il Sigillo Vuoto
+        fx(lowthunder(3.0), 90.1, 0.8); fx(crackle(1.5), 90.6, 0.4); fx(rise(1.0, 400, 3000), 92.4, 0.5); fx(bell(mtof(93), 2.0), 93.0, 0.4)
+        fx(thunder(2.0), 97.3, 0.7); fx(zapS(1.0), 97.3, 0.6); fx(rise(1.3, 300, 1800), 97.7, 0.5)
+        fx(boom(), 99.0, 1.0); fx(zapS(1.6), 99.0, 0.8); fx(thunder(3.0), 99.1, 0.7); fx(whoosh(1.2), 100.4, 0.6); fx(crackle(1.6), 100.5, 0.4)
+        # scena 7: contrattacco
+        fx(boom(), 108.3, 1.0); fx(thunder(3.0), 108.35, 0.7); fx(swish(2.0), 110.3, 0.5); fx(lowthunder(3.0), 110.5, 0.6)
+        fx(bell(mtof(74), 2.0), 113.3, 0.3); fx(bell(mtof(73), 2.0), 113.8, 0.25); fx(lowthunder(3.5), 118.6, 0.6); fx(swish(2.0), 120.4, 0.45)
+        fx(thump(0.6, 60, 1.0), 125.85, 0.6); fx(hoot(), 125.5, 0.4, 0.3)
+        # scena 8: dopo la tempesta (solo un po' di vento)
+        fx(lp(noise(16.0), 300) * np.sin(np.pi * tt(16.0) / 16.0) * 0.3, 127.0, 0.5); fx(flap(), 135.3, 0.4); fx(flap(), 135.5, 0.4); fx(hoot(), 136.1, 0.35, 0.2)
+        # scena 9: la torre della Regina
+        fx(lowthunder(4.0), 144.2, 0.8); fx(thunder(2.5), 146.4, 0.4, -0.4); fx(lowthunder(3.5), 152.8, 0.6); fx(lowthunder(3.5), 157.0, 0.6)
+        fx(splat(), 160.05, 0.5); fx(sparkle(10, 90), 160.05, 0.3); fx(bass_hit() * 0.8, 160.7, 0.8)
+        # scena 10: titolo
+        for a in (162.0, 164.4, 167.4, 176.6): fx(thunder(2.5), a, 0.45, np.sin(a) * 0.5)
+        fx(thunder(2.5), 172.3, 0.2, 0.5)
+        fx(boom() * 0.7, 170.0, 0.8); fx(sparkle(14, 86), 170.05, 0.45); fx(bell(mtof(86), 2.4), 176.2, 0.3)
+        if EP == 'sigillib':
+            fx = _fx0
+            fx(crowd(24.0, 0, 0.5), 0.0, 0.6)                                   # folla dell'arena (il pezzo lungo inizia prima del primo taglio)
+            # il Sigillo nero resta aperto e risucchia l'arena
+            fx(lowthunder(4.0), 68.5, 0.9); fx(thunder(2.5), 68.6, 0.5); fx(rise(3.0, 120, 600) * 0.8, 68.6, 0.5)
+            d = 7.2; t = tt(d); fx(lp(noise(d), 380) * (0.5 + 0.5 * np.sin(2 * np.pi * 0.7 * t) ** 2) * np.clip(t / 1.0, 0, 1) * np.clip((d - t) / 0.3, 0, 1) * 1.6, 68.5, 0.3)
+            for a in (69.2, 69.9, 71.0, 72.3): fx(zapS(0.5), a, 0.2, np.sin(a * 3) * 0.6)
+            fx(lowthunder(3.0), 71.6, 0.35); fx(thump(0.5, 60, 1.0), 73.3, 0.5)
+            for i in range(5): fx(beep(900 if i % 2 else 760), 73.5 + i * 0.42, 0.35)    # l'inchiostro sta finendo
+            # la scelta
+            fx(bass_hit() * 0.7, 76.72, 0.6); fx(lowthunder(2.5) * 0.6, 76.9, 0.4, -0.5); fx(bell(mtof(62), 2.0), 76.9, 0.35, -0.5)
+            fx(zapS(0.6), 81.08, 0.45, 0.5); fx(bell(mtof(81), 2.0), 81.1, 0.35, 0.5); fx(sparkle(10, 88), 81.15, 0.3, 0.5)
+            fx(pop(800), 86.6, 0.4, -0.3); fx(pop(950), 86.95, 0.4, 0.3)
 
 else:
     fx(sparkle(8, 86), 1.6, 0.35)                                                  # "Nerino"
@@ -962,16 +1046,16 @@ else:
 if EP != 'sigilli':
     i0, i1 = int(S0 * SR), int((S0 + 0.25) * SR)
     for b in (FX_L, FX_R): b[i0:i1] *= np.linspace(1, 0, i1 - i0); b[i1:int(S1 * SR)] = 0
-if EP in ('like', 'likea', 'sigillib'):                         # anche i tamburi aggiunti dopo si fermano col silenzio
+if EP in ('like', 'likea', 'sigillib', 'sig2a', 'sig2b'):                         # anche i tamburi aggiunti dopo si fermano col silenzio
     for b in (L, R): b[i0:i1] *= np.linspace(1, 0, i1 - i0); b[i1:int(S1 * SR)] = 0
 # ------------------------------------------------------------------ VOCE + ducking + mix
 w = wave.open(os.path.join(ROOT, f'audio/{EP}/vo_full.wav')); vo = np.frombuffer(w.readframes(w.getnframes()), np.int16).astype(np.float64) / 32768; vo = np.pad(vo, (0, max(0, N - len(vo))))[:N]
 hop = 441; ev = np.sqrt(np.convolve(vo ** 2, np.ones(hop * 8) / (hop * 8), 'same'))
-duck = 1 - (0.6 if EP not in ('sigilli', 'sigillib') else 0.78) * np.clip(ev / 0.05, 0, 1); duck = np.convolve(duck, np.ones(4410) / 4410, 'same')
+duck = 1 - (0.6 if EP not in SIGEPS else 0.78) * np.clip(ev / 0.05, 0, 1); duck = np.convolve(duck, np.ones(4410) / 4410, 'same')
 tm = np.arange(N) / SR
-mus = 0.55 * np.interp(tm, [0, C['urg'] - 9, C['urg'], S0, S1, C['final'], DUR], [1.6, 1.6, 1.8, 2.3, 1.6, 1.9, 2.6]) if EP not in ('sigilli', 'sigillib') else (0.36 * np.interp(tm, [0, 176.0, 179.6, DUR], [1.8, 1.9, 0.4, 0.0]) if EP == 'sigilli' else
+mus = 0.55 * np.interp(tm, [0, C['urg'] - 9, C['urg'], S0, S1, C['final'], DUR], [1.6, 1.6, 1.8, 2.3, 1.6, 1.9, 2.6]) if EP not in SIGEPS else (0.36 * np.interp(tm, [0, 176.0, 179.6, DUR], [1.8, 1.9, 0.4, 0.0]) if EP == 'sigilli' else
       0.36 * np.interp(tm, [0, C['urg'] - 4, C['urg'], S0, S1, C['final'], DUR], [1.8, 1.8, 2.0, 2.4, 1.4, 1.7, 1.9]))
-FXG = 0.65 if EP not in ('sigilli', 'sigillib') else 0.42; FXD = 1 if EP not in ('sigilli', 'sigillib') else (0.45 + 0.55 * duck)
+FXG = 0.65 if EP not in SIGEPS else 0.42; FXD = 1 if EP not in SIGEPS else (0.45 + 0.55 * duck)
 outL = L * duck * mus + FX_L * FXG * FXD + vo; outR = R * duck * mus + FX_R * FXG * FXD + vo
 for dl, g in [(0.031, 0.16), (0.053, 0.1)]:
     k = int(dl * SR); outL[k:] += (L[:-k] * duck[:-k] * mus[:-k] + FX_L[:-k] * FXG) * g; outR[k:] += (R[:-k] * duck[:-k] * mus[:-k] + FX_R[:-k] * FXG) * g * 0.9

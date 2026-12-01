@@ -27,6 +27,10 @@ Scintilla avresti tu? 🔥💧🌿🌑✨ (Pip vi saluta, la volpe-nuvola vuole 
 #manga #oc #indieanimation #cenereestelle #aurelia #scintillagrigia
 
 ## Info tecnica
+- **Episodio online:** https://cenere-e-stelle-five.vercel.app (alias team: https://cenere-e-stelle-web-acme-6428.vercel.app)
+  — pagina con player: l'animazione è eseguita dal vivo nel browser con musica e voci sincronizzate
+  (font, codice, timeline e audio serviti dal CDN jsDelivr pinnato al tag `cenere-ep1`); link diretti a
+  tavola, copertina, mp4 scaricabile e documenti.
 - Durata 3:00 · 1920×1080 · 24 fps · H.264 + AAC
 - miniature: `5-copertina.png` (16:9) e ritaglio centrale per Shorts/verticali
 - capitoli suggeriti: 0:00 Cerimonia · 0:19 La promessa · 0:36 L'attacco · 0:54 Il Vincolo ·

@@ -2,8 +2,9 @@
 <html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Cenere e Stelle — Ep.1: La Scintilla Grigia</title>
 <!-- Pagina pubblica autonoma: il codice, i font, la timeline e l'audio vengono caricati
-     da un CDN pinnato al tag git __TAG__. Il ▶ avvia l'audio e usa il suo orologio
-     come tempo di animazione (window.frame). -->
+     da un CDN pinnato al tag git __TAG__ (via <base>). Il ▶ avvia l'audio e usa il suo
+     orologio come tempo di animazione (window.frame). -->
+<base href="__CDN__/">
 <style>
 :root{--bg:#141020;--ink:#f2f0ff;--gold:#ffd84d}
 *{box-sizing:border-box}html,body{margin:0;background:var(--bg);color:var(--ink)}
@@ -45,8 +46,8 @@ footer{opacity:.55;font-size:12px;padding:14px 0 24px;text-align:center}
   </div>
   </div>
   <div class="links">
-    <a class="card" href="?m=sheet"><b>🎭 Tavola dei personaggi</b>Ren, Kaira, Brokk, Vexar, Isolde, Pip e il Divoratore d'Ombra.</a>
-    <a class="card" href="?m=thumb"><b>🖼️ Copertina</b>Il poster ufficiale dell'episodio.</a>
+    <a class="card" data-mode="sheet" href="#"><b>🎭 Tavola dei personaggi</b>Ren, Kaira, Brokk, Vexar, Isolde, Pip e il Divoratore d'Ombra.</a>
+    <a class="card" data-mode="thumb" href="#"><b>🖼️ Copertina</b>Il poster ufficiale dell'episodio.</a>
     <a class="card" href="__REPO__/blob/__TAG__/shorts/cenere-e-stelle/deliverables/cenere-e-stelle.mp4" download><b>⬇️ Scarica l'episodio (mp4)</b>1080p · 24 fps · con musica e voci.</a>
     <a class="card" href="__REPO__/blob/__TAG__/shorts/cenere-e-stelle/deliverables/2-copione.md"><b>📜 Copione</b>Dialoghi e tempi reali del montaggio.</a>
     <a class="card" href="__REPO__/blob/__TAG__/shorts/cenere-e-stelle/deliverables/4-episodio-2.md"><b>🚀 Anteprima Ep. 2</b>"Il Test della Cometa".</a>
@@ -54,13 +55,16 @@ footer{opacity:.55;font-size:12px;padding:14px 0 24px;text-align:center}
   <footer>Animazione 2D disegnata interamente in codice (Canvas 2D) · on twos · nessun asset esterno · audio e animazione sincronizzati</footer>
 </main>
 <script type="module">
-const REPO='__REPO__', TAG='__TAG__';
+const REPO='__REPO__', TAG='__TAG__', CDN='__CDN__';
+// i link di modo restano sulla pagina corrente (il <base> punterebbe al CDN)
+for(const a of document.querySelectorAll('[data-mode]')) a.href = location.pathname + '?m=' + a.dataset.mode;
 const q=new URLSearchParams(location.search);
 const mode=q.get('m')||'video';
 document.title=mode==='sheet'?'Tavola personaggi — Cenere e Stelle':mode==='thumb'?'Copertina — Cenere e Stelle':document.title;
 const gate=document.getElementById('gate'),wait=document.getElementById('wait');
 if(mode!=='video'){gate.classList.add('off')}
-const mod=await import(mode==='sheet'?'./js/sheet.js':mode==='thumb'?'./js/thumb.js':'./js/video.js');
+// import assoluti: i moduli relativi falliscono con <base> cross-origin (chromium)
+const mod=await import(mode==='sheet'?CDN+'/js/sheet.js':mode==='thumb'?CDN+'/js/thumb.js':CDN+'/js/video.js');
 const c=document.getElementById('c');c.width=mod.W;c.height=mod.H;
 if(mode==='sheet'||mode==='thumb')document.querySelector('main').style.maxWidth='720px';
 const ctx=c.getContext('2d');

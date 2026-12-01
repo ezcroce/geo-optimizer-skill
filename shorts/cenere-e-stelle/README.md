@@ -51,7 +51,12 @@ FPS=24 FROM=60 TO=120 node render.mjs video /tmp/frames_b &
 FPS=24 FROM=120 TO=180 node render.mjs video /tmp/frames_c &
 ```
 Anteprima live nel browser: `python3 -m http.server` nella cartella `cenere-e-stelle/`, poi
-apri `stage.html?play=1`.
+apri `index.html` (player) o `stage.html?play=1` (solo animazione).
+Episodio pubblicato su Vercel: https://cenere-e-stelle-five.vercel.app — il deploy usa una pagina
+statica (`tools/deploy-index.html`) che carica codice/font/timeline/audio dal CDN jsDelivr pinnato
+al tag git `cenere-ep1`; per aggiornare il sito: commit → `git push` → sposta il tag `cenere-ep1`
+(`git tag -f cenere-ep1 && git push -f origin cenere-ep1`) → ri-deploya `tools/deploy-index.html`
+via connettore Vercel (progetto `cenere-e-stelle-web`).
 
 ## Note
 - Il ritmo reale delle scene è nel copione (`deliverables/2-copione.md`): la Cerimonia dura 19 s

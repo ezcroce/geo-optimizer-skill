@@ -44,6 +44,9 @@ Tutto è disegnato via codice (Canvas 2D), frame per frame, con rendering determ
 | `sigilli-di-tempesta-scelta.mp4` | **Sigilli di Tempesta in 1:30 con scelta finale A/B** (il Sigillo nero resta aperto, un solo tratto d'inchiostro: copiare la Regina o un fulmine insieme a Selene), 16:9 |
 | `sigilli-di-tempesta-scelta-copertina.png` | Copertina della versione con scelta |
 | `16-sigilli-di-tempesta-scelta.md` | Montaggio, problema, scelte A/B, copione e testi di pubblicazione |
+| `sigilli-di-tempesta-verticale.mp4` | **Sigilli di Tempesta 1:30 con scelta A/B in verticale 9:16, stile "3D morbido"** (volumi sfumati, luce dell'ora dorata, bloom; reinquadrato per inquadratura, A/B impilati) |
+| `sigilli-di-tempesta-verticale-copertina.png` | Copertina 9:16 della versione verticale |
+| `17-sigilli-di-tempesta-verticale.md` | Stile morbido, reinquadratura, scelta impilata e testi di pubblicazione |
 
 ## Struttura
 - `stage.html` — pagina di rendering (`?m=video`, `?m=sheet`, `?m=thumb`, `&play=1` per l'anteprima live).
@@ -113,6 +116,7 @@ python vo_fx.py sigilli && python asr_p2.py sigilli && python build_p2.py sigill
 M=sigilli FPS=24 node render.mjs video /tmp/fS   # Sigilli di Tempesta (1920×1080) · copertina: M=thumb_sigilli node render.mjs thumb out.png
 python vo_fx.py sigillib && python asr_p2.py sigillib && python build_p2.py sigillib && python audio_p2.py sigillib
 M=sigillib FPS=24 node render.mjs video /tmp/fB   # Sigilli di Tempesta 1:30 con scelta A/B · copertina: M=thumb_sigillib node render.mjs thumb out.png
+M=sigillib_v FPS=24 node render.mjs video /tmp/fV   # stessa versione in verticale 9:16, stile "3D morbido" (stesso audio) · copertina: M=thumb_sigillib_v node render.mjs thumb out.png
 ```
 Anteprima live: `stage.html?m=g2a&play=1` e `stage.html?m=g2b&play=1`.
 

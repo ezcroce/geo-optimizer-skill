@@ -19,14 +19,21 @@ const SPLIT = N0[N0.length - 1] + REMAP[REMAP.length - 1][1] - REMAP[REMAP.lengt
 export const toOrig = (t) => { for (let i = REMAP.length - 1; i >= 0; i--) if (t >= N0[i]) return REMAP[i][0] + (t - N0[i]); return REMAP[0][0]; };
 
 const T_A = 76.9, T_B = 81.08, T_COSA = 85.6, T_SCRIVI = 86.56, S0 = 75.7, S1 = 76.7;
+let PORTRAIT = false;
+/** versione verticale: il modulo 9:16 ridisegna sottotitoli, titoli dei pannelli, medaglione e scritta finale */
+export function setPortrait(v) { PORTRAIT = !!v; EP.setPortrait(v); }
+export function setBase(m) { E.base = m; EP.setBase(m); }
 const E = createWide({
-  DUR, timeline: 'data/timeline_sigillib.json', maxChars: 46,
+  DUR, timeline: 'data/timeline_sigillib.json', maxChars: 46, noSubs: () => PORTRAIT,
   post: (ctx, t) => {
+    if (PORTRAIT) return;
     ctx.save(); const g = ctx.createRadialGradient(960, 540, 620, 960, 540, 1250); g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(0,0,0,0.38)'); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H); ctx.restore();
   },
 });
 const { shot, cam, push, seg, pulse, talk, txt, screen, blinkAt, shakeAt } = E;
+export { header, DIV, T_A, T_B, T_COSA, T_SCRIVI, S0, S1, SPLIT };
 export async function init(ctx) { await EP.init(ctx); await E.init(ctx); }
+export const SHOTS = E.SHOTS;
 export function draw(ctx, t) { if (t < SPLIT) EP.draw(ctx, toOrig(t)); else E.draw(ctx, t); }
 
 /** detriti dell'arena risucchiati a spirale verso il centro del Sigillo nero */
@@ -141,6 +148,7 @@ shot(S1, DUR, 'flash', (ctx, gt, lt) => {
   if (fb < 1) { ctx.fillStyle = `rgba(8,4,18,${1 - fb})`; ctx.fillRect(-300, 0, 2400, H); }
   if (pb > 0) { add(ctx, () => { ctx.fillStyle = `rgba(255,226,61,${0.14 * pb})`; ctx.fillRect(-300, 0, 2400, H); }); }
   ctx.restore();
+  if (PORTRAIT) return;
   // ---------------- linea di separazione
   screen(ctx, () => { const p = new Path2D(); for (let y = -10; y <= 1090; y += 30) { const x = DIV(y) + ((y / 30) % 2 ? 14 : -14); y < 0 ? p.moveTo(x, y) : p.lineTo(x, y); }
     ctx.globalAlpha = open; ctx.lineJoin = 'round'; ctx.lineWidth = 16; ctx.strokeStyle = '#140a24'; ctx.stroke(p); add(ctx, () => { ctx.lineWidth = 6; ctx.strokeStyle = 'rgba(220,240,255,0.95)'; ctx.stroke(p); }); });

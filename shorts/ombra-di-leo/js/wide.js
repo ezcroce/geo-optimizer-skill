@@ -3,9 +3,11 @@
 import { clamp, lerp, easeOut, easeInOut, easeBack, noise1, rng } from './draw.js';
 
 export const W = 1920, H = 1080, FPS = 24;
+const W0 = W, H0 = H;
 export const q2 = (t) => Math.floor(t * 12 + 1e-6) / 12;          // tempo "on twos"
 
 export function createWide(cfg) {
+  const W = cfg.W || W0, H = cfg.H || H0, ID = [1, 0, 0, 1, 0, 0];
   const DUR = cfg.DUR; let TL = null, GROUPS = [], bufA, bufB, cA, cB, GRAIN = null;
   const SHOTS = [], E = { DUR, SHOTS };
   E.init = async () => {
@@ -20,7 +22,8 @@ export function createWide(cfg) {
       const chars = g.words.reduce((a, x) => a + x.w.length + 1, 0), next = TL.words[i + 1];
       if (/[.!?]$/.test(w.w) || (/[,…:]$/.test(w.w) && chars > 22) || chars > (cfg.maxChars || 44) || !next || next.t0 - w.t1 > 0.45 || next.who !== w.who) g = null;
     });
-    GROUPS.forEach((g, i) => { g.t0 = g.words[0].t0 - 0.05; const last = g.words[g.words.length - 1]; const nx = GROUPS[i + 1]; g.t1 = Math.min(nx ? nx.t0 - 0.05 : 1e9, last.t1 + 0.55); });
+    GROUPS.forEach((g) => { g.t0 = g.words[0].t0 - 0.05; });     // prima tutti gli inizi, poi le fini (servono gli inizi dei gruppi successivi)
+    GROUPS.forEach((g, i) => { const last = g.words[g.words.length - 1]; const nx = GROUPS[i + 1]; g.t1 = Math.min(nx ? nx.t0 - 0.05 : 1e9, last.t1 + 0.55); });
     bufA = document.createElement('canvas'); bufA.width = W; bufA.height = H; cA = bufA.getContext('2d');
     bufB = document.createElement('canvas'); bufB.width = W; bufB.height = H; cB = bufB.getContext('2d');
     GRAIN = document.createElement('canvas'); GRAIN.width = 960; GRAIN.height = 540; const gc = GRAIN.getContext('2d'); const id = gc.createImageData(960, 540); const R = rng(77);
@@ -54,7 +57,8 @@ export function createWide(cfg) {
     if (o.lw !== 0) { ctx.lineWidth = o.lw || 14; ctx.strokeStyle = o.stroke || '#170c2a'; ctx.strokeText(s, x, y); }
     ctx.fillStyle = o.fill || '#fff'; ctx.fillText(s, x, y); ctx.restore();
   };
-  E.screen = (ctx, fn) => { ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); fn(); ctx.restore(); };
+  E.base = null; E._cur = ID;     // E.base: trasformazione del canvas principale (es. reinquadratura verticale)
+  E.screen = (ctx, fn) => { ctx.save(); ctx.setTransform(...E._cur); fn(); ctx.restore(); };
   E.tint = (ctx, col, op = 'source-over') => E.screen(ctx, () => { ctx.globalCompositeOperation = op; ctx.fillStyle = col; ctx.fillRect(0, 0, W, H); });
   E.shot = (t0, t1, tr, draw) => SHOTS.push({ t0, t1, tr, draw });
 
@@ -62,11 +66,11 @@ export function createWide(cfg) {
   const COLS = { yel: '#ffe23d', blu: '#8fe4ff', vio: '#d6a8ff', '': '#ffffff' };
   function subtitles(ctx, t) {
     const g = GROUPS.find(g => t >= g.t0 && t < g.t1); if (!g) return;
-    const size = 54, a = Math.min(E.seg(t, g.t0, g.t0 + 0.12), 1 - E.seg(t, g.t1 - 0.12, g.t1));
+    const size = cfg.subSize || 54, a = Math.min(E.seg(t, g.t0, g.t0 + 0.12), 1 - E.seg(t, g.t1 - 0.12, g.t1));
     ctx.save(); ctx.font = `700 ${size}px Fredoka`; ctx.textBaseline = 'alphabetic'; ctx.globalAlpha = a;
     const words = g.words.map(w => ({ ...w, s: w.s || w.w }));
     const space = size * 0.3; const ws = words.map(w => ctx.measureText(w.s).width); const tot = ws.reduce((a, b) => a + b, 0) + space * (ws.length - 1);
-    let x = W / 2 - tot / 2; const y = cfg.subY || 1010;
+    let x = W / 2 - tot / 2; const y = typeof cfg.subY === 'function' ? cfg.subY(t) : (cfg.subY || 1010);
     words.forEach((w, i) => {
       ctx.lineJoin = 'round'; ctx.lineWidth = 13; ctx.strokeStyle = 'rgba(8,4,20,0.9)'; ctx.strokeText(w.s, x, y);
       const lit = t >= w.t0 - 0.02;
@@ -76,10 +80,11 @@ export function createWide(cfg) {
     ctx.restore();
   }
 
-  function drawShot(c, s, t) { c.save(); c.setTransform(1, 0, 0, 1, 0, 0); c.globalAlpha = 1; c.filter = 'none'; c.fillStyle = '#000'; c.fillRect(0, 0, W, H); s.draw(c, t, t - s.t0); c.restore(); }
+  E.subs = (ctx, t) => subtitles(ctx, t);
+  function drawShot(c, s, t, base = ID) { E._cur = base; c.save(); c.setTransform(...base); c.globalAlpha = 1; c.filter = 'none'; c.fillStyle = '#000'; c.fillRect(0, 0, W, H); s.draw(c, t, t - s.t0); c.restore(); }
   const TRD = { slide: 0.28, whoosh: 0.3, ink: 0.5, flash: 0, cut: 0, fade: 0.6 };
   E.draw = (ctx, t) => {
-    t = Math.min(t, DUR - 1e-6);
+    t = Math.min(t, DUR - 1e-6); const B = E.base || ID; ctx.save(); ctx.setTransform(...B);
     const i = SHOTS.findIndex(s => t >= s.t0 && t < s.t1), s = SHOTS[Math.max(0, i)], prev = SHOTS[i - 1];
     const d = TRD[s.tr] || 0, k = d ? (t - s.t0) / d : 1;
     if (prev && k < 1) {
@@ -94,7 +99,8 @@ export function createWide(cfg) {
         ctx.drawImage(bufA, -W * e, 0); ctx.drawImage(bufB, W * (1 - e), 0); ctx.restore();
         if (s.tr === 'whoosh') { ctx.save(); ctx.globalAlpha = Math.sin(k * Math.PI) * 0.5; ctx.fillStyle = '#fff'; const R = rng(5); for (let j = 0; j < 16; j++) { const y = R() * H, w = 300 + R() * 700; ctx.fillRect((1 - e) * W * 1.5 - w + R() * 400 - 400, y, w, 4 + R() * 6); } ctx.restore(); }
       }
-    } else drawShot(ctx, s, t);
+    } else drawShot(ctx, s, t, B);
+    E._cur = B;
     for (const sh of SHOTS) {
       if (sh.tr !== 'flash') continue; const dt = t - sh.t0; if (dt < -0.05 || dt > 0.22) continue;
       const a = dt < 0 ? (dt + 0.05) / 0.05 : 1 - dt / 0.22; ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.fillStyle = `rgba(255,250,235,${a * 0.85})`; ctx.fillRect(0, 0, W, H); ctx.restore();
@@ -102,6 +108,7 @@ export function createWide(cfg) {
     if (cfg.post) cfg.post(ctx, t);
     if (GRAIN) { ctx.save(); ctx.globalAlpha = 0.08; ctx.globalCompositeOperation = 'overlay'; ctx.drawImage(GRAIN, 0, 0, W, H); ctx.restore(); }
     if (!(cfg.noSubs && cfg.noSubs(t))) subtitles(ctx, t);
+    ctx.restore();
   };
   return E;
 }

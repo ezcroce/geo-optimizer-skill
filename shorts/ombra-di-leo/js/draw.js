@@ -20,7 +20,29 @@ export function rng(seed) { let s = seed >>> 0; return () => { s = (s + 0x6D2B79
  * Forma a due toni: riempie `path` con `base`, poi dentro la forma disegna l'ombra (`shade`) come la stessa
  * forma spostata di (dx, dy) "sottratta" (ombra a mezzaluna sul lato opposto alla luce), infine il contorno.
  */
+/** stile "3D morbido" (versione verticale di Sigilli): ombre sfumate, luce di bordo, contorni sottili e trasparenti */
+export const STYLE = { soft: false };
+export function setSoft(v) { STYLE.soft = !!v; }
+const SOFT_OUT = 'rgba(45,22,34,0.42)';
+function softTone(ctx, path, base, shade, dx, dy, lw) {
+  ctx.fillStyle = base; ctx.fill(path);
+  if (!dx && !dy) { dx = Math.max(3, lw) * 1.1; dy = Math.max(3, lw) * 1.6; }
+  const d = Math.hypot(dx, dy);
+  ctx.save(); ctx.clip(path); ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+  // ombra sfumata (niente ctx.filter: con il raster software di Chromium fa sparire il resto del disegno):
+  // 4 tratti sovrapposti sempre più larghi lungo il bordo spostato → gradiente morbido sul lato in ombra
+  ctx.save(); ctx.translate(-dx * 1.6, -dy * 1.6); ctx.strokeStyle = shade; ctx.globalAlpha = 0.25;
+  for (const k of [4.6, 3.4, 2.3, 1.3]) { ctx.lineWidth = d * k; ctx.stroke(path); }
+  ctx.restore();
+  // luce di bordo calda sul lato illuminato
+  ctx.save(); ctx.translate(dx * 0.9, dy * 0.9); ctx.strokeStyle = '#fff4e2'; ctx.globalAlpha = 0.17;
+  for (const k of [1.4, 0.7]) { ctx.lineWidth = d * k; ctx.stroke(path); }
+  ctx.restore();
+  ctx.restore();
+  if (lw > 0) { ctx.lineWidth = lw * 0.5; ctx.strokeStyle = SOFT_OUT; ctx.stroke(path); }
+}
 export function tone(ctx, path, base, shade, dx = 0, dy = 0, lw = 6, outline = OUT) {
+  if (STYLE.soft) return softTone(ctx, path, base, shade, dx, dy, outline === OUT ? lw : lw * 0.8);
   ctx.fillStyle = shade; ctx.fill(path);
   if (dx || dy) {
     ctx.save(); ctx.clip(path);
@@ -31,12 +53,25 @@ export function tone(ctx, path, base, shade, dx = 0, dy = 0, lw = 6, outline = O
 }
 /** come tone() ma per forme fatte di più cerchi uniti: contorno solo esterno (niente archi interni) */
 export function toneU(ctx, path, base, shade, dx = 0, dy = 0, lw = 6, outline = OUT) {
-  if (lw > 0) { ctx.lineWidth = lw * 2; ctx.strokeStyle = outline; ctx.lineJoin = 'round'; ctx.stroke(path); }
+  if (lw > 0) { ctx.lineWidth = STYLE.soft ? lw : lw * 2; ctx.strokeStyle = STYLE.soft ? SOFT_OUT : outline; ctx.lineJoin = 'round'; ctx.stroke(path); }
   tone(ctx, path, base, shade, dx, dy, 0);
 }
+const _dk = {};
+/** colore più scuro e un po' più caldo/saturo (per l'ombra morbida delle forme piatte) */
+function darker(c) {
+  if (_dk[c] !== undefined) return _dk[c];
+  let r, g, b, m = /^#([0-9a-f]{6})$/i.exec(c);
+  if (m) { const n = parseInt(m[1], 16); r = n >> 16; g = (n >> 8) & 255; b = n & 255; }
+  else if ((m = /^#([0-9a-f]{3})$/i.exec(c))) { r = parseInt(m[1][0] + m[1][0], 16); g = parseInt(m[1][1] + m[1][1], 16); b = parseInt(m[1][2] + m[1][2], 16); }
+  else if ((m = /^rgb\((\d+),\s*(\d+),\s*(\d+)\)$/.exec(c))) { r = +m[1]; g = +m[2]; b = +m[3]; }
+  else return (_dk[c] = null);
+  const f = 0.74; return (_dk[c] = `rgb(${Math.round(r * f + 18)},${Math.round(g * f * 0.93)},${Math.round(b * f * 0.9 + 10)})`);
+}
 export function flat(ctx, path, fill, lw = 6, outline = OUT) {
+  // stile morbido: anche le forme piatte "solide" (con contorno) prendono volume
+  if (STYLE.soft && lw > 0 && outline === OUT && typeof fill === 'string') { const d = darker(fill); if (d) return softTone(ctx, path, fill, d, lw * 1.5, lw * 2.2, lw); }
   ctx.fillStyle = fill; ctx.fill(path);
-  if (lw > 0) { ctx.lineWidth = lw; ctx.strokeStyle = outline; ctx.lineJoin = 'round'; ctx.lineCap = 'round'; ctx.stroke(path); }
+  if (lw > 0) { const so = STYLE.soft && outline === OUT; ctx.lineWidth = so ? lw * 0.5 : lw; ctx.strokeStyle = so ? SOFT_OUT : outline; ctx.lineJoin = 'round'; ctx.lineCap = 'round'; ctx.stroke(path); }
 }
 export function ellipse(cx, cy, rx, ry, rot = 0) { const p = new Path2D(); p.ellipse(cx, cy, Math.max(0.1, rx), Math.max(0.1, ry), rot, 0, TAU); return p; }
 export function circle(cx, cy, r) { return ellipse(cx, cy, r, r); }

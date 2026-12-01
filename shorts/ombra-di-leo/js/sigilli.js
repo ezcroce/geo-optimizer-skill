@@ -11,19 +11,25 @@ export const DUR = 180;
 export const meta = { DUR, FPS };
 const IMPACTS = [22.75, 99.0, 108.3];
 
+let PORTRAIT = false;
 const E = createWide({
-  DUR, timeline: 'data/timeline_sigilli.json', maxChars: 46,
+  DUR, timeline: 'data/timeline_sigilli.json', maxChars: 46, noSubs: () => PORTRAIT,
   post: (ctx, t) => {
     for (const a of IMPACTS) {   // impact frame: due fotogrammi in negativo, poi lampo bianco
       const d = t - a; if (d < 0 || d > 0.25) continue;
       ctx.save(); if (d < 0.084) { ctx.globalCompositeOperation = 'difference'; ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, W, H); }
       else { ctx.globalAlpha = (0.25 - d) / 0.166 * 0.8; ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, W, H); } ctx.restore();
     }
-    ctx.save(); const g = ctx.createRadialGradient(960, 540, 620, 960, 540, 1250); g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(0,0,0,0.38)'); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H); ctx.restore();
+    if (!PORTRAIT) { ctx.save(); const g = ctx.createRadialGradient(960, 540, 620, 960, 540, 1250); g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(0,0,0,0.38)'); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H); ctx.restore(); }
     if (t > 178.6) { ctx.save(); ctx.globalAlpha = clamp((t - 178.6) / 1.2); ctx.fillStyle = '#000'; ctx.fillRect(0, 0, W, H); ctx.restore(); }
   },
 });
 export const draw = E.draw;
+export const SHOTS = E.SHOTS;
+/** versione verticale (js/sigillib_v.js): niente sottotitoli né vignettatura interni, li ridisegna il modulo 9:16 */
+export function setPortrait(v) { PORTRAIT = !!v; }
+/** trasformazione base [a,b,c,d,e,f] con cui il 16:9 viene disegnato direttamente nel canvas 9:16 (null = normale) */
+export function setBase(m) { E.base = m; }
 export async function init(ctx) { await E.init(ctx); }
 const { shot, cam, push, seg, pulse, talk, txt, screen, tint, blinkAt, shakeAt } = E;
 

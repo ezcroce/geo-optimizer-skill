@@ -1,0 +1,103 @@
+<!doctype html>
+<html>
+<head><meta charset="utf-8"><style>html,body{margin:0;background:#222}</style>
+<link href="https://fonts.googleapis.com/css2?family=Bangers&family=Baloo+2:wght@400;700;800&family=Fredoka:wght@400;600;700&family=Luckiest+Guy&display=swap" rel="stylesheet">
+</head>
+<body>
+<canvas id="c" width="2000" height="1200"></canvas>
+<script type="module">
+import { drawNimbo, drawFulvia, drawCirro, drawVortice, drawUgo, drawBufera, drawVoce, drawBambino, drawVillager } from '../js/characters.js';
+import { square, bridge, rainEye, vortexTop, finalSky } from '../js/backgrounds.js';
+import * as thumb from '../js/thumb.js';
+import * as sheet from '../js/sheet.js';
+import * as video from '../js/video.js';
+
+function mk(w, h) { const c = document.createElement('canvas'); c.width = w; c.height = h; return c; }
+// analisi: frazione pixel "inchiostro" e bounding box, rispetto a un colore di sfondo
+function analyze(c, bg) {
+  const ctx = c.getContext('2d');
+  const d = ctx.getImageData(0, 0, c.width, c.height).data;
+  const br = bg[0], bgc = bg[1], bb = bg[2];
+  let ink = 0, minx = c.width, miny = c.height, maxx = -1, maxy = -1;
+  for (let y = 0; y < c.height; y++) for (let x = 0; x < c.width; x++) {
+    const i = (y * c.width + x) * 4, r = d[i], g = d[i + 1], b = d[i + 2];
+    const isBg = Math.abs(r - br) + Math.abs(g - bgc) + Math.abs(b - bb) < 40;
+    if (!isBg) { ink++; if (x < minx) minx = x; if (y < miny) miny = y; if (x > maxx) maxx = x; if (y > maxy) maxy = y; }
+  }
+  const tot = c.width * c.height;
+  return { inkFrac: +(ink / tot).toFixed(3), x: minx, y: miny, w: maxx - minx, h: maxy - miny };
+}
+function bg(ctx, fn) { ctx.fillStyle = '#101018'; ctx.fillRect(0, 0, 2000, 1200); fn(ctx); }
+function grid(ctx, items) {
+  // items: [{label, fn}] disegnati in riquadri 500x650
+  const cols = 4, cw = 460, ch = 600, gx = 20, gy = 20; let i = 0;
+  ctx.fillStyle = '#101018'; ctx.fillRect(0, 0, 2000, 1200);
+  for (const it of items) {
+    const x = gx + (i % cols) * (cw + gx), y = gy + Math.floor(i / cols) * (ch + gy);
+    ctx.save(); ctx.translate(x, y);
+    ctx.fillStyle = '#1a1a26'; ctx.fillRect(0, 0, cw, ch);
+    ctx.save(); it.fn(ctx); ctx.restore();
+    ctx.fillStyle = '#ffd84d'; ctx.font = '600 20px Fredoka, sans-serif'; ctx.textAlign = 'left'; ctx.fillText(it.label, 12, 26);
+    ctx.restore(); i++;
+  }
+}
+
+window.__render = async () => {
+  const out = {};
+  // 1) griglia personaggi
+  const g = mk(2000, 1200); const gc = g.getContext('2d');
+  grid(gc, [
+    { label: 'Nimbo', fn: c => drawNimbo(c, 230, 540, 0.7, { t: 2, blink: 0, expr: 'determined', look: [0, 0], hands: [[-140, -430], [170, -420]] }) },
+    { label: 'Fulvia', fn: c => drawFulvia(c, 230, 540, 0.7, { t: 2, blink: 0, expr: 'smirk', look: [0.1, 0], hands: [[-120, -330], [190, -310]] }) },
+    { label: 'Cirro', fn: c => drawCirro(c, 230, 540, 0.68, { t: 2, blink: 0, expr: 'neutral', look: [0.1, 0], hands: [[-90, -360], [110, -330]], wind: 1.4 }) },
+    { label: 'Vortice', fn: c => drawVortice(c, 230, 540, 0.42, { t: 2, blink: 0, expr: 'smirk', hands: [[-90, -400], [120, -350]], raise: false }) },
+    { label: 'Ugo', fn: c => drawUgo(c, 230, 480, 1.0, { t: 2, blink: 0 }) },
+    { label: 'Bufera', fn: c => drawBufera(c, 250, 480, 0.24, { t: 2, blink: 0 }) },
+    { label: 'Voce', fn: c => drawVoce(c, 230, 560, 0.5, { t: 2, blink: 0 }, { alpha: 1 }) },
+    { label: 'Bambino', fn: c => drawBambino(c, 230, 560, 0.62, { t: 2, blink: 0, expr: 'happy', mouth: 0.5, hands: [[-90, -260], [100, -240]] }) },
+  ]);
+  out.grid = g.toDataURL('image/png');
+  // bbox per cella (460x600), origine (gx,gy)=(20,20), 4 colonne
+  out.grid_stats = [0, 1, 2, 3, 4, 5, 6, 7].map(i => {
+    const cw = 460, ch = 600, gx = 20, gy = 20;
+    const x = gx + (i % 4) * (cw + gx), y = gy + Math.floor(i / 4) * (ch + gy);
+    const cell = mk(cw, ch); cell.getContext('2d').drawImage(g, x, y, cw, ch, 0, 0, cw, ch);
+    const a = analyze(cell, [26, 26, 38]);
+    return { i, inkFrac: a.inkFrac, w: a.w, h: a.h, offX: a.x, offY: a.y, cw, ch };
+  });
+
+  // 2) sfondi
+  const b = mk(1920, 1080); const bc = b.getContext('2d');
+  bc.fillStyle = '#000'; bc.fillRect(0, 0, 1920, 1080);
+  square(bc, 'dawn');
+  out.sq_dawn = b.toDataURL('image/png'); out.sq_dawn_stats = analyze(b, [0, 0, 0]);
+  const b2 = mk(1920, 1080); const b2c = b2.getContext('2d'); b2c.fillStyle = '#000'; b2c.fillRect(0, 0, 1920, 1080); square(b2c, 'storm'); out.sq_storm = b2.toDataURL('image/png');
+  const b3 = mk(1920, 1080); const b3c = b3.getContext('2d'); b3c.fillStyle = '#000'; b3c.fillRect(0, 0, 1920, 1080); bridge(b3c, 'dusk'); out.bridge = b3.toDataURL('image/png');
+  const b4 = mk(1920, 1080); const b4c = b4.getContext('2d'); b4c.fillStyle = '#000'; b4c.fillRect(0, 0, 1920, 1080); vortexTop(b4c, 2, {}); out.vortex = b4.toDataURL('image/png'); out.vortex_stats = analyze(b4, [0, 0, 0]);
+  const b5 = mk(1920, 1080); const b5c = b5.getContext('2d'); b5c.fillStyle = '#000'; b5c.fillRect(0, 0, 1920, 1080); rainEye(b5c, 2); out.raineye = b5.toDataURL('image/png');
+  const b6 = mk(1920, 1080); const b6c = b6.getContext('2d'); b6c.fillStyle = '#000'; b6c.fillRect(0, 0, 1920, 1080); finalSky(b6c, 2); out.finalsky = b6.toDataURL('image/png');
+
+  // 3) copertina (thumb)
+  const t = mk(1920, 1080); const tc = t.getContext('2d'); tc.fillStyle = '#000'; tc.fillRect(0, 0, 1920, 1080); thumb.draw(tc, 2.6); out.thumb = t.toDataURL('image/png'); out.thumb_stats = analyze(t, [0, 0, 0]);
+  // verifica: titolo in alto a sinistra (pixel chiari nella zona 40..740 x, 60..340 y)
+  { const z = tc.getImageData(40, 60, 700, 280).data; let lit = 0; for (let i = 0; i < z.length; i += 4) if (z[i] + z[i + 1] + z[i + 2] > 600) lit++; out.thumb_title_lit = +(lit / (700 * 280)).toFixed(3); }
+
+  // 4) tavola personaggi (sheet)
+  const s = mk(1920, 1080); const sc = s.getContext('2d'); sc.fillStyle = '#000'; sc.fillRect(0, 0, 1920, 1080); sheet.draw(sc, 4.2); out.sheet = s.toDataURL('image/png'); out.sheet_stats = analyze(s, [0, 0, 0]);
+
+  // 5) video frame (serve timeline fittizio)
+  try {
+    video.DUR = 180; // noop if not present
+  } catch (e) {}
+  const v = mk(1920, 1080); const vc = v.getContext('2d');
+  // disegna una inquadratura senza timeline (sottotitoli vuoti, ok)
+  // simuliamo chiamando draw con TL null: subtitles troverà GROUPS vuoto -> ok
+  try { video.draw(vc, 16.0); out.frame16 = v.toDataURL('image/png'); out.frame16_stats = analyze(v, [0, 0, 0]); } catch (e) { out.frame16_err = String(e); }
+  try { video.draw(vc, 134.0); out.frame134 = v.toDataURL('image/png'); out.frame134_stats = analyze(v, [0, 0, 0]); } catch (e) { out.frame134_err = String(e); }
+  try { video.draw(vc, 114.0); out.frame114 = v.toDataURL('image/png'); out.frame114_stats = analyze(v, [0, 0, 0]); } catch (e) { out.frame114_err = String(e); }
+
+  return out;
+};
+</script>
+</body>
+</html>

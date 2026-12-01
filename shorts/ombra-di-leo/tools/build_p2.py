@@ -202,6 +202,36 @@ EP = {
          'nuove', 'minuti', 'porte', 'bagliore', 'sola', 'sempre', 'scelgo?', 'scelgo', 'commenti', 'rotta'},
     BLU={'vocina', 'qualcuno'}, POP={'speciale', 'brilla', 'muta', 'aspettando', 'sole', 'sparita', 'persa', 'perse', 'corre', 'chiamando', 'nuove', 'minuti',
                                    'bagliore', 'vocina', 'sola', 'sempre', 'qualcuno', 'scelgo', 'commenti', 'a', 'b'}),
+ 'messaggio': dict(dur=120.0, tail=0, lines=[
+    ('narr', 'narr', "Mi è arrivato un messaggio da me stesso. E dice che ho dieci secondi.", '@0.2'),
+    ('msg', 'msg', "Tra dieci secondi cadrà la tazza dal tavolo. Spostala.", '@5.3'),
+    ('leo', 'leo', "Ma dai, è impossibile!", '@9.7'),
+    ('narr', 'narr', "Non l'ho spostata. E si è rotta.", '@15.9'),
+    ('msg', 'msg', "Tra quattro minuti andrà via la luce. Prendi la torcia nel cassetto blu.", '@18.4'),
+    ('narr', 'narr', "Se non l'avessi presa, ora sarei al buio.", '@27.4'),
+    ('leo', 'leo', "Chi sei?", '@32.3'),
+    ('msg', 'msg', "Sono tu. Tra un'ora. Non ho molto tempo.", '@34.0'),
+    ('msg', 'msg', "Tra tre minuti Fuffi scapperà dalla finestra. Chiudila.", '@38.0'),
+    ('narr', 'narr', "Il mio gatto voleva scappare. E io l'ho fermato.", '@42.4'),
+    ('leo', 'leo', "Io del futuro sa tutto!", '@46.0'),
+    ('msg', 'msg', "Alle 21:40 suonerà il campanello. Non aprire. Qualunque cosa senti.", '@48.6'),
+    ('narr', 'narr', "Il quarto messaggio era diverso. Più serio.", '@55.0'),
+    ('altro', 'altro', "Leo? Sono io. Apri, ti prego!", '@62.4'),
+    ('narr', 'narr', "C'era un altro me. Fuori dalla mia porta.", '@68.4'),
+    ('altro', 'altro', "Il tablet ti sta mentendo! Ti ha detto cose giuste per farti fidare. L'ultimo messaggio è quello falso!", '@72.4'),
+    ('msg', 'msg', "Non fidarti di lui. Ha il mio aspetto, ma non sono io.", '@79.4'),
+    ('narr', 'narr', "Uno dei due mente. E io non so quale.", '@83.2'),
+    ('altro', 'altro', "Mancano cinque minuti. Dopo sarà troppo tardi.", '@91.4'),
+    ('narr', 'narr', "Il tempo sta per scadere.", '@95.6'),
+    ('narr', 'narr', "Se apro, e fosse lui… Se non apro, e fosse vero…", '@103.4'),
+    ('narr', 'narr', "Io ho scelto. Ma adesso tocca a voi. Chi dice la verità?", '@110.4'),
+    ('narr', 'narr', "Scrivilo nei commenti. A o B?", '@115.6'),
+ ], YEL={'messaggio', 'dieci', 'secondi', 'tazza', 'rotta', 'luce', 'torcia', 'buio', 'fuffi', 'finestra', 'scappare', 'fermato', 'futuro', 'tutto',
+         'campanello', 'aprire', 'aprire.', 'quarto', 'serio', 'altro', 'porta', 'mente', 'quale', 'falso', 'tempo', 'scadere', 'verità', 'commenti', 'scegli',
+         'impossibile', '2140', 'cinque', 'tardi', 'identico', 'stesso'},
+    BLU={'tablet', 'tu', "un'ora", 'aspetto', 'fidarti', 'mentendo'},
+    POP={'messaggio', 'dieci', 'secondi', 'rotta', 'buio', 'fermato', 'tutto', 'aprire', 'serio', 'porta', 'mente', 'falso', 'scadere', 'verità', 'commenti', 'a', 'b',
+         'impossibile', '2140', 'tardi', 'stesso', 'tu', 'mentendo'}),
  'like': dict(dur=None, tail=4.6, lines=[
     ('narr', 'narr', "In un mondo dove tutti nascono con un potere magico… esisteva un ragazzo che non avrebbe dovuto nemmeno essere vivo.", '@0.4'),
     ('mago', 'mago', "Impossibile… questo ragazzo non possiede alcuna magia!", 0.8),
@@ -342,7 +372,7 @@ def main():
             if norm(w[0]) in cfg['POP']: print(f"      {w[0]:>14s} {s['at'] + w[1] - s['c0']:6.2f}")
     print('DUR', dur)
     if plan: return
-    N = int(SR * dur); full = np.zeros(N, np.float32); spk = {k: np.zeros(N, np.float32) for k in ('leo', 'narr', 'nonna', 'ombra', 'fuffi', 'custode', 'mia', 'sindaco', 'mago', 'figura', 'sistema', 'orsolo', 'nebbio', 'giudice', 'selene', 'dorian', 'malvia', 'orfeo', 'servitore')}
+    N = int(SR * dur); full = np.zeros(N, np.float32); spk = {k: np.zeros(N, np.float32) for k in ('leo', 'narr', 'nonna', 'ombra', 'fuffi', 'custode', 'mia', 'sindaco', 'mago', 'figura', 'sistema', 'orsolo', 'nebbio', 'giudice', 'selene', 'dorian', 'malvia', 'orfeo', 'servitore', 'msg', 'altro')}
     words, lines = [], []
     for s in segs:
         x, sr = load(os.path.join(ROOT, 'audio', src_ep.get(s['li'], ep), 'vo', s['clip'] + '.wav')); assert sr == SR
@@ -356,6 +386,7 @@ def main():
             col = 'blu' if key in cfg['BLU'] else ('yel' if key in cfg['YEL'] else ('vio' if key in cfg.get('VIO', ()) else ''))
             if k > 0 and norm(ws[k - 1][0]) == 'scrivi' and key == 'a': col = 'yel'
             if key == 'b' and k > 0 and norm(ws[k - 1][0]) == 'o': col = 'blu'
+            if ep == 'messaggio' and key == 'non' and k + 1 < len(ws) and norm(ws[k + 1][0]) == 'aprire': col = 'yel'
             nxt = ws[k + 1][1] if k + 1 < len(ws) else b + 0.3
             words.append({'w': w.upper(), 't0': round(off + a, 3), 't1': round(off + min(b, nxt), 3), 'col': col,
                           'pop': bool(col) and key in cfg['POP'] or key in ('no',) and s['who'] == 'leo', 'end': bool(re.search(r'[.!?…:,]$', w)), 'who': s['who']})

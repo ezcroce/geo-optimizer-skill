@@ -142,6 +142,21 @@ export function arms(ctx, P, p, shY, shX, sleeve, sleeveS, short, back) {
         // polsino
         const dx = a.hx - a.ex, dy = a.hy - a.ey, L = Math.hypot(dx, dy) || 1;
         tone(ctx, limb(a.hx - dx / L * 26, a.hy - dy / L * 26, a.hx - dx / L * 12, a.hy - dy / L * 12, w + 6), sleeve, sleeveS, 0, 4, 5);
+        if (p.tornCuff && a.s > 0) {     // polsino sinistro strappato con una macchia di cioccolato (l'altro Leo)
+          const ux = dx / L, uy = dy / L, nx = -uy, ny = ux, cx = a.hx - ux * 14, cy = a.hy - uy * 14, hw = (w + 6) / 2;
+          const z = new Path2D(); z.moveTo(cx + nx * hw, cy + ny * hw);
+          for (let i = 1; i <= 6; i++) { const k = 1 - i / 3; const d = i % 2 ? 13 : 2; z.lineTo(cx + nx * hw * k + ux * d, cy + ny * hw * k + uy * d); }
+          z.lineTo(cx - nx * hw - ux * 4, cy - ny * hw - uy * 4); z.lineTo(cx - nx * hw + ux * 16, cy - ny * hw + uy * 16); z.lineTo(cx + nx * hw + ux * 16, cy + ny * hw + uy * 16); z.closePath();
+          ctx.fillStyle = sleeveS; ctx.fill(z); ctx.lineWidth = 3.5; ctx.strokeStyle = OUT; ctx.stroke(z);
+          line(ctx, [[cx - nx * hw * 0.2 + ux * 6, cy - ny * hw * 0.2 + uy * 6], [cx - nx * hw * 0.35 + ux * 26, cy - ny * hw * 0.35 + uy * 26]], 3, OUT);   // filo che pende
+          // strappo a V sul bordo esterno del polsino + filo che sporge di lato (visibile anche oltre la mano)
+          const ox = a.hx - ux * 20 + nx * hw * a.s, oy = a.hy - uy * 20 + ny * hw * a.s, sd = a.s;
+          const v = new Path2D(); v.moveTo(ox - ux * 10, oy - uy * 10); v.lineTo(ox - nx * sd * 14 + ux * 1, oy - ny * sd * 14 + uy * 1); v.lineTo(ox + ux * 10, oy + uy * 10); v.closePath();
+          ctx.fillStyle = '#7a4a10'; ctx.fill(v); ctx.lineWidth = 3; ctx.strokeStyle = OUT; ctx.stroke(v);
+          ctx.lineCap = 'round'; ctx.lineWidth = 3.5; ctx.strokeStyle = OUT; ctx.beginPath(); ctx.moveTo(ox + ux * 4, oy + uy * 4); ctx.quadraticCurveTo(ox + nx * sd * 14 + ux * 14, oy + ny * sd * 14 + uy * 14, ox + nx * sd * 8 + ux * 30, oy + ny * sd * 8 + uy * 30); ctx.stroke();
+          const sx = a.hx - ux * 36 - nx * hw * 0.15 * a.s, sy = a.hy - uy * 36 - ny * hw * 0.15 * a.s;
+          ctx.fillStyle = '#6b3a1e'; ctx.fill(blob([[sx - 12, sy - 4], [sx - 2, sy - 12], [sx + 12, sy - 6], [sx + 9, sy + 8], [sx - 6, sy + 10]], 0.7)); ctx.fill(circle(sx + 15, sy + 9, 3.5));
+        }
       }
       if (!a.hide) tone(ctx, circle(a.hx, a.hy, 30), P.skin, P.skinS, a.s * 5, 4, 6);
       if (a.prop) a.prop(ctx, a);

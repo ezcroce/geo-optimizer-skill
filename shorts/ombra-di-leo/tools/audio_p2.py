@@ -213,9 +213,24 @@ EPS = {
     chimes=[], whoosh=[19.6, 42.4], swish_tr=[4.4, 7.6, 13.6, 16.3, 25.0, 28.0, 32.2, 34.6, 38.6, 44.8, 53.6, 56.4, 59.4, 65.4, 68.6, 72.4],
     choice=dict(split=76.7, ab=81.84, comments=88.2, final=90.3)),
 }
+# Il messaggio da me stesso (verticale 2D, 120 s): pad morbido, pianoforte con poche note, xilofono · tic-tac dal messaggio 4, battito nella scena 9
+EPS['messaggio'] = dict(DUR=120.0, S=(109.8, 110.3), urg=109.79, final=117.6,
+    sections=[(0, 4.8, ['Dm', 'Bb', 'Gm', 'A'], dict(mode='myst', vol=0.8)),
+              (4.8, 17.0, ['F', 'C', 'Dm', 'Bb', 'F', 'C', 'Gm', 'C'], dict(mode='calm', vol=0.75)),
+              (17.0, 25.6, ['Dm', 'Bb', 'F', 'A'], dict(mode='myst', vol=0.8)),
+              (25.6, 31.0, ['Dm', 'Em7b5', 'Dm'], dict(mode='hush', vol=0.8)),
+              (31.0, 40.6, ['Dm', 'Bb', 'Gm', 'A'], dict(mode='myst', vol=0.8)),
+              (40.6, 45.6, ['F', 'C', 'Bb', 'C'], dict(mode='comic', vol=0.8)),
+              (45.6, 58.7, ['Dm', 'Em7b5', 'Bb', 'A'], dict(mode='tense', vol=0.75)),
+              (58.7, 72.0, ['Dm', 'Bb', 'Em7b5', 'A'], dict(mode='tense', vol=0.7)),
+              (72.0, 86.6, ['Dm', 'Em7b5', 'Gm', 'A'], dict(mode='tense', vol=0.8, cres=[0.8, 1.1])),
+              (86.6, 98.0, ['Dm', 'Em7b5'], dict(mode='hush', vol=0.45)),
+              (98.0, 109.8, ['Dm', 'Bb', 'Gm', 'A'], dict(mode='tense', vol=0.8, cres=[0.8, 1.5]))],
+    chimes=[], whoosh=[17.0, 31.0, 45.6, 58.7, 86.6], swish_tr=[2.4, 7.0, 12.0, 20.4, 35.6, 50.2, 64.0, 75.6, 81.0, 90.4, 95.2, 100.0],
+    choice=dict(split=114.7, ab=115.3, comments=116.2, final=117.6))
 C = EPS[EP]; DUR = C['DUR']; N = int(SR * DUR); S0, S1 = C['S']
 SIGEPS = ('sigilli', 'sigillib', 'sig2a', 'sig2b')
-rng = np.random.default_rng({'p2a': 11, 'g2a': 31, 'g2b': 37, 'chiave': 41, 'like': 53, 'likea': 59, 'cromia': 61, 'sigilli': 67, 'sigillib': 71, 'sig2a': 73, 'sig2b': 79}.get(EP, 23))
+rng = np.random.default_rng({'p2a': 11, 'g2a': 31, 'g2b': 37, 'chiave': 41, 'like': 53, 'likea': 59, 'cromia': 61, 'sigilli': 67, 'sigillib': 71, 'sig2a': 73, 'sig2b': 79, 'messaggio': 83}.get(EP, 23))
 L = np.zeros(N); R = np.zeros(N); FX_L = np.zeros(N); FX_R = np.zeros(N)
 
 def tt(d): return np.arange(int(d * SR)) / SR
@@ -439,7 +454,40 @@ def piano_section(t0, t1, prog, vol=1.0, **_):
         for i, j in enumerate(MEL[k % 4]):                   # mano destra: melodia semplice
             if t + i * PBEAT < t1: put2(L, R, piano(mtof(tones[j] + 12), 2.2, 0.9 if i == 0 else 0.7), t + i * PBEAT, 0.3 * vol, 0.25)
         t += bar; k += 1
+# ------------------------------------------------------------------ mistero leggero (solo messaggio): pad, pianoforte rado, xilofono
+MBEAT = 60 / 80
+def xylo(f, vel=1.0):
+    t = tt(0.6); return (np.sin(2 * np.pi * f * t) + 0.35 * np.sin(2 * np.pi * f * 3.93 * t) * np.exp(-t * 30)) * np.exp(-t * 11) * np.clip(t / 0.002, 0, 1) * vel * 0.5
+def mist_section(t0, t1, prog, mode='calm', vol=1.0, cres=None, **_):
+    bar = MBEAT * 4; t = t0; k = 0
+    while t < t1 - 0.05:
+        ch = CH[prog[k % len(prog)]]; dur = min(bar, t1 - t); root = ch[0]; tones = ch[1:4]
+        cv = vol * (1 if cres is None else np.interp(t, [t0, t1], cres))
+        p = softsynth([mtof(m) for m in tones], dur, att=1.0 if mode != 'comic' else 0.3, rel=1.2, bright=0.15)
+        put2(L, R, p, t, (0.13 if mode != 'hush' else 0.09) * cv, -0.25); put2(L, R, p, t + 0.017, 0.11 * cv, 0.25)
+        if mode in ('myst', 'tense', 'hush'): put2(L, R, drone(mtof(root - 12), dur + 0.6, 1.0), t, 0.05 * cv, 0)
+        if mode == 'myst':                                   # poche note di pianoforte, che restano nell'aria
+            for i, j in enumerate([2, 0, 1] if k % 2 == 0 else [1, 2]):
+                put2(L, R, piano(mtof(tones[j] + 12), 2.6, 0.7), t + i * MBEAT * (1.5 if k % 2 == 0 else 2), 0.26 * cv, 0.2)
+            if k % 2 == 1: put2(L, R, xylo(mtof(tones[2] + 24), 0.6), t + MBEAT * 3.5, 0.1 * cv, -0.4)
+        if mode == 'calm':                                   # curiosità: xilofono in arpeggio + basso di pianoforte
+            for i in range(8):
+                m = [tones[0], tones[1], tones[2], tones[1]][i % 4] + 24
+                put2(L, R, xylo(mtof(m), 0.8 if i % 2 == 0 else 0.55), t + i * MBEAT / 2, 0.12 * cv, np.sin(i * 1.3) * 0.4)
+            put2(L, R, piano(mtof(root + 12), 2.0, 0.8), t, 0.22 * cv, -0.2); put2(L, R, piano(mtof(root + 19), 1.6, 0.6), t + MBEAT * 2, 0.18 * cv, -0.2)
+        if mode == 'comic':                                  # momento buffo: xilofono saltellante e pizzicato
+            pat = [0, 2, 1, 2, 0, 2, 3, 2]
+            for i in range(8):
+                m = [tones[0], tones[1], tones[2], tones[0] + 12][pat[i]] + 24
+                put2(L, R, xylo(mtof(m), 0.9 if i % 2 == 0 else 0.6), t + i * MBEAT / 2, 0.15 * cv, np.sin(i * 1.7) * 0.5)
+            for b in range(4): put2(L, R, pizz(mtof(root + (7 if b % 2 else 0)), 1.0, 0.5), t + b * MBEAT, 0.26 * cv, 0)
+        if mode == 'tense':                                  # pulsazione bassa morbida + una nota alta che resta sospesa
+            for b in range(4): put2(L, R, thump(0.5, 52, 0.7 if b % 2 == 0 else 0.45), t + b * MBEAT, 0.12 * cv, 0)
+            put2(L, R, piano(mtof(tones[2] + 24), 2.8, 0.6), t + MBEAT * (0.5 if k % 2 else 2.5), 0.17 * cv, 0.35)
+            if k % 2 == 1: put2(L, R, piano(mtof(tones[0] + 12), 2.6, 0.7), t + MBEAT * 2, 0.2 * cv, -0.2)
+        t += bar; k += 1
 def section(t0, t1, prog, **o):
+    if EP == 'messaggio': return mist_section(t0, t1, prog, **({'mode': 'calm', 'vol': o.get('vol', 0.8), 'cres': o.get('cres')} if 'mode' not in o else o))
     if EP in SIGEPS:
         kd = o.get('kind', 'anime')
         if kd == 'piano': return piano_section(t0, t1, prog, **o)
@@ -777,6 +825,54 @@ elif EP == 'chiave':
     for a in (66.5, 67.1, 67.8, 68.4): fx(drop(1500 - (a - 66.5) * 120), a, 0.3, 0.4)   # gocce di pioggia: qualcuno piange
     fx(swish(0.4), 69.6, 0.3); fx(swish(0.3), 72.3, 0.25, -0.4); fx(swish(0.3), 73.0, 0.25, 0.4)
     fx(leonote() * 0.6, 76.9, 0.3); fx(sparkle(6, 88), 83.4, 0.3)
+elif EP == 'messaggio':
+    def buzz(d=0.45):        # il tablet vibra
+        t = tt(d); return lp(np.sin(2 * np.pi * 140 * t) * (0.5 + 0.5 * np.sign(np.sin(2 * np.pi * 9 * t))), 600) * np.sin(np.pi * t / d) * 0.5
+    def notif(): out = np.zeros(int(1.6 * SR)); put(out, ding(1568), 0); put(out, ding(2093) * 0.7, 0.09); return out      # "ding" di notifica
+    def okding(): out = np.zeros(int(1.8 * SR)); put(out, ding(2349), 0); put(out, ding(3136) * 0.6, 0.07); put(out, sparkle(6, 96) * 0.6, 0.05); return out   # contatore +1
+    def crash():             # la tazza si rompe: breve e morbido
+        out = np.zeros(int(0.9 * SR)); put(out, lp(noise(0.25), 2500) * np.exp(-tt(0.25) * 22) * 0.6, 0)
+        for i in range(6): put(out, clink() * (0.9 - i * 0.12), 0.02 + i * 0.045 + rng.random() * 0.03)
+        return out
+    def tump(): out = np.zeros(int(1.6 * SR)); put(out, thump(1.2, 48, 1.4), 0); put(out, lp(noise(0.6), 200) * np.exp(-tt(0.6) * 6) * 0.6, 0); return lp(out, 500)   # blackout
+    def boing(d=0.5):        # Fuffi contro il vetro
+        t = tt(d); f = 260 * (1 + 0.5 * np.exp(-t * 6)) * (1 + 0.08 * np.sin(2 * np.pi * 18 * t)); return np.sin(2 * np.pi * np.cumsum(f) / SR) * np.exp(-t * 5) * 0.5
+    def squeak(d=0.6): t = tt(d); f = 1400 - 900 * t / d; return np.sin(2 * np.pi * np.cumsum(f) / SR) * np.sin(np.pi * t / d) * 0.18
+    def dindon(): out = np.zeros(int(3.2 * SR)); put(out, bellring(1319) * 1.4, 0); put(out, bellring(1047) * 1.4, 0.55); return out
+    def beat(): out = np.zeros(int(0.5 * SR)); put(out, thump(0.3, 55, 1.0), 0); put(out, thump(0.3, 50, 0.7), 0.16); return lp(out, 300)
+    def tap(): d = 0.03; t = tt(d); return (bp(noise(d), 1500, 5000) * 0.5 + np.sin(2 * np.pi * 900 * t) * 0.3) * np.exp(-t * 150)
+    def drawer(d=0.5): t = tt(d); return lp(bp(noise(d), 150, 1500), 1200) * np.sin(np.pi * t / d) * 0.5
+    for a in (0.5, 5.0, 18.1, 33.7, 37.7, 48.3, 79.0):                 # nuovi messaggi
+        fx(buzz(), a, 0.5, -0.1); fx(notif(), a + 0.25, 0.42, 0.1)
+    for a in (16.45, 30.05, 44.95, 60.05): fx(okding(), a, 0.5, 0.35)   # AVVERTIMENTI GIUSTI +1
+    for i in range(10): fx(tick(i % 2 == 0), 5.55 + i, 0.18 + i * 0.025, 0.2)   # countdown 10…1
+    for a in (11.2, 11.6, 12.3): fx(step(0.35), a, 0.3, 0.3)          # Fuffi sale sul tavolo
+    fx(swish(0.4), 13.6, 0.3, 0.3); fx(clink() * 0.5, 14.0, 0.25, 0.3)  # la coda sfiora la tazza
+    fx(whoosh(0.3), 15.25, 0.25); fx(crash(), 15.45, 0.6, 0.2)
+    fx(drawer(), 21.0, 0.4, -0.3); fx(click(), 22.0, 0.5, -0.2)       # cassetto blu · torcia
+    t = 23.4
+    while t < 25.5: fx(tick(True), t, 0.16, -0.2); t += 0.09         # il tempo vola
+    fx(tump(), 25.6, 0.75); fx(click() * 1.3, 26.7, 0.5, -0.2)        # blackout · torcia accesa
+    fx(click(), 31.0, 0.35); fx(whoosh(0.4), 31.0, 0.15)   # torna la luce
+    for i in range(6): fx(tap(), 31.9 + i * 0.13, 0.35, 0.1)          # Leo scrive "Chi sei?"
+    for i in range(3): fx(pop(1100 + i * 120), 33.3 + i * 0.15, 0.12)  # tre puntini
+    t = 40.6
+    while t < 41.4: fx(step(0.8), t, 0.35, -0.3 + (t - 40.6) * 0.6); t += 0.16   # Leo corre
+    fx(thump(0.4, 90, 1.0), 41.45, 0.4); fx(clink(), 41.47, 0.3)       # finestra chiusa
+    fx(boing(), 41.75, 0.55, 0.2); fx(squeak(0.7), 42.15, 0.6, 0.2)   # Fuffi picchia e scivola giù
+    fx(bass_hit() * 0.3, 53.9, 0.3)                                    # "NON APRIRE"
+    t = 48.9; hi = True
+    while t < 109.75:                                                   # tic... tac... sempre più veloce
+        fx(tock(hi), t, 0.13 + 0.12 * (t - 48.9) / 60.9, -0.2); hi = not hi; t += float(np.interp(t, [48.9, 86.6, 98.0, 109.8], [0.75, 0.6, 0.5, 0.3]))
+    fx(dindon(), 58.75, 0.85, 0.1)                                     # DIN-DON
+    for i, a in enumerate(np.arange(60.6, 64.9, 0.62)): fx(step(0.35), a, 0.25, -0.2 + i * 0.05)   # in punta di piedi
+    fx(creak(0.6), 65.4, 0.25); fx(swish(0.3), 65.9, 0.2)              # lo spioncino
+    fx(bass_hit() * 0.35, 66.9, 0.35)                                  # IDENTICO
+    fx(buzz(0.6), 78.9, 0.5); fx(bass_hit() * 0.3, 83.5, 0.3)
+    fx(pop(500), 87.4, 0.12); fx(pop(420), 89.9, 0.12)                 # Fuffi si siede · abbassa le orecchie
+    t = 98.2
+    while t < 109.75: fx(beat(), t, 0.4 + 0.25 * (t - 98.2) / 11.6, 0); t += float(np.interp(t, [98.2, 109.8], [0.9, 0.5]))   # battito del cuore
+    for a in (104.0, 105.0, 106.0, 107.0, 108.0): fx(swish(0.25), a, 0.2)   # tagli veloci
 elif EP == 'p2a':
     fx(sparkle(8, 86), 0.9, 0.35); fx(flame(), 1.0, 0.3)                          # "la luce"
     fx(swish(0.4), 2.3, 0.3, 0.3); fx(bass_hit() * 0.6, 7.6, 0.6)                 # "segreto"

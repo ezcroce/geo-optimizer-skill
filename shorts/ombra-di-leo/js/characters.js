@@ -305,7 +305,7 @@ export function drawCat(ctx, x, y, sc, p = {}) {
   }
   // coda
   const tailUp = hiss;
-  ctx.save(); ctx.translate(70, -60); ctx.rotate(-0.4 - tailUp * 0.5 + Math.sin(t * (2 + hiss * 10 + wag * 9)) * (0.15 + wag * 0.3) * (1 - hiss * 0.7)); ctx.scale(1, p.tailLen || 1);
+  const tT = p.tailT ?? t; ctx.save(); ctx.translate(70, -60); ctx.rotate(-0.4 - tailUp * 0.5 + (p.tailRot || 0) + Math.sin(tT * (2 + hiss * 10 + wag * 9)) * (0.15 + wag * 0.3) * (1 - hiss * 0.7)); ctx.scale(1, p.tailLen || 1);
   const tail = blob([[-8, 0], [10, 0], [26, -70], [14, -150], [-6, -160 - hiss * 20], [-4, -70]], 0.7);
   tone(ctx, hiss ? fluffy(8, -80, 22 + hiss * 10, 90, 8, 0.15 * hiss + 0.02) : tail, P.fur, P.furS, 6, 0, 5.5);
   ctx.restore();
@@ -317,7 +317,7 @@ export function drawCat(ctx, x, y, sc, p = {}) {
   // testa
   ctx.save(); ctx.translate(0, -200 - hiss * 20 + Math.sin(t * 2.4) * 2); ctx.rotate(p.tilt || 0);
   for (const s of [-1, 1]) {
-    ctx.save(); ctx.translate(s * 52, -46); ctx.rotate(s * (0.15 + hiss * 0.9));
+    ctx.save(); ctx.translate(s * 52, -46 + (p.earsDown || 0) * 14); ctx.rotate(s * (0.15 + hiss * 0.9 + (p.earsDown || 0) * 1.05));
     tone(ctx, blob([[-28, 20], [s * 6, -56], [28, 20]], 0.25), P.fur, P.furS, 0, 0, 5.5);
     flat(ctx, blob([[-14, 12], [s * 4, -34], [14, 12]], 0.25), '#ffc2cf', 0);
     ctx.restore();

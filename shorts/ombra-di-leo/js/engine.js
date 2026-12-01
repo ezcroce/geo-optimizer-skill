@@ -230,6 +230,7 @@ export function createVideo(cfg) {
     title(ctx, t);
     topLabel(ctx, t);
     if (cfg.hudFn) cfg.hudFn(ctx, t); else clockHUD(ctx, t);   // HUD personalizzato (es. contatore dei like)
+    if (cfg.hudExtra) cfg.hudExtra(ctx, t);                    // elementi fissi in più (es. contatore sotto l'orologio)
     subtitles(ctx, t);
   };
   return E;

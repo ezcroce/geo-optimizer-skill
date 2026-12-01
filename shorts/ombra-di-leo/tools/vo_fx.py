@@ -42,6 +42,12 @@ FX = {
         'orfeo': 'lowshelf=g=2:f=180,aecho=0.85:0.8:50:0.12,acompressor=threshold=-20dB:ratio=2.5:attack=5:release=80,volume=2dB',
         'giudice': 'aecho=0.85:0.9:70:0.15,acompressor=threshold=-24dB:ratio=3:attack=5:release=80,volume=15dB',
     },
+    'messaggio': {     # Il messaggio da me stesso: narratore intimo (Leo), messaggi del tablet "digitali", l'altro Leo dietro la porta
+        'narr': 'atempo=1.02,acompressor=threshold=-20dB:ratio=3:attack=5:release=80,lowshelf=g=2:f=180,volume=1.1',
+        'leo': 'atempo=1.03,acompressor=threshold=-18dB:ratio=2.5:attack=5:release=80',
+        'msg': 'atempo=1.04,highpass=f=260,lowpass=f=6500,aecho=0.8:0.5:28:0.22,acompressor=threshold=-20dB:ratio=3:attack=5:release=80,volume=1.2',
+        'altro': 'atempo=1.08,asetrate=44100*1.015,aresample=44100,tremolo=f=6:d=0.12,lowpass=f=3800,aecho=0.8:0.6:35|70:0.2|0.1,acompressor=threshold=-20dB:ratio=3:attack=5:release=80,volume=1.3',
+    },
     'cromia': {
         'narr': 'atempo=1.1,acompressor=threshold=-18dB:ratio=3:attack=5:release=80,volume=1.1',
         'leo': 'acompressor=threshold=-18dB:ratio=2.5:attack=5:release=80',

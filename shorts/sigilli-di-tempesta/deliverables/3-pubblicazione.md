@@ -24,6 +24,11 @@ Nimbo, 15 anni, davanti a tutta la città: il suo Sigillo resta **vuoto**. Un ra
 - **Settimana 2:** teaser Ep.2 "La Prova del Fulmine".
 - **Settimana 3:** sondaggio "quale Sigillo vuoi next?" (Fulmine / Pioggia / Vento / Nebbia).
 
+## Link live
+- **Player web:** https://sigilli-di-tempesta-web-acme-6428.vercel.app/ (Vercel, deploy `sigilli-ep1`). Clicca ▶ per avviare audio e animazione.
+- **Codice sorgente:** `https://github.com/ezcroce/geo-optimizer-skill/tree/sigilli-ep1/shorts/sigilli-di-tempesta`
+- Il sito carica codice/font/timeline/audio da jsDelivr pinnato al tag `sigilli-ep1` (no build lato server, tutto client-side Canvas 2D).
+
 ## Asset pronti in questa cartella
 - `sigilli-di-tempesta.mp4` — master 1080p.
 - `1-tavola.png` — tavola personaggi (cast completo).

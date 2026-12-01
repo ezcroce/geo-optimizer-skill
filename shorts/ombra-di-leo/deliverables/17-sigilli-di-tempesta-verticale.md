@@ -65,3 +65,5 @@ La versione 1:30 con la scelta A/B (vedi `16-sigilli-di-tempesta-scelta.md`) rif
 - **Audio:** lo stesso della versione 16:9, cioè `audio/sigillib/mix.wav` e `data/timeline_sigillib.json`.
 - **Anteprima:** `stage.html?m=sigillib_v&play=1`.
 - **Render:** `M=sigillib_v FPS=24 node tools/render.mjs video <cartella>` (circa 0,5 s per fotogramma). Copertina: `M=thumb_sigillib_v node tools/render.mjs thumb out.png`.
+
+**Correzione sulle versioni 16:9:** nelle versioni orizzontali consegnate prima (`sigilli-di-tempesta.mp4` e `sigilli-di-tempesta-scelta.mp4`) i sottotitoli comparivano solo sull'ultima frase, per un errore nel calcolo dei tempi in `js/wide.js`. L'errore è corretto e i due video sono stati rigenerati con i sottotitoli completi. Immagini e audio non cambiano.

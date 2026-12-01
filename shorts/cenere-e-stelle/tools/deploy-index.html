@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cenere e Stelle — Ep.1: La Scintilla Grigia</title>
+<!-- Pagina pubblica autonoma: il codice, i font, la timeline e l'audio vengono caricati
+     da un CDN pinnato al tag git __TAG__. Il ▶ avvia l'audio e usa il suo orologio
+     come tempo di animazione (window.frame). -->
+<style>
+:root{--bg:#141020;--ink:#f2f0ff;--gold:#ffd84d}
+*{box-sizing:border-box}html,body{margin:0;background:var(--bg);color:var(--ink)}
+@font-face{font-family:Fredoka;font-weight:600;src:url(fonts/fredoka-latin-600-normal.woff2)}
+@font-face{font-family:Fredoka;font-weight:700;src:url(fonts/fredoka-latin-700-normal.woff2)}
+@font-face{font-family:Baloo;font-weight:800;src:url(fonts/baloo-2-latin-800-normal.woff2)}
+@font-face{font-family:Luckiest;src:url(fonts/luckiest-guy-latin-400-normal.woff2)}
+@font-face{font-family:Caveat;font-weight:600;src:url(fonts/caveat-latin-600-normal.woff2)}
+@font-face{font-family:Caveat;font-weight:700;src:url(fonts/caveat-latin-700-normal.woff2)}
+@font-face{font-family:Anton;src:url(fonts/anton-latin-400-normal.woff2)}
+@font-face{font-family:Bangers;src:url(fonts/bangers-latin-400-normal.woff2)}
+body{display:flex;flex-direction:column;align-items:center;min-height:100vh;font-family:Fredoka,sans-serif}
+header{margin:22px 12px 6px;text-align:center}
+h1{font-family:Bangers,cursive;font-size:clamp(38px,7vw,64px);margin:0;letter-spacing:2px;color:#fff;text-shadow:4px 4px 0 #1a1428}
+.sub{font-family:Baloo,cursive;color:var(--gold);font-size:clamp(14px,2.3vw,22px);margin-top:4px}
+main{max-width:1080px;width:100%;padding:8px 14px 36px}
+.player{position:relative}
+canvas#c{width:100%;display:block;aspect-ratio:16/9;border-radius:14px;box-shadow:0 20px 60px rgba(0,0,0,.55);background:#000}
+#gate{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;cursor:pointer;z-index:2;border-radius:14px;
+ background:linear-gradient(180deg,rgba(20,16,32,.28),rgba(20,16,32,.82)),url(deliverables/5-copertina.png) center/cover no-repeat}
+#gate.off{display:none}
+#gate .big{font-family:Bangers,cursive;font-size:clamp(24px,4.5vw,44px);color:#111;background:var(--gold);padding:10px 36px;border-radius:999px;letter-spacing:1px;box-shadow:0 8px 24px rgba(255,216,77,.35)}
+#gate .tag{font-family:Caveat,cursive;font-weight:700;font-size:clamp(16px,2.6vw,26px);background:rgba(20,16,32,.75);padding:4px 18px;border-radius:10px}
+#gate .wait{font-size:13px;opacity:.7}
+.links{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin-top:16px}
+a.card{display:block;background:#1d1730;border:1px solid #3a2f5c;border-radius:12px;padding:13px 16px;color:var(--ink);text-decoration:none;font-size:13.5px;line-height:1.35}
+a.card b{display:block;font-family:Baloo,cursive;margin-bottom:4px;font-size:15px}
+a.card:hover{border-color:var(--gold)}
+footer{opacity:.55;font-size:12px;padding:14px 0 24px;text-align:center}
+</style></head><body>
+<header><h1>CENERE E STELLE</h1><div class="sub">EP. 1 · LA SCINTILLA GRIGIA — anime fantasy italiano · 3 min</div></header>
+<main>
+  <div class="player">
+    <canvas id="c"></canvas>
+    <div id="gate">
+    <div class="big" id="playbtn">▶ GUARDA L'EPISODIO</div>
+    <div class="tag">Una Scintilla grigia. Un destino dimenticato.</div>
+    <div class="wait" id="wait">caricamento…</div>
+  </div>
+  </div>
+  <div class="links">
+    <a class="card" href="?m=sheet"><b>🎭 Tavola dei personaggi</b>Ren, Kaira, Brokk, Vexar, Isolde, Pip e il Divoratore d'Ombra.</a>
+    <a class="card" href="?m=thumb"><b>🖼️ Copertina</b>Il poster ufficiale dell'episodio.</a>
+    <a class="card" href="__REPO__/blob/__TAG__/shorts/cenere-e-stelle/deliverables/cenere-e-stelle.mp4" download><b>⬇️ Scarica l'episodio (mp4)</b>1080p · 24 fps · con musica e voci.</a>
+    <a class="card" href="__REPO__/blob/__TAG__/shorts/cenere-e-stelle/deliverables/2-copione.md"><b>📜 Copione</b>Dialoghi e tempi reali del montaggio.</a>
+    <a class="card" href="__REPO__/blob/__TAG__/shorts/cenere-e-stelle/deliverables/4-episodio-2.md"><b>🚀 Anteprima Ep. 2</b>"Il Test della Cometa".</a>
+  </div>
+  <footer>Animazione 2D disegnata interamente in codice (Canvas 2D) · on twos · nessun asset esterno · audio e animazione sincronizzati</footer>
+</main>
+<script type="module">
+const REPO='__REPO__', TAG='__TAG__';
+const q=new URLSearchParams(location.search);
+const mode=q.get('m')||'video';
+document.title=mode==='sheet'?'Tavola personaggi — Cenere e Stelle':mode==='thumb'?'Copertina — Cenere e Stelle':document.title;
+const gate=document.getElementById('gate'),wait=document.getElementById('wait');
+if(mode!=='video'){gate.classList.add('off')}
+const mod=await import(mode==='sheet'?'./js/sheet.js':mode==='thumb'?'./js/thumb.js':'./js/video.js');
+const c=document.getElementById('c');c.width=mod.W;c.height=mod.H;
+if(mode==='sheet'||mode==='thumb')document.querySelector('main').style.maxWidth='720px';
+const ctx=c.getContext('2d');
+try{await Promise.all(['600 20px Fredoka','700 20px Fredoka','800 20px Baloo','20px Luckiest','600 20px Caveat','700 20px Caveat','20px Anton','20px Bangers'].map(f=>document.fonts.load(f)))}catch(e){}
+wait.textContent='pronto ✓';
+if(mod.init)await mod.init(ctx);
+window.frame=t=>{ctx.setTransform(1,0,0,1,0,0);ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';ctx.filter='none';mod.draw(ctx,t)};
+window.meta=mod.meta||{};
+const DUR=mod.DUR||180;
+if(mode!=='video'){window.frame(0)}
+else{
+  gate.addEventListener('click',async()=>{
+    gate.classList.add('off');
+    const au=new Audio('audio/mix_web.mp3');au.loop=true;
+    try{await au.play()}catch(e){alert('Il browser ha bloccato l\'audio: riavvia con un altro click.')}
+    const tick=()=>{window.frame(au.currentTime%DUR);requestAnimationFrame(tick)};tick();
+  },{once:true});
+}
+</script>
+</body></html>

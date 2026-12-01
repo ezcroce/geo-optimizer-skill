@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cenere e Stelle — Ep.1: La Scintilla Grigia</title>
+<style>
+@font-face{font-family:Fredoka;font-weight:600;src:url(fonts/fredoka-latin-600-normal.woff2)}
+@font-face{font-family:Fredoka;font-weight:700;src:url(fonts/fredoka-latin-700-normal.woff2)}
+@font-face{font-family:Baloo;font-weight:800;src:url(fonts/baloo-2-latin-800-normal.woff2)}
+@font-face{font-family:Luckiest;src:url(fonts/luckiest-guy-latin-400-normal.woff2)}
+@font-face{font-family:Caveat;font-weight:600;src:url(fonts/caveat-latin-600-normal.woff2)}
+@font-face{font-family:Caveat;font-weight:700;src:url(fonts/caveat-latin-700-normal.woff2)}
+@font-face{font-family:Anton;src:url(fonts/anton-latin-400-normal.woff2)}
+@font-face{font-family:Bangers;src:url(fonts/bangers-latin-400-normal.woff2)}
+:root{--bg:#141020;--ink:#f2f0ff;--gold:#ffd84d;--ice:#7fd8ff;--ash:#c9cbd4}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(1200px 600px at 50% -100px,#2a1f45,var(--bg));color:var(--ink);font-family:Fredoka,sans-serif;display:flex;flex-direction:column;align-items:center;min-height:100vh}
+header{margin:26px 12px 8px;text-align:center}
+h1{font-family:Bangers,cursive;font-size:clamp(40px,7vw,72px);margin:0;letter-spacing:2px;color:#fff;text-shadow:4px 4px 0 #1a1428}
+.sub{font-family:Baloo,cursive;color:var(--gold);font-size:clamp(15px,2.4vw,24px);margin-top:4px}
+main{max-width:1080px;width:100%;padding:10px 14px 40px}
+.player{position:relative;border-radius:14px;overflow:hidden;box-shadow:0 20px 60px rgba(0,0,0,.55);background:#000}
+video{width:100%;display:block;aspect-ratio:16/9}
+.poster{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:linear-gradient(180deg,rgba(20,16,32,.25),rgba(20,16,32,.78)),url(deliverables/5-copertina.png) center/cover no-repeat;cursor:pointer;transition:opacity .25s}
+.poster.playing{opacity:0;pointer-events:none}
+.playbtn{font-family:Bangers,cursive;font-size:clamp(22px,4vw,40px);color:#111;background:var(--gold);padding:10px 34px;border-radius:999px;border:0;cursor:pointer;box-shadow:0 8px 24px rgba(255,216,77,.35);letter-spacing:1px}
+.tagline{font-family:Caveat,cursive;font-weight:700;font-size:clamp(16px,2.6vw,26px);color:#fff;background:rgba(20,16,32,.75);padding:4px 18px;border-radius:10px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;margin-top:18px}
+a.card{display:block;background:#1d1730;border:1px solid #3a2f5c;border-radius:12px;padding:14px 16px;color:var(--ink);text-decoration:none;transition:transform .15s,border-color .15s}
+a.card:hover{transform:translateY(-2px);border-color:var(--gold)}
+a.card b{display:block;font-family:Baloo,cursive;margin-bottom:4px}
+a.card span{font-size:13.5px;opacity:.75;line-height:1.35;display:block}
+footer{opacity:.5;font-size:12.5px;padding:18px 0 26px;text-align:center}
+</style></head><body>
+<header>
+  <h1>CENERE E STELLE</h1>
+  <div class="sub">EP. 1 · LA SCINTILLA GRIGIA — anime fantasy italiano, 3 minuti</div>
+</header>
+<main>
+  <div class="player">
+    <video src="deliverables/cenere-e-stelle.mp4" playsinline preload="metadata"></video>
+    <div class="poster" id="poster">
+      <button class="playbtn" id="playbtn">▶ GUARDA L'EPISODIO</button>
+      <div class="tagline">Una Scintilla grigia. Un destino dimenticato.</div>
+    </div>
+  </div>
+  <div class="grid">
+    <a class="card" href="?m=sheet"><b>🎭 Tavola dei personaggi</b><span>Ren, Kaira, Brokk, Vexar, Isolde, Pip e il Divoratore d'Ombra, disegnati in codice.</span></a>
+    <a class="card" href="?m=thumb"><b>🖼️ Copertina</b><span>Il poster ufficiale dell'episodio, generato con la stessa pipeline.</span></a>
+    <a class="card" href="deliverables/2-copione.md"><b>📜 Copione</b><span>Tutti i dialoghi con i tempi reali del montaggio e le note di regia.</span></a>
+    <a class="card" href="deliverables/4-episodio-2.md"><b>🚀 Anteprima Ep. 2</b><span>"Il Test della Cometa": cosa succede dopo l'invito di Kaira.</span></a>
+  </div>
+  <footer>Animazione 2D disegnata interamente in codice (Canvas 2D) · 1920×1080 · 24 fps · animazione "on twos" · nessun asset esterno</footer>
+</main>
+<script>
+const v = document.querySelector('video'), poster = document.getElementById('poster');
+poster.addEventListener('click', () => { poster.classList.add('playing'); v.controls = true; v.play(); });
+if (new URLSearchParams(location.search).get('m') === 'sheet') location.href = 'stage.html?m=sheet';
+if (new URLSearchParams(location.search).get('m') === 'thumb') location.href = 'stage.html?m=thumb';
+</script>
+</body></html>

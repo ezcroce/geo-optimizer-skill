@@ -154,9 +154,31 @@ EPS = {
               (176.0, 180.0, ['Dm', 'Dm'], dict(kind='anime', mode='epic', vol=1.1))],
     chimes=[], whoosh=[18.0, 60.0, 72.0], swish_tr=[4.2, 7.4, 9.6, 12.8, 25.1, 28.6, 32.3, 36.0, 38.2, 42.8, 48.6, 52.2, 63.2, 65.8, 68.1, 76.6, 78.6, 83.4, 88.4, 90.0, 92.0, 93.6, 98.6, 100.4, 102.6, 106.2, 110.2, 113.0, 114.6, 120.2, 122.8, 129.4, 134.6, 137.4, 142.2, 147.6, 152.6, 156.6, 160.6, 165.6, 170.2],
     choice=None),
+  # Sigilli di Tempesta in 1:30 (montaggio di 'sigilli' + problema finale e scelta A/B)
+  'sigillib': dict(DUR=90.0, S=(75.7, 76.7), urg=72.4, final=88.6,
+    sections=[(0, 4.1, ['Dm', 'Bb', 'F', 'C'], dict(kind='anime', mode='calm', vol=0.9)),
+              (4.1, 7.5, ['F', 'C'], dict(kind='anime', mode='build', vol=0.7)),
+              (7.5, 9.55, ['Dm', 'A'], dict(kind='anime', mode='build', vol=0.8, cres=[0.8, 1.3])),
+              (9.55, 11.9, ['Dm', 'A'], dict(kind='anime', mode='epic', vol=0.9)),
+              (11.9, 15.1, ['F', 'C'], dict(kind='fairy', mode='magic', vol=0.7)),
+              (15.1, 21.0, ['Dm', 'Bb', 'Gm', 'A'], dict(kind='anime', mode='build', vol=0.75)),
+              (21.0, 22.4, ['Dm'], dict(kind='anime', mode='epic', vol=0.9)),
+              (22.4, 24.1, ['F'], dict(kind='fairy', mode='magic', vol=0.6)),
+              (24.1, 33.3, ['Dm', 'Em7b5', 'Bb', 'A'], dict(kind='anime', mode='mystery', vol=1.0)),
+              (33.3, 36.5, ['Dm', 'Bb'], dict(kind='anime', mode='build', vol=0.9, cres=[0.9, 1.3])),
+              (36.5, 41.3, ['Dm', 'Bb', 'Gm'], dict(kind='anime', mode='epic', vol=1.0)),
+              (41.3, 44.4, ['Dm', 'Em7b5'], dict(kind='anime', mode='mystery', vol=0.9)),
+              (44.4, 48.6, ['Dm', 'Bb', 'Gm'], dict(kind='anime', mode='build', vol=1.0, cres=[1.0, 1.4])),
+              (48.6, 51.6, ['Dm', 'Em7b5'], dict(kind='anime', mode='mystery', vol=0.9)),
+              (51.6, 56.6, ['Dm', 'Bb', 'Gm'], dict(kind='anime', mode='build', vol=0.9, cres=[0.8, 1.5])),
+              (56.6, 61.5, ['Dm', 'Bb', 'F'], dict(kind='anime', mode='epic', vol=1.1)),
+              (61.5, 68.45, ['Dm', 'Em7b5', 'Bb', 'A'], dict(kind='anime', mode='mystery', vol=0.95)),
+              (68.45, 75.7, ['Dm', 'Bb', 'Gm', 'A', 'Dm'], dict(kind='anime', mode='build', vol=0.65, cres=[0.8, 1.4]))],
+    chimes=[], whoosh=[24.1, 36.5], swish_tr=[4.1, 15.1, 19.6, 22.4, 27.1, 28.7, 33.3, 39.9, 41.3, 44.4, 57.5, 60.3, 61.5, 70.6, 73.3],
+    choice=dict(split=76.7, ab=81.08, comments=86.56, final=88.6)),
 }
 C = EPS[EP]; DUR = C['DUR']; N = int(SR * DUR); S0, S1 = C['S']
-rng = np.random.default_rng({'p2a': 11, 'g2a': 31, 'g2b': 37, 'chiave': 41, 'like': 53, 'likea': 59, 'cromia': 61, 'sigilli': 67}.get(EP, 23))
+rng = np.random.default_rng({'p2a': 11, 'g2a': 31, 'g2b': 37, 'chiave': 41, 'like': 53, 'likea': 59, 'cromia': 61, 'sigilli': 67, 'sigillib': 71}.get(EP, 23))
 L = np.zeros(N); R = np.zeros(N); FX_L = np.zeros(N); FX_R = np.zeros(N)
 
 def tt(d): return np.arange(int(d * SR)) / SR
@@ -381,7 +403,7 @@ def piano_section(t0, t1, prog, vol=1.0, **_):
             if t + i * PBEAT < t1: put2(L, R, piano(mtof(tones[j] + 12), 2.2, 0.9 if i == 0 else 0.7), t + i * PBEAT, 0.3 * vol, 0.25)
         t += bar; k += 1
 def section(t0, t1, prog, **o):
-    if EP == 'sigilli':
+    if EP in ('sigilli', 'sigillib'):
         kd = o.get('kind', 'anime')
         if kd == 'piano': return piano_section(t0, t1, prog, **o)
         if kd == 'fairy': return fairy_section(t0, t1, prog, **o)
@@ -828,7 +850,14 @@ elif EP == 'cromia':
     # 3%
     fx(hum(1.8, 233), 76.4, 0.5); fx(bass_hit() * 0.6, 76.45, 0.5); fx(hum(1.6, 247), 78.2, 0.4); fx(sparkle(6, 92), 78.4, 0.3)
 
-elif EP == 'sigilli':
+elif EP in ('sigilli', 'sigillib'):
+    if EP == 'sigillib':     # stessi effetti dell'episodio lungo, spostati sul nuovo montaggio (quelli fuori dai pezzi tenuti si scartano)
+        REMAP = [(1.8, 5.9), (13.0, 16.4), (20.7, 28.3), (38.3, 42.8), (44.0, 45.4), (46.0, 47.4), (49.2, 50.9), (55.0, 56.6), (58.2, 59.8), (60.8, 62.2), (63.2, 67.8),
+                 (68.2, 71.4), (72.2, 75.6), (76.6, 78.0), (80.3, 83.4), (84.2, 88.4), (91.0, 99.9), (100.4, 101.6), (108.0, 109.6), (110.4, 111.6), (113.0, 119.95)]
+        _fx0 = fx; _n0 = np.concatenate([[0], np.cumsum([b - a for a, b in REMAP])])
+        def fx(x, at, *a, **k):
+            for (o0, o1), n in zip(REMAP, _n0):
+                if o0 - 0.15 <= at < o1: return _fx0(x[int(max(0, o0 - at) * SR):], n + max(0, at - o0), *a, **k)
     def thunder(d=3.0): t = tt(d); return (lp(noise(d), 400) * 2.5 * np.exp(-t * 1.2) + bp(noise(d), 800, 5000) * np.exp(-t * 6) * 1.2) * np.clip(t / 0.01, 0, 1) * 0.5
     def lowthunder(d=3.5): t = tt(d); return (lp(noise(d), 160) * 3.2 * np.exp(-t * 0.9) * (0.6 + 0.4 * np.sin(2 * np.pi * 1.3 * t) ** 2) + thump(d, 38, 1.0) * 0.6) * np.clip(t / 0.08, 0, 1) * 0.5
     def boom(): d = 2.2; t = tt(d); return thump(d, 45, 1.4) + lp(noise(d), 500) * np.exp(-t * 2.5) * 1.6 + bp(noise(d), 600, 6000) * np.exp(-t * 8) * 0.8
@@ -888,6 +917,19 @@ elif EP == 'sigilli':
     for a in (162.0, 164.4, 167.4, 176.6): fx(thunder(2.5), a, 0.45, np.sin(a) * 0.5)
     fx(thunder(2.5), 172.3, 0.2, 0.5)
     fx(boom() * 0.7, 170.0, 0.8); fx(sparkle(14, 86), 170.05, 0.45); fx(bell(mtof(86), 2.4), 176.2, 0.3)
+    if EP == 'sigillib':
+        fx = _fx0
+        fx(crowd(24.0, 0, 0.5), 0.0, 0.6)                                   # folla dell'arena (il pezzo lungo inizia prima del primo taglio)
+        # il Sigillo nero resta aperto e risucchia l'arena
+        fx(lowthunder(4.0), 68.5, 0.9); fx(thunder(2.5), 68.6, 0.5); fx(rise(3.0, 120, 600) * 0.8, 68.6, 0.5)
+        d = 7.2; t = tt(d); fx(lp(noise(d), 380) * (0.5 + 0.5 * np.sin(2 * np.pi * 0.7 * t) ** 2) * np.clip(t / 1.0, 0, 1) * np.clip((d - t) / 0.3, 0, 1) * 1.6, 68.5, 0.3)
+        for a in (69.2, 69.9, 71.0, 72.3): fx(zapS(0.5), a, 0.2, np.sin(a * 3) * 0.6)
+        fx(lowthunder(3.0), 71.6, 0.35); fx(thump(0.5, 60, 1.0), 73.3, 0.5)
+        for i in range(5): fx(beep(900 if i % 2 else 760), 73.5 + i * 0.42, 0.35)    # l'inchiostro sta finendo
+        # la scelta
+        fx(bass_hit() * 0.7, 76.72, 0.6); fx(lowthunder(2.5) * 0.6, 76.9, 0.4, -0.5); fx(bell(mtof(62), 2.0), 76.9, 0.35, -0.5)
+        fx(zapS(0.6), 81.08, 0.45, 0.5); fx(bell(mtof(81), 2.0), 81.1, 0.35, 0.5); fx(sparkle(10, 88), 81.15, 0.3, 0.5)
+        fx(pop(800), 86.6, 0.4, -0.3); fx(pop(950), 86.95, 0.4, 0.3)
 
 else:
     fx(sparkle(8, 86), 1.6, 0.35)                                                  # "Nerino"
@@ -920,15 +962,16 @@ else:
 if EP != 'sigilli':
     i0, i1 = int(S0 * SR), int((S0 + 0.25) * SR)
     for b in (FX_L, FX_R): b[i0:i1] *= np.linspace(1, 0, i1 - i0); b[i1:int(S1 * SR)] = 0
-if EP in ('like', 'likea'):                         # anche i tamburi aggiunti dopo si fermano col silenzio
+if EP in ('like', 'likea', 'sigillib'):                         # anche i tamburi aggiunti dopo si fermano col silenzio
     for b in (L, R): b[i0:i1] *= np.linspace(1, 0, i1 - i0); b[i1:int(S1 * SR)] = 0
 # ------------------------------------------------------------------ VOCE + ducking + mix
 w = wave.open(os.path.join(ROOT, f'audio/{EP}/vo_full.wav')); vo = np.frombuffer(w.readframes(w.getnframes()), np.int16).astype(np.float64) / 32768; vo = np.pad(vo, (0, max(0, N - len(vo))))[:N]
 hop = 441; ev = np.sqrt(np.convolve(vo ** 2, np.ones(hop * 8) / (hop * 8), 'same'))
-duck = 1 - (0.6 if EP != 'sigilli' else 0.78) * np.clip(ev / 0.05, 0, 1); duck = np.convolve(duck, np.ones(4410) / 4410, 'same')
+duck = 1 - (0.6 if EP not in ('sigilli', 'sigillib') else 0.78) * np.clip(ev / 0.05, 0, 1); duck = np.convolve(duck, np.ones(4410) / 4410, 'same')
 tm = np.arange(N) / SR
-mus = 0.55 * np.interp(tm, [0, C['urg'] - 9, C['urg'], S0, S1, C['final'], DUR], [1.6, 1.6, 1.8, 2.3, 1.6, 1.9, 2.6]) if EP != 'sigilli' else 0.36 * np.interp(tm, [0, 176.0, 179.6, DUR], [1.8, 1.9, 0.4, 0.0])
-FXG = 0.65 if EP != 'sigilli' else 0.42; FXD = 1 if EP != 'sigilli' else (0.45 + 0.55 * duck)
+mus = 0.55 * np.interp(tm, [0, C['urg'] - 9, C['urg'], S0, S1, C['final'], DUR], [1.6, 1.6, 1.8, 2.3, 1.6, 1.9, 2.6]) if EP not in ('sigilli', 'sigillib') else (0.36 * np.interp(tm, [0, 176.0, 179.6, DUR], [1.8, 1.9, 0.4, 0.0]) if EP == 'sigilli' else
+      0.36 * np.interp(tm, [0, C['urg'] - 4, C['urg'], S0, S1, C['final'], DUR], [1.8, 1.8, 2.0, 2.4, 1.4, 1.7, 1.9]))
+FXG = 0.65 if EP not in ('sigilli', 'sigillib') else 0.42; FXD = 1 if EP not in ('sigilli', 'sigillib') else (0.45 + 0.55 * duck)
 outL = L * duck * mus + FX_L * FXG * FXD + vo; outR = R * duck * mus + FX_R * FXG * FXD + vo
 for dl, g in [(0.031, 0.16), (0.053, 0.1)]:
     k = int(dl * SR); outL[k:] += (L[:-k] * duck[:-k] * mus[:-k] + FX_L[:-k] * FXG) * g; outR[k:] += (R[:-k] * duck[:-k] * mus[:-k] + FX_R[:-k] * FXG) * g * 0.9

@@ -121,6 +121,16 @@ EP = {
  ], YEL={'disegna.', 'disegna', 'gufo', 'fidati', 'pasticcio', 'luce', 'torneo', 'turno', 'scommettiamo', 'fulmine', 'prezzo', 'solo', 'grazie', 'forte', 'sogno', 'disegnare', 'batterò', 'male', 'nessuno'},
     BLU={'sigillo', 'vuoto', 'proibito', 'tratto', 'tempesta'}, VIO={'regina', 'noctis', 'vortea', 'davvero', 'mio', 'magia', 'sveglio', 'nuovo'},
     POP={'disegna', 'gufo', 'pasticcio', 'scommettiamo', 'vuoto', 'proibito', 'noctis', 'batterò', 'sogno', 'forte', 'mio'}),
+ # Sigilli di Tempesta in 1:30 con scelta A/B: ('=', indice battuta di 'sigilli', '@nuovo inizio') riusa la battuta già tagliata dell'episodio lungo
+ # (stessa clip, stessi tempi: le inquadrature rimontate restano in sincrono). Le battute nuove sono in audio/sigillib/vo/.
+ 'sigillib': dict(dur=90.0, tail=0, base='sigilli', lines=[
+    ('=', 0, '@0.4'), ('=', 1, '@4.5'), ('=', 2, '@12.0'), ('=', 5, '@15.2'), ('=', 6, '@19.8'), ('=', 7, '@22.8'),
+    ('=', 8, '@28.9'), ('=', 9, '@33.5'), ('=', 10, '@41.6'), ('=', 11, '@46.2'), ('=', 12, '@51.8'), ('=', 14, '@63.1'),
+    ('orfeo_p', 'orfeo', "Il Sigillo nero sta inghiottendo l'arena! Leo, ti resta inchiostro per un solo tratto!", '@69.9'),
+    ('leo_ab', 'leo', "A: copio la magia della Regina… ma il suo buio può restarmi dentro. B: un fulmine insieme a Selene… più debole, ma non sono solo. Cosa faccio? Scrivi A o B nei commenti!", '@76.9'),
+ ], YEL={'disegna.', 'disegna', 'gufo', 'fidati', 'pasticcio', 'torneo', 'turno', 'scommettiamo', 'male', 'solo', 'fulmine', 'selene', 'commenti', 'insieme'},
+    BLU={'sigillo', 'vuoto', 'tratto', 'inchiostro'}, VIO={'regina', 'noctis', 'vortea', 'davvero', 'magia', 'nuovo', 'nero', 'buio', 'arena'},
+    POP={'disegna', 'gufo', 'pasticcio', 'scommettiamo', 'vuoto', 'noctis', 'tratto', 'buio', 'insieme', 'commenti'}),
  'cromia': dict(dur=90.0, tail=0, lines=[
     ('leo', 'leo', "In questo mondo è rimasto un solo colore. E tra pochi minuti sparirà. Io sono l'unico che può salvarlo.", '@0.25'),
     ('narr', 'narr', "Tutto è cominciato quando Leo ha aperto l'armadio sbagliato.", '@7.4'),
@@ -262,17 +272,26 @@ def align(script_words, asr):
 def main():
     ep = sys.argv[1]; plan = '--plan' in sys.argv; cfg = EP[ep]
     asr = json.load(open(os.path.join(HERE, 'asr_p2.json')))
-    # allinea ogni clip con l'intero copione di quella clip (battute nell'ordine)
-    clips = {}
-    for li, L in enumerate(cfg['lines']):
-        clips.setdefault(L[0], []).append(li)
-    words_by_line = {}
-    for clip, lis in clips.items():
-        sw, owner = [], []
-        for li in lis:
-            ws = cfg['lines'][li][2].split(); sw += ws; owner += [li] * len(ws)
-        T = align(sw, asr_tokens(asr[f'{ep}/{clip}.wav']))
-        for w, li, tt in zip(sw, owner, T): words_by_line.setdefault(li, []).append([w, tt[0], tt[1]])
+    def words_of(ep, lines):
+        # allinea ogni clip con l'intero copione di quella clip (battute nell'ordine)
+        clips, wbl = {}, {}
+        for li, L in enumerate(lines):
+            if L[0] != '=': clips.setdefault(L[0], []).append(li)
+        for clip, lis in clips.items():
+            sw, owner = [], []
+            for li in lis:
+                ws = lines[li][2].split(); sw += ws; owner += [li] * len(ws)
+            T = align(sw, asr_tokens(asr[f'{ep}/{clip}.wav']))
+            for w, li, tt in zip(sw, owner, T): wbl.setdefault(li, []).append([w, tt[0], tt[1]])
+        return wbl
+    words_by_line = words_of(ep, cfg['lines']); src_ep = {}
+    if cfg.get('base'):                          # battute riprese dall'episodio base, con il loro allineamento originale
+        bl = EP[cfg['base']]['lines']; bw = words_of(cfg['base'], bl); new = []
+        for li, L in enumerate(cfg['lines']):
+            if L[0] == '=':
+                B = bl[L[1]]; new.append((B[0], B[1], B[2], L[2]) + tuple(B[4:])); words_by_line[li] = [list(w) for w in bw[L[1]]]; src_ep[li] = cfg['base']
+            else: new.append(L)
+        cfg = dict(cfg, lines=new)
     # posizionamento
     segs, t = [], 0.0
     for li, L in enumerate(cfg['lines']):
@@ -294,7 +313,7 @@ def main():
     N = int(SR * dur); full = np.zeros(N, np.float32); spk = {k: np.zeros(N, np.float32) for k in ('leo', 'narr', 'nonna', 'ombra', 'fuffi', 'custode', 'mia', 'sindaco', 'mago', 'figura', 'sistema', 'orsolo', 'nebbio', 'giudice', 'selene', 'dorian', 'malvia', 'orfeo', 'servitore')}
     words, lines = [], []
     for s in segs:
-        x, sr = load(os.path.join(ROOT, 'audio', ep, 'vo', s['clip'] + '.wav')); assert sr == SR
+        x, sr = load(os.path.join(ROOT, 'audio', src_ep.get(s['li'], ep), 'vo', s['clip'] + '.wav')); assert sr == SR
         seg = x[int(s['c0'] * SR):int(s['c1'] * SR)].copy(); fade = int(0.02 * SR)
         seg[:fade] *= np.linspace(0, 1, fade); seg[-fade:] *= np.linspace(1, 0, fade)
         i0 = int(s['at'] * SR); n = min(len(seg), N - i0); full[i0:i0 + n] += seg[:n]; spk[s['who']][i0:i0 + n] += seg[:n]

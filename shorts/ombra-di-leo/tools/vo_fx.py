@@ -23,6 +23,10 @@ FX = {
         'orfeo': 'lowshelf=g=2:f=180,aecho=0.85:0.8:50:0.12,acompressor=threshold=-20dB:ratio=2.5:attack=5:release=80,volume=2dB',
         'servitore': 'asetrate=44100*0.92,aresample=44100,atempo=1.06,highpass=f=90,aecho=0.8:0.6:90:0.15',
     },
+    'sigillib': {      # versione 1:30 con scelta A/B: battute nuove (le altre vengono da audio/sigilli)
+        'orfeo_p': 'lowshelf=g=2:f=180,aecho=0.85:0.8:50:0.12,acompressor=threshold=-20dB:ratio=2.5:attack=5:release=80,volume=2dB',
+        'leo_ab': 'atempo=1.06,acompressor=threshold=-18dB:ratio=2.5:attack=5:release=80',
+    },
     'cromia': {
         'narr': 'atempo=1.1,acompressor=threshold=-18dB:ratio=3:attack=5:release=80,volume=1.1',
         'leo': 'acompressor=threshold=-18dB:ratio=2.5:attack=5:release=80',

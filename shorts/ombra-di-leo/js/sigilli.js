@@ -689,4 +689,4 @@ shot(170.2, 180, 'cut', (ctx, gt, lt) => {          // il titolo completo · "Un
 export const SIGILS = [4.5, 4.9, 5.3, 7.55, 20.9, 70.4, 72.5, 76.8, 90.6, 94.3, 147.8, 166.0];
 export { IMPACTS };
 // per la copertina (js/thumb_sigilli.js)
-export { leo, selene, dorian, blackSigil, glowA, speed, drawnTitle, add };
+export { leo, selene, dorian, blackSigil, glowA, speed, drawnTitle, add, battleBg, inkGauge, grade, sfx, hLines };

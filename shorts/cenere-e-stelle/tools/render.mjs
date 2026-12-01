@@ -50,8 +50,10 @@ else if (mode === 'still') {
   const n0 = Math.round(FROM * FPS), n1 = Math.round(TO * FPS);
   const t0 = Date.now();
   for (let n = n0; n < n1; n += STEP) {
+    const f = path.join(out, `f${String(n).padStart(5, '0')}.jpg`);
+    if (fs.existsSync(f)) continue; // riprendibile: salta i frame già scritti
     await page.evaluate(t => window.frame(t), n / FPS);
-    await grab(path.join(out, `f${String(n).padStart(5, '0')}.jpg`), Number(process.env.Q || 94));
+    await grab(f, Number(process.env.Q || 94));
     if (n % 240 === 0) console.log('frame', n, ((Date.now() - t0) / 1000).toFixed(0) + 's');
   }
   console.log('done', n1 - n0, 'frames', ((Date.now() - t0) / 1000).toFixed(0) + 's');

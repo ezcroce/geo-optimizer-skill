@@ -121,6 +121,7 @@ Tutto è disegnato via codice (Canvas 2D), frame per frame, con rendering determ
 | `custode-ep5.mp4` | Chi è davvero il Custode?, episodio 5/5: Ettore (90 s, finale della serie con scelta della prossima storia) |
 | `custode-ep5-copertina.png` | Copertina dell'episodio 5/5 |
 | `43-custode-ep5.md` | Copione scena per scena, descrizione visiva, parole gialle, musica e suoni, testo A/B |
+| `44-il-drago-di-carta.md` | Il drago di carta: nuova storia fantasy in 5 capitoli (Leo, Mia, Fuffi), con domanda A/B finale e schema per la serie video |
 
 ## Struttura
 - `stage.html` — pagina di rendering (`?m=video`, `?m=sheet`, `?m=thumb`, `&play=1` per l'anteprima live).

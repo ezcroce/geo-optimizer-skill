@@ -297,6 +297,10 @@ GD_MOOD = {
   'pp3': [(_CA, _C, 0.75), (_CA, _C, 0.7), (_HU, _H, 0.8), (_TE, _T, 0.8, [0.8, 1.4])],
   'pp4': [(_HU, _H, 0.8), (_DM, _M, 0.8), (_HU, _H, 0.75), (_CA, _C, 0.75), (_TE, _T, 0.8, [0.8, 1.4])],
   'pp5': [(_DM, _M, 0.8), (_TE, _T, 0.8, [0.8, 1.3]), (_CA, _C, 0.75), (_HU, _H, 0.8)],
+  # Chi è davvero il Custode?
+  'cu1': [(_DM, _M, 0.8), (_HU, _H, 0.75), (_DM, _M, 0.8), (_CA, _C, 0.7), (_TE, _T, 0.8, [0.8, 1.4])],
+  'cu2': [(_DM, _M, 0.8), (_HU, _H, 0.8), (_CA, _C, 0.7), (_DM, _M, 0.75), (_TE, _T, 0.8, [0.8, 1.4])],
+  'cu4': [(_DM, _M, 0.8), (_DM, _M, 0.75), (_CA, _C, 0.65), (_HU, _H, 0.75), (_TE, _T, 0.8, [0.8, 1.4])],
 }
 def _gd_entry(ep):
     env = _gd_env(ep); src = open(os.path.join(ROOT, f'js/{ep}.js')).read()
@@ -1146,6 +1150,74 @@ elif EP.startswith('pp'):
         fx(sparkle(10, 88), T(17) + 0.3, 0.25)
         drops(T(18) + 0.2, T1(18), 8, 0.07)                                                  # quando piove piano
         fx(plin(1568), T1(18) + 0.3, 0.4); fx(sparkle(10, 88), T1(18) + 0.4, 0.3)             # FINE
+elif EP.startswith('cu'):
+    # serie del Custode: firma = il "tin" del campanellino; ogni ricordo = "ding" + lanterna gialla che si accende; neve = fruscio ovattato
+    def tin(): out = np.zeros(int(1.6 * SR)); put(out, ding(2637), 0); put(out, ding(3951) * 0.45, 0.004); put(out, celesta(mtof(100), 0.5, 0.4), 0.01); return out
+    def ricordo(): out = np.zeros(int(2.2 * SR)); put(out, ding(1568), 0); put(out, ding(2349) * 0.6, 0.08); put(out, flame() * 0.6, 0.15); put(out, sparkle(10, 88) * 0.6, 0.2); return out
+    def snowfx(d=3.0, g=1.0): t = tt(d); return lp(bp(noise(d), 300, 2500), 1800) * 0.12 * np.clip(np.minimum(t, d - t) / 0.8, 0, 1) * g
+    def wind(d=2.0, g=1.0): t = tt(d); return bp(noise(d), 250, 1400) * (0.6 + 0.4 * np.sin(2 * np.pi * 0.7 * t + 1)) * np.sin(np.pi * t / d) ** 2 * 0.3 * g
+    def carillon(t0, notes, dt=0.32, g=0.16):
+        for i, m in enumerate(notes): fx(celesta(mtof(m), 1.0, 0.7), t0 + i * dt, g, 0.2 * np.sin(i))
+    def steps(t0, n, dt=0.32, g=0.12, pan=0.0):
+        for i in range(n): fx(step(0.6), t0 + i * dt, g, pan + 0.05 * i)
+    def meow(d=0.75):
+        t = tt(d); u = t / d; f = 560 + 340 * np.sin(np.pi * np.clip(u * 1.3, 0, 1)) - 160 * u; ph = 2 * np.pi * np.cumsum(f) / SR
+        x = sum(w * np.sin(k * ph) for k, w in [(1, 1), (2, 0.6), (3, 0.35), (4, 0.2), (5, 0.1)])
+        return bp(x, 350, 3500) * np.sin(np.pi * u) ** 1.5 * 0.35
+    G = C['env']; T, T1, M, W, END = G['T'], G['T1'], G['M'], G['W'], G['END']; NL = G['NL']
+    for a in C['labels']: fx(pop(820), a + 0.12, 0.18, -0.6)                                # pop al cambio di etichetta
+    fx(pop(750), END + 0.68, 0.25, -0.4); fx(pop(850), END + 0.83, 0.25, 0.4); fx(pop(700), END + 1.38, 0.25); fx(sparkle(10, 88), C['final'], 0.3)   # schermata A/B
+    fx(tin(), END + 0.13, 0.45, 0.0)                                                         # firma: il dilemma si apre
+    if EP == 'cu1':
+        fx(tin(), T(0) + 0.6, 0.35, 0.2); fx(sparkle(6, 82), M(0, 0.5), 0.15)
+        fx(sparkle(5, 90), T(1) + 2.0, 0.15); fx(clink(), T(1) + 2.2, 0.25); fx(clink(), T(1) + 2.5, 0.2)   # la lanterna trema
+        fx(sparkle(10, 86), T(2) + 1.2, 0.22)                                                # la scritta sul vetro
+        steps(T(4) + 0.2, 9, 0.24, 0.14, -0.3)                                               # corsi in piazza
+        fx(swish(0.6), T(5) + 0.3, 0.18)                                                     # quasi trasparente
+        fx(hiss(0.8), T(7) + 1.4, 0.08)
+        fx(wind(2.4, 0.6), T(10) + 0.2, 0.25, 0.3)
+        fx(pop(500), T(11) + 0.15, 0.2); steps(T(11) + 0.7, 10, 0.15, 0.1, 0.2)              # Fuffi salta giù e corre
+        fx(sparkle(6, 78), M(12, 0.6), 0.15)
+        fx(sparkle(8, 92), T(13) + 0.25, 0.2)                                                # la E si illumina
+        fx(ricordo(), T(14) + 0.3, 0.5, 0.25)                                                # PRIMO RICORDO
+        fx(flame(), T(15) + 0.4, 0.2)                                                        # il lampione si accende
+        fx(tin(), M(16, 0.55) + 0.1, 0.45, 0.1); fx(tin(), M(16, 0.55) + 0.7, 0.3, 0.1)       # il campanellino
+        fx(swish(0.9), T(18) + 0.5, 0.25); fx(sparkle(8, 84), T(18) + 1.0, 0.15)             # sparì
+    elif EP == 'cu2':
+        fx(tin(), T(0) + 0.4, 0.3, 0.2)
+        steps(T(1) + 0.3, 12, 0.3, 0.12, -0.4)                                               # giù per le scale dell'archivio
+        fx(hiss(1.0), T(2) + 0.6, 0.15); fx(pop(400), T(2) + 0.7, 0.15)                     # la polvere
+        for i in range(5): fx(thump(0.3, 140, 0.6), T(4) + 0.3 + i * 0.4, 0.12, -0.4 + i * 0.2)   # scatole sul tavolo
+        fx(swish(0.4), M(4, 0.55) + 0.1, 0.2)                                                # la cartella
+        fx(shutter() * 0.5, T(5) + 0.3, 0.2); fx(sparkle(6, 80), T(5) + 0.8, 0.15)          # la foto
+        fx(tin(), T(7) + 1.0, 0.25, 0.3)                                                     # "ha un campanellino!"
+        fx(sparkle(6, 76), M(10, 0.6), 0.12)                                                 # il nome sbiadito
+        fx(ricordo(), T(11) + 0.3, 0.5, 0.25)                                                # SECONDO RICORDO
+        for i in range(4): fx(click(), T(12) + 0.2 + i * 0.18, 0.12, 0.2)                     # le luci tremano
+        fx(swish(0.7), T(13) + 0.1, 0.2)
+        fx(hiss(0.8), T(17) + 0.3, 0.08)
+        for i in range(3): fx(tin(), T(18) + 2.2 + i * 0.7, 0.42, 0.1 * (i - 1))               # tre volte, da solo
+        fx(sparkle(8, 88), T(19) + 0.7, 0.2)
+    elif EP == 'cu4':
+        fx(tin(), T(0) + 0.4, 0.3, 0.2)
+        steps(T(1) + 0.2, 8, 0.3, 0.12, -0.3)
+        fx(sparkle(6, 84), T(2) + 0.3, 0.15)
+        fx(whoosh(0.9), T(3) + 1.0, 0.3); fx(snowfx(T(12) - T(3) - 1.5), T(3) + 1.5, 0.45)   # la neve del ricordo
+        carillon(T(4) + 0.2, [76, 79, 83, 81, 79, 76, 74, 76], 0.38, 0.14)                   # carillon del flashback
+        fx(flame(), M(4, 0.6), 0.2)                                                          # il lampione si accende
+        fx(meow(), T(5) + 0.4, 0.25, 0.4); steps(M(5, 0.5), 8, 0.22, 0.1, 0.2)               # Mimì scappa, io la seguo
+        fx(wind(2.0, 0.6), T(6) + 0.2, 0.2)
+        fx(sparkle(10, 80), T(7) + 0.3, 0.2); fx(whoosh(0.8), M(7, 0.5) - 0.1, 0.25)          # la luce azzurra
+        fx(meow(0.6), T(8) + 0.6, 0.2, 0.3); fx(sparkle(6, 90), M(8, 0.6), 0.15)              # la porticina
+        fx(tin(), M(9, 0.6) + 0.1, 0.45)                                                     # il campanellino per Rosa
+        fx(sparkle(8, 84), T(10) + 1.2, 0.18)
+        fx(swish(1.0), T(11) + 0.5, 0.2); fx(hiss(1.0), T(11) + 1.0, 0.06)                   # tutti si dimenticarono
+        fx(whoosh(0.6), T(12) - 0.1, 0.3); fx(pop(600), T(12) + 1.3, 0.2)
+        fx(tin(), M(13, 0.55) + 0.1, 0.45, 0.1)                                              # il campanellino di Fuffi
+        fx(ricordo(), T(14) + 0.3, 0.5, 0.25)                                                # QUARTO RICORDO
+        fx(hiss(0.8), T(15) + 0.3, 0.08)
+        fx(snowfx(T1(17) - T(16) + 0.5, 1.2), T(16) - 0.25, 0.5); fx(wind(3.0, 0.5), T(16) + 0.2, 0.2)   # la prima neve
+        fx(chime(880), T(17) + 1.6, 0.35, 0.2)                                               # le cinque
 elif EP.startswith('fz'):
     def okding(): out = np.zeros(int(1.8 * SR)); put(out, ding(2349), 0); put(out, ding(3136) * 0.6, 0.07); put(out, sparkle(6, 96) * 0.6, 0.05); return out   # contatore indizi +1
     def purr(d=1.6): t = tt(d); return lp(noise(d), 160) * (0.6 + 0.4 * np.sin(2 * np.pi * 24 * t)) * np.sin(np.pi * t / d) * 0.5

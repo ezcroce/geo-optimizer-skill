@@ -315,7 +315,7 @@ for _ep, _L in FZ.items():
 
 # Il gatto che tutti hanno dimenticato (5 episodi): copione in gd_script.py · una clip per personaggio (voci diverse)
 from gd_script import S as GD
-GAPK = {'pp1': 1.0, 'pp2': 1.7, 'pp3': 1.5, 'pp4': 1.5, 'pp5': 1.7}   # pause più lunghe dove il copione è corto (storia ~76-80 s come gd)
+GAPK = {'pp1': 1.0, 'pp2': 1.7, 'pp3': 1.5, 'pp4': 1.5, 'pp5': 1.7, 'cu1': 0.7, 'cu2': 0.7, 'cu3': 0.7, 'cu4': 0.7, 'cu5': 0.7}   # pause più lunghe dove il copione è corto (storia ~76-80 s come gd)
 GDW = dict(
  gd1=(set("gatto esiste me fuffi foto frigo buco cuscino caldo campanellino quaderno vuoti zampetta dorata altalena trasparente secondo impronte dorate svanire biblioteca cinque tramonti lanterna azzurra luce voltò scappai biglietto lanterne sempre miagolio commenti stanotte alba".split()),
       {'esiste', 'buco', 'caldo', 'vuoti', 'dorata', 'trasparente', 'svanire', 'tramonti', 'scappai', 'sempre', 'miagolio', 'commenti'}),
@@ -352,7 +352,7 @@ for _ep, _L in GD.items():
     if _ep not in GDW: continue
     _y, _p = GDW[_ep]
     _cm = __import__('pc_script').CLIP.get(_ep[:2], {})
-    EP[_ep] = dict(dur=90.0, tail=0, lines=[(_cm.get(w, w), w, t, g * GAPK.get(_ep, 1.0) if isinstance(g, (int, float)) else g) for w, t, g in _L], YEL={norm(x) for x in _y | _p}, BLU=set(), POP={norm(x) for x in _p})
+    EP[_ep] = dict(dur=90.0, tail=0, lines=[(_cm.get(w, w), w, t, g * (GAPK.get(_ep, 1.0) if _k < len(_L) - 2 else 1.0) if isinstance(g, (int, float)) else g) for _k, (w, t, g) in enumerate(_L)], YEL={norm(x) for x in _y | _p}, BLU=set(), POP={norm(x) for x in _p})
 
 def spk_fx(seg, f):
     """effetto per personaggio sulle battute della clip comune: ricampiona (voce più acuta/grave e più veloce/lenta), filtro, eco"""

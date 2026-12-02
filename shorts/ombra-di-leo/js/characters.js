@@ -23,6 +23,9 @@ export const KIDS = {
   nova: { hair: 'bob', lash: true, pal: { skin: '#f0c49e', skinS: '#d9a078', hair: '#5a3d8a', hairS: '#3f2866', hood: '#4fd1c5', hoodS: '#2fb0a4', jeans: '#3a3f6a', jeansS: '#2a2e52', iris: '#3f8a4a', stripe: '#4fd1c5' } },
   // Tommaso della serie "Il gatto che tutti hanno dimenticato": tondo, cappellino rosso, maglietta verde
   tom: { hair: 'cap', sx: 1.14, pal: { skin: '#ffdcc0', skinS: '#f0b494', hair: '#6a4630', hairS: '#4b2f1f', hood: '#4cbf72', hoodS: '#36a05a', jeans: '#4a5f9a', jeansS: '#364878', iris: '#5a3a22', stripe: '#4cbf72', cap: '#e8423a', capS: '#b82e28' } },
+  // Chi è davvero il Custode?: Ettore da bambino (berretto di lana azzurro col pompon, cappottino marrone) e Rosa a dieci anni
+  ettore: { hair: 'beanie', pal: { skin: '#ffdcc4', skinS: '#efb594', hair: '#5a3a26', hairS: '#3e2618', hood: '#9a6a44', hoodS: '#7a5032', jeans: '#4a4038', jeansS: '#342c26', iris: '#5a7ab8', stripe: '#3d6fd1', cap: '#3d6fd1', capS: '#2a52a8', shoe: '#4a3426', shoeS: '#32241a' } },
+  rosak: { hair: 'pigtails', lash: true, dress: true, pal: { skin: '#ffdcc2', skinS: '#f0b494', hair: '#8a5230', hairS: '#653a20', hood: '#9a6ad8', hoodS: '#7a4ab8', jeans: '#ffdcc2', jeansS: '#f0b494', iris: '#6a4a2a', stripe: '#9a6ad8', shoe: '#e0484a', shoeS: '#b83436' } },
   gio: { hair: 'short', pal: { skin: '#f3c9a6', skinS: '#dda57f', hair: '#6a4630', hairS: '#4b2f1f', hood: '#ff7a6b', hoodS: '#e0574a', jeans: '#4a4f6a', jeansS: '#363a52', iris: '#6a4a2a', stripe: '#ff7a6b' } },
 };
 function pigtails(ctx, hx, hy, r, sway, P) {
@@ -42,6 +45,15 @@ export function ponytail(ctx, hx, hy, r, t, P, sw = 1) {
   flat(ctx, circle(hx + r * 0.62, hy - r * 0.7, 20), '#ffe23d', 5);
 }
 function kidHair(ctx, HS, hx, hy, r, tn, t, sw, P, back) {
+  if (HS === 'beanie') {                    // berretto di lana col risvolto e il pompon
+    kidHair(ctx, 'short', hx, hy, r, tn, t, sw, P, back);
+    const dome = blob([[hx - r * 1.06, hy - r * 0.3], [hx - r * 0.92, hy - r * 0.9], [hx - r * 0.4, hy - r * 1.16], [hx + r * 0.4, hy - r * 1.16], [hx + r * 0.92, hy - r * 0.9], [hx + r * 1.06, hy - r * 0.3], [hx, hy - r * 0.42]], 0.55);
+    tone(ctx, dome, P.cap, P.capS, -10, -8, 6.5);
+    tone(ctx, rrect(hx - r * 1.1, hy - r * 0.52, r * 2.2, r * 0.3, r * 0.14), P.capS, P.capS, 0, 0, 6);
+    for (let i = -3; i <= 3; i++) line(ctx, [[hx + i * r * 0.26, hy - r * 0.5], [hx + i * r * 0.26, hy - r * 0.26]], 3, 'rgba(255,255,255,0.35)');
+    tone(ctx, circle(hx, hy - r * 1.2, r * 0.2), '#ffffff', '#dfe6f2', 0, 0, 5);
+    return;
+  }
   if (HS === 'cap') {                       // capelli corti + cappellino rosso con visiera
     kidHair(ctx, 'short', hx, hy, r, tn, t, sw, P, back);
     const dome = blob([[hx - r * 1.04, hy - r * 0.38], [hx - r * 0.9, hy - r * 0.86], [hx - r * 0.4, hy - r * 1.12], [hx + r * 0.4, hy - r * 1.12], [hx + r * 0.9, hy - r * 0.86], [hx + r * 1.04, hy - r * 0.38], [hx, hy - r * 0.5]], 0.55);

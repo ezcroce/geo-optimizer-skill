@@ -105,6 +105,16 @@ Tutto è disegnato via codice (Canvas 2D), frame per frame, con rendering determ
 | `pip-ep5.mp4` | Pip e il paese dei dimenticati, episodio 5/5: Cento aquiloni (finale) (90 s, A/B finale) |
 | `pip-ep5-copertina.png` | Copertina dell'episodio 5/5 |
 | `37-pip-ep5.md` | Copione scena per scena, descrizione visiva, parole gialle, musica e suoni, testo A/B |
+| `38-custode-guida-serie.md` | PROMPT MAESTRO della serie Chi è davvero il Custode? (seguito, scelta B del finale) |
+| `custode-ep1.mp4` | Chi è davvero il Custode?, episodio 1/5: L'uomo senza nome (90 s, A/B finale) |
+| `custode-ep1-copertina.png` | Copertina dell'episodio 1/5 |
+| `39-custode-ep1.md` | Copione scena per scena, descrizione visiva, parole gialle, musica e suoni, testo A/B |
+| `custode-ep2.mp4` | Chi è davvero il Custode?, episodio 2/5: La foto in bianco e nero (90 s, A/B finale) |
+| `custode-ep2-copertina.png` | Copertina dell'episodio 2/5 |
+| `40-custode-ep2.md` | Copione scena per scena, descrizione visiva, parole gialle, musica e suoni, testo A/B |
+| `custode-ep4.mp4` | Chi è davvero il Custode?, episodio 4/5: La notte della neve (90 s, A/B finale) |
+| `custode-ep4-copertina.png` | Copertina dell'episodio 4/5 |
+| `42-custode-ep4.md` | Copione scena per scena, descrizione visiva, parole gialle, musica e suoni, testo A/B |
 
 ## Struttura
 - `stage.html` — pagina di rendering (`?m=video`, `?m=sheet`, `?m=thumb`, `&play=1` per l'anteprima live).

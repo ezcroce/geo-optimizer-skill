@@ -36,6 +36,11 @@ export function bell(ctx, x, y, s, t, ring = 0, o = {}) {
   flat(ctx, rrect(-34, 26, 68, 12, 6), OUT, 0);
   flat(ctx, circle(0, 46, 11), '#8a5a12', 4);
   ctx.fillStyle = 'rgba(255,255,255,0.55)'; ctx.fill(ellipse(-26, -22, 14, 22, -0.5));
+  if (o.star) {   // graffietto a forma di stella (serie del Custode, ep. 4)
+    ctx.save(); ctx.translate(24, -8); ctx.lineWidth = 4; ctx.strokeStyle = '#9a6a12'; ctx.beginPath();
+    for (let i = 0; i < 5; i++) { const a1 = -Math.PI / 2 + i * TAU / 5; ctx.moveTo(0, 0); ctx.lineTo(Math.cos(a1) * 15, Math.sin(a1) * 15); }
+    ctx.stroke(); ctx.restore();
+  }
   ctx.restore();
 }
 

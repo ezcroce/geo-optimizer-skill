@@ -38,6 +38,7 @@ const grab = async (file, q = 92) => {
   fs.writeFileSync(file, Buffer.from(b64, 'base64'));
 };
 if (['sheet', 'thumb'].includes(mode)) { await grab(out); console.log('ok', out); }
+else if (mode === 'meta') { fs.writeFileSync(out, JSON.stringify(await page.evaluate(() => window.meta))); console.log('ok', out); }
 else if (mode === 'still') {
   for (const [i, t] of rest.entries()) { await page.evaluate(t => window.frame(t), Number(t)); const f = rest.length > 1 ? out.replace(/(\.\w+)$/, `_${String(i).padStart(2, '0')}$1`) : out; await grab(f); }
   console.log('ok', rest.length);

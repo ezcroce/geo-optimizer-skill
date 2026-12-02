@@ -122,6 +122,22 @@ Tutto è disegnato via codice (Canvas 2D), frame per frame, con rendering determ
 | `custode-ep5-copertina.png` | Copertina dell'episodio 5/5 |
 | `43-custode-ep5.md` | Copione scena per scena, descrizione visiva, parole gialle, musica e suoni, testo A/B |
 | `44-il-drago-di-carta.md` | Il drago di carta: nuova storia fantasy in 5 capitoli (Leo, Mia, Fuffi), con domanda A/B finale e schema per la serie video |
+| `45-non-rispondere-al-buio-guida.md` | NON RISPONDERE AL BUIO: guida della mini-serie horror 3D stile Roblox (personaggi fissi, regola delle copie speculari, struttura dei 5 episodi) |
+| `non-rispondere-al-buio-ep1.mp4` | Non rispondere al buio, episodio 1/5: La voce nella casa (90 s, 9:16 1080×1920, 30 fps, 3D, sottotitoli) |
+| `non-rispondere-al-buio-ep1-copertina.png` | Copertina dell'episodio 1/5 |
+| `46-non-rispondere-al-buio-ep1.md` | Copione con tempi, découpage, dettagli piantati, musica e suoni |
+| `non-rispondere-al-buio-ep2.mp4` | Non rispondere al buio, episodio 2/5: Non è Alex (90 s, 9:16 1080×1920, 30 fps, 3D, sottotitoli) |
+| `non-rispondere-al-buio-ep2-copertina.png` | Copertina dell'episodio 2/5 |
+| `47-non-rispondere-al-buio-ep2.md` | Copione con tempi, découpage, dettagli piantati, musica e suoni |
+| `non-rispondere-al-buio-ep3.mp4` | Non rispondere al buio, episodio 3/5: Il bosco degli scomparsi (90 s, 9:16 1080×1920, 30 fps, 3D, sottotitoli) |
+| `non-rispondere-al-buio-ep3-copertina.png` | Copertina dell'episodio 3/5 |
+| `48-non-rispondere-al-buio-ep3.md` | Copione con tempi, découpage, dettagli piantati, musica e suoni |
+| `non-rispondere-al-buio-ep4.mp4` | Non rispondere al buio, episodio 4/5: La stanza 03:17 (90 s, 9:16 1080×1920, 30 fps, 3D, sottotitoli) |
+| `non-rispondere-al-buio-ep4-copertina.png` | Copertina dell'episodio 4/5 |
+| `49-non-rispondere-al-buio-ep4.md` | Copione con tempi, découpage, dettagli piantati, musica e suoni |
+| `non-rispondere-al-buio-ep5.mp4` | Non rispondere al buio, episodio 5/5: Non siamo mai stati soli (90 s, 9:16 1080×1920, 30 fps, 3D, sottotitoli) |
+| `non-rispondere-al-buio-ep5-copertina.png` | Copertina dell'episodio 5/5 |
+| `50-non-rispondere-al-buio-ep5.md` | Copione con tempi, découpage, dettagli piantati, musica e suoni |
 
 ## Struttura
 - `stage.html` — pagina di rendering (`?m=video`, `?m=sheet`, `?m=thumb`, `&play=1` per l'anteprima live).
@@ -198,6 +214,7 @@ M=sigilli2b FPS=24 node render.mjs video /tmp/f2b    # Parte 2B 16:9 · vertical
 python vo_fx.py messaggio && python asr_p2.py messaggio && python build_p2.py messaggio && python audio_p2.py messaggio
 M=messaggio FPS=24 node render.mjs video /tmp/fm   # Il messaggio da me stesso (120 s) · copertina: M=thumb_messaggio node render.mjs thumb out.png
 for e in fz1 fz2 fz3 fz4 fz5; do python audio_p2.py $e; M=$e FPS=24 node render.mjs video /tmp/$e; done   # Il gatto dell'orologio 1-5 (90 s) · copertine: M=thumb_fzN
+python nrb_vo.py cut && for e in nrb1 nrb2 nrb3 nrb4 nrb5; do python nrb_vo.py $e; M=$e node render.mjs meta ../data/cues_$e.json; python nrb_audio.py $e; M=$e FPS=30 node render.mjs video /tmp/$e; done   # Non rispondere al buio 1-5 (3D three.js, 30 fps) · copertine: M=thumb_nrbN
 ```
 Anteprima live: `stage.html?m=g2a&play=1` e `stage.html?m=g2b&play=1`.
 

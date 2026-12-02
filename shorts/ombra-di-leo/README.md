@@ -73,6 +73,10 @@ Tutto è disegnato via codice (Canvas 2D), frame per frame, con rendering determ
 | `il-gatto-dell-orologio-ep5.mp4` | Episodio 5/5: Ogni cinquant'anni (finale) |
 | `il-gatto-dell-orologio-ep5-copertina.png` | Copertina dell'episodio 5/5 |
 | `25-il-gatto-dell-orologio-ep5.md` | Copione e tempi, colpi di scena, indizio nascosto, testi di pubblicazione |
+| `26-gatto-dimenticato-guida-serie.md` | Il gatto che tutti hanno dimenticato: guida completa della serie (prompt maestro) |
+| `gatto-dimenticato-ep1.mp4` | Il gatto che tutti hanno dimenticato, episodio 1/5: Nessuno si ricorda di Fuffi (90 s, A/B finale) |
+| `gatto-dimenticato-ep1-copertina.png` | Copertina dell'episodio 1/5 |
+| `27-gatto-dimenticato-ep1.md` | Copione scena per scena, descrizione visiva, parole gialle, musica e suoni, testo A/B |
 
 ## Struttura
 - `stage.html` — pagina di rendering (`?m=video`, `?m=sheet`, `?m=thumb`, `&play=1` per l'anteprima live).

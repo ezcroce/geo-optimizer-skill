@@ -115,7 +115,7 @@ export function createVideo(cfg) {
     if (e > 0) {
       E.txt(ctx, 'VINCE LA SCELTA', 540, FY, { size: 74, a: e, fill: YEL, lw: 13 });
       E.txt(ctx, 'CON PIÙ VOTI!', 540, FY + 85, { size: 74, a: e, fill: YEL, lw: 13 });
-      E.txt(ctx, 'Nel prossimo video scopri cosa succede.', 540, FY + 170, { size: 44, font: 'Fredoka', weight: 700, a: e * smooth(E.seg(gt, o.finalAt + 0.6, o.finalAt + 1.0)), lw: 9 });
+      E.txt(ctx, o.nextText || 'Nel prossimo video scopri cosa succede.', 540, FY + 170, { size: o.nextText ? 62 : 44, font: 'Fredoka', weight: 700, a: e * smooth(E.seg(gt, o.finalAt + 0.6, o.finalAt + 1.0)), lw: 9 });
     }
   });
 
@@ -166,7 +166,7 @@ export function createVideo(cfg) {
     if (!cfg.title || t > until) return;
     const a = 1 - E.seg(t, until - 0.3, until);
     ctx.save(); ctx.globalAlpha = a;
-    let y = 430;
+    let y = cfg.titleY || 430;
     cfg.title.forEach(([s, size, fill], i) => { E.txt(ctx, s, 540, y, { size, fill: fill || '#fff', sc: easeBack(E.seg(t, 0.05 + i * 0.15, 0.4 + i * 0.15)), lw: size > 110 ? 18 : 16 }); y += size * 1.12; });
     ctx.restore();
   }

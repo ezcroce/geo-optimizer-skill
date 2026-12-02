@@ -21,6 +21,8 @@ export const KIDS = {
   bruno: { hair: 'short', glasses: '#6a3e22', shorts: true, pal: { skin: '#ffdcc4', skinS: '#efb594', hair: '#7a4a2a', hairS: '#56321a', hood: '#d9673a', hoodS: '#b44e26', jeans: '#7a5a3a', jeansS: '#5c4128', iris: '#5a3a22', stripe: '#f2c14e', shoe: '#7a4a35', shoeS: '#5a3424' } },
   // la bambina del 2075 (ultima foto)
   nova: { hair: 'bob', lash: true, pal: { skin: '#f0c49e', skinS: '#d9a078', hair: '#5a3d8a', hairS: '#3f2866', hood: '#4fd1c5', hoodS: '#2fb0a4', jeans: '#3a3f6a', jeansS: '#2a2e52', iris: '#3f8a4a', stripe: '#4fd1c5' } },
+  // Tommaso della serie "Il gatto che tutti hanno dimenticato": tondo, cappellino rosso, maglietta verde
+  tom: { hair: 'cap', sx: 1.14, pal: { skin: '#ffdcc0', skinS: '#f0b494', hair: '#6a4630', hairS: '#4b2f1f', hood: '#4cbf72', hoodS: '#36a05a', jeans: '#4a5f9a', jeansS: '#364878', iris: '#5a3a22', stripe: '#4cbf72', cap: '#e8423a', capS: '#b82e28' } },
   gio: { hair: 'short', pal: { skin: '#f3c9a6', skinS: '#dda57f', hair: '#6a4630', hairS: '#4b2f1f', hood: '#ff7a6b', hoodS: '#e0574a', jeans: '#4a4f6a', jeansS: '#363a52', iris: '#6a4a2a', stripe: '#ff7a6b' } },
 };
 function pigtails(ctx, hx, hy, r, sway, P) {
@@ -40,6 +42,17 @@ export function ponytail(ctx, hx, hy, r, t, P, sw = 1) {
   flat(ctx, circle(hx + r * 0.62, hy - r * 0.7, 20), '#ffe23d', 5);
 }
 function kidHair(ctx, HS, hx, hy, r, tn, t, sw, P, back) {
+  if (HS === 'cap') {                       // capelli corti + cappellino rosso con visiera
+    kidHair(ctx, 'short', hx, hy, r, tn, t, sw, P, back);
+    const dome = blob([[hx - r * 1.04, hy - r * 0.38], [hx - r * 0.9, hy - r * 0.86], [hx - r * 0.4, hy - r * 1.12], [hx + r * 0.4, hy - r * 1.12], [hx + r * 0.9, hy - r * 0.86], [hx + r * 1.04, hy - r * 0.38], [hx, hy - r * 0.5]], 0.55);
+    tone(ctx, dome, P.cap, P.capS, -10, -8, 6.5);
+    if (!back) {
+      tone(ctx, blob([[hx - r * 0.95 + tn, hy - r * 0.46], [hx + r * 0.95 + tn, hy - r * 0.46], [hx + r * 0.8 + tn * 1.4, hy - r * 0.26], [hx + tn * 1.4, hy - r * 0.2], [hx - r * 0.8 + tn * 1.4, hy - r * 0.26]], 0.6), P.capS, P.capS, 0, 0, 6);
+      flat(ctx, ellipse(hx + tn * 0.5, hy - r * 0.8, r * 0.2, r * 0.14), '#ffffff', 5);
+    } else line(ctx, [[hx - r * 0.3, hy - r * 0.44], [hx + r * 0.3, hy - r * 0.44]], 10, '#ffffff');
+    flat(ctx, circle(hx, hy - r * 1.12, r * 0.08), P.capS, 5);
+    return;
+  }
   const sway = Math.sin(t * 2.6) * 0.08 * sw;
   if (HS === 'pony') {
     // frangia spazzata di lato + ciocche ai lati del viso (la coda si disegna dietro la testa)
@@ -95,7 +108,7 @@ function shadowFace(ctx, hx, hy, r, turn, k, blink = 0) {
 export function drawLeo(ctx, x, y, sc, p = {}) {
   const K = p.kid ? KIDS[p.kid] : null;
   const P = K ? { ...PAL.leo, ...K.pal } : PAL.leo, t = p.t || 0, HS = K ? K.hair : 'spiky';
-  ctx.save(); ctx.translate(x, y); ctx.scale(sc * (p.flip ? -1 : 1), sc);
+  ctx.save(); ctx.translate(x, y); ctx.scale(sc * (p.flip ? -1 : 1) * ((K && K.sx) || 1), sc);
   const br = Math.sin(t * 2.3) * (p.breathe ?? 1);
   const walking = p.walk !== undefined && !Number.isNaN(p.walk);
   const bob = walking ? -Math.abs(Math.sin(p.walk * TAU)) * 14 : 0;
@@ -222,7 +235,7 @@ export function drawOmbra(ctx, x, y, sc, pose = {}, o = {}) {
 // ---------------------------------------------------------------- NONNA ADA
 /** p: { t, expr, mouth, blink, look, turn, headTilt, hands, armsFront, walk, lantern: {lit, side ('R'|'L'), raise}, extra } */
 export function drawNonna(ctx, x, y, sc, p = {}) {
-  const P = PAL.nonna, t = p.t || 0;
+  const P = { ...PAL.nonna, ...(p.pal || {}) }, t = p.t || 0;
   ctx.save(); ctx.translate(x, y); ctx.scale(sc * (p.flip ? -1 : 1), sc);
   const br = Math.sin(t * 1.9) * (p.breathe ?? 1);
   const walking = p.walk !== undefined && !Number.isNaN(p.walk);
@@ -419,7 +432,7 @@ export function drawCat(ctx, x, y, sc, p = {}) {
     ctx.save(); ctx.translate(0, -112); ctx.rotate(Math.sin(t * 4) * 0.12); line(ctx, [[0, -6], [0, 8]], 4, '#e0a020'); p.charm(ctx, 0, 30, 0.42, t); ctx.restore();
   }
   if (!p.noCollar) {
-  tone(ctx, blob([[-60, -150], [0, -136], [60, -150], [62, -134], [0, -118], [-62, -134]], 0.6), P.collar, '#d63f50', 0, -6, 5);
+  tone(ctx, blob([[-60, -150], [0, -136], [60, -150], [62, -134], [0, -118], [-62, -134]], 0.6), P.collar, P.collarS || '#d63f50', 0, -6, 5);
   ctx.save(); ctx.translate(0, -116); ctx.rotate(Math.sin(t * (6 + hiss * 30)) * (0.2 + hiss * 0.4)); flat(ctx, circle(0, 14, 15), P.bell, 4.5); line(ctx, [[-8, 16], [8, 16]], 3); ctx.restore();
   }
   ctx.restore();

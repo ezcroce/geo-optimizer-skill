@@ -60,7 +60,7 @@ export function room(ctx, t, o = {}) {
   for (const s of [-1, 1]) { const cx = wx + s * (ww / 2 + 30), sw = Math.sin(t * 0.9 + s) * 8; tone(ctx, blob([[cx - 50, wy - 40], [cx + 50, wy - 40], [cx + 46 + sw, wy + wh + 60], [cx - 56 + sw, wy + wh + 60]], 0.3), '#ff7fae', '#e05c8f', s * 18, 0, 6); }
   // disegni appesi (parete destra in alto)
   const dr = [[640, 330, -0.08, 'sun'], [850, 290, 0.06, 'rocket'], [1040, 360, -0.04, 'cat'], [740, 520, 0.05, 'house'], [960, 540, -0.07, 'leo']];
-  for (const [x, y, r, k] of dr) kidDrawing(ctx, x, y, 1, r + Math.sin(t * 1.3 + x) * 0.01, k, t);
+  for (const [x, y, r, k] of dr) { if (o.skipDrawing === k) { if (o.blankDrawing) o.blankDrawing(ctx, x, y, r); continue; } kidDrawing(ctx, x, y, 1, r + Math.sin(t * 1.3 + x) * 0.01, k, t); }
   // ghirlanda di lucine
   ctx.beginPath(); for (let i = 0; i <= 16; i++) { const x = 480 + i * 50, y = 170 + Math.sin(i / 16 * Math.PI) * 60; i ? ctx.lineTo(x, y) : ctx.moveTo(x, y); } ctx.lineWidth = 3; ctx.strokeStyle = '#5a2a3a'; ctx.stroke();
   const cols = ['#ffe36b', '#ff8fb1', '#8fe3ff']; for (let i = 0; i <= 16; i++) { const x = 480 + i * 50, y = 182 + Math.sin(i / 16 * Math.PI) * 60, tw = 0.6 + 0.4 * Math.sin(t * 2.4 + i * 1.7); glow(ctx, x, y, 30, cols[i % 3], 0.5 * tw); ctx.fillStyle = cols[i % 3]; ctx.fill(ellipse(x, y, 8, 11)); }

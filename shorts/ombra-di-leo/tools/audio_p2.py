@@ -254,9 +254,16 @@ def _fz_entry(ep, c):
     secs = [(a, b, pr, dict(mode=m, vol=v, **({'cres': x[0]} if x else {}))) for a, b, pr, m, v, *x in c['secs']]
     return dict(DUR=90.0, S=c['S'], urg=c['urg'], final=c['final'], sections=secs, chimes=[], whoosh=wh, swish_tr=sw, choice=None)
 if EP in FZ: EPS[EP] = _fz_entry(EP, FZ[EP])
+# Il gatto che tutti hanno dimenticato (5 × 90 s): firma sonora = campanellino "tin" · 1 s di silenzio prima del dilemma
+GD = {
+  'gd1': dict(S=(82.45, 83.7), urg=77.4, final=86.5, secs=[(0, 11.7, _DM, _M, 0.8), (11.7, 21.8, _HU, _H, 0.8), (21.8, 31.0, _CA, _C, 0.7), (31.0, 37.4, _DM, _M, 0.8),
+         (37.4, 45.9, _DM, _M, 0.85, [0.8, 1.2]), (45.9, 52.0, _HU, _H, 0.8), (52.0, 62.2, _HU, _H, 0.75), (62.2, 66.8, _TE, _T, 0.75), (66.8, 77.4, _DM, _M, 0.75),
+         (77.4, 82.45, _TE, _T, 0.8, [0.8, 1.4])]),
+}
+if EP in GD: EPS[EP] = _fz_entry(EP, GD[EP])
 C = EPS[EP]; DUR = C['DUR']; N = int(SR * DUR); S0, S1 = C['S']
 SIGEPS = ('sigilli', 'sigillib', 'sig2a', 'sig2b')
-rng = np.random.default_rng({'p2a': 11, 'g2a': 31, 'g2b': 37, 'chiave': 41, 'like': 53, 'likea': 59, 'cromia': 61, 'sigilli': 67, 'sigillib': 71, 'sig2a': 73, 'sig2b': 79, 'messaggio': 83, 'fz1': 89, 'fz2': 97, 'fz3': 101, 'fz4': 103, 'fz5': 107}.get(EP, 23))
+rng = np.random.default_rng({'p2a': 11, 'g2a': 31, 'g2b': 37, 'chiave': 41, 'like': 53, 'likea': 59, 'cromia': 61, 'sigilli': 67, 'sigillib': 71, 'sig2a': 73, 'sig2b': 79, 'messaggio': 83, 'fz1': 89, 'fz2': 97, 'fz3': 101, 'fz4': 103, 'fz5': 107, 'gd1': 109}.get(EP, 23))
 L = np.zeros(N); R = np.zeros(N); FX_L = np.zeros(N); FX_R = np.zeros(N)
 
 def tt(d): return np.arange(int(d * SR)) / SR
@@ -513,7 +520,7 @@ def mist_section(t0, t1, prog, mode='calm', vol=1.0, cres=None, **_):
             if k % 2 == 1: put2(L, R, piano(mtof(tones[0] + 12), 2.6, 0.7), t + MBEAT * 2, 0.2 * cv, -0.2)
         t += bar; k += 1
 def section(t0, t1, prog, **o):
-    if EP == 'messaggio' or EP.startswith('fz'): return mist_section(t0, t1, prog, **({'mode': 'calm', 'vol': o.get('vol', 0.8), 'cres': o.get('cres')} if 'mode' not in o else o))
+    if EP == 'messaggio' or EP.startswith('fz') or EP.startswith('gd'): return mist_section(t0, t1, prog, **({'mode': 'calm', 'vol': o.get('vol', 0.8), 'cres': o.get('cres')} if 'mode' not in o else o))
     if EP in SIGEPS:
         kd = o.get('kind', 'anime')
         if kd == 'piano': return piano_section(t0, t1, prog, **o)
@@ -899,6 +906,40 @@ elif EP == 'messaggio':
     t = 98.2
     while t < 109.75: fx(beat(), t, 0.4 + 0.25 * (t - 98.2) / 11.6, 0); t += float(np.interp(t, [98.2, 109.8], [0.9, 0.5]))   # battito del cuore
     for a in (104.0, 105.0, 106.0, 107.0, 108.0): fx(swish(0.25), a, 0.2)   # tagli veloci
+elif EP.startswith('gd'):
+    def tin(): out = np.zeros(int(1.6 * SR)); put(out, ding(2637), 0); put(out, ding(3951) * 0.45, 0.004); put(out, celesta(mtof(100), 0.5, 0.4), 0.01); return out   # il campanellino di Fuffi
+    def purr(d=1.6): t = tt(d); return lp(noise(d), 160) * (0.6 + 0.4 * np.sin(2 * np.pi * 24 * t)) * np.sin(np.pi * t / d) * 0.5
+    def meow(d=0.75):
+        t = tt(d); u = t / d; f = 560 + 340 * np.sin(np.pi * np.clip(u * 1.3, 0, 1)) - 160 * u; ph = 2 * np.pi * np.cumsum(f) / SR
+        x = sum(w * np.sin(k * ph) for k, w in [(1, 1), (2, 0.6), (3, 0.35), (4, 0.2), (5, 0.1)])
+        return bp(x, 350, 3500) * np.sin(np.pi * u) ** 1.5 * 0.35
+    def run(t0, t1, dt=0.16, g=0.3, pan=0.0):
+        t = t0
+        while t < t1: fx(step(0.8), t, g, pan + np.sin(t * 3) * 0.2); t += dt
+    def ticks(t0, t1, dt0, dt1, g=0.16):
+        t = t0; hi = True
+        while t < t1: fx(tock(hi), t, g, -0.2); hi = not hi; t += float(np.interp(t, [t0, t1], [dt0, dt1]))
+    if EP == 'gd1':
+        fx(tin(), 2.24, 0.45, 0.15); fx(tin(), 4.3, 0.4, 0.3)                                # "non esiste" · il campanellino nella mano
+        fx(bass_hit() * 0.3, 13.48, 0.3)                                                    # il buco nelle foto
+        fx(sparkle(5, 82), 17.7, 0.15)                                                      # cuscino ancora caldo
+        fx(tin(), 19.95, 0.45, 0.1); fx(tin(), 20.5, 0.3, -0.1); fx(tin(), 20.95, 0.2, 0.1)  # campanellino nel palmo
+        fx(tin(), 37.5, 0.45, 0.3); fx(tin(), 37.85, 0.25, 0.3)                              # vibra da solo
+        for a in (38.4, 39.7, 41.0, 42.9, 44.3): fx(creak(0.7), a, 0.22, -0.2)               # l'altalena si muove da sola
+        fx(purr(1.8), 43.2, 0.32, -0.1); fx(sparkle(8, 88), 43.0, 0.2)                      # trasparente
+        for a in (46.3, 47.4, 48.5, 49.6): fx(sparkle(4, 86 + int(a) % 4), a, 0.16, 0.2)    # impronte dorate
+        fx(hiss(0.9), 50.8, 0.18)                                                           # svaniscono
+        for i, a in enumerate((53.6, 54.2, 54.8)): fx(step(0.7), a, 0.2, 0.25)              # passi lenti del Custode
+        fx(flame(), 59.7, 0.35); fx(sparkle(8, 84), 61.18, 0.25)                            # la lanterna blu · luce a forma di gatto
+        fx(bass_hit() * 0.45, 62.82, 0.4); fx(swish(0.4), 63.6, 0.25)                       # si gira verso di me
+        run(64.3, 66.6, 0.15, 0.24, 0.1)                                                    # scappai
+        fx(sparkle(8, 80), 67.0, 0.22); fx(click(), 68.2, 0.3)                              # biglietto sul cuscino
+        ticks(45.9, 77.3, 0.8, 0.6, 0.06)                                                    # tic tac dalla seconda metà
+        for a in (21.8, 37.4, 45.9, 52.0, 66.8, 77.4): fx(pop(820), a + 0.12, 0.18, -0.6)   # pop al cambio di etichetta
+        fx(pop(750), 84.4, 0.25, -0.4); fx(pop(850), 84.55, 0.25, 0.4); fx(pop(700), 85.1, 0.25); fx(sparkle(10, 88), 86.5, 0.3)   # schermata A/B
+        fx(bass_hit() * 0.4, 75.78, 0.35)                                                   # "per sempre"
+        fx(meow(0.8), 79.1, 0.45, 0.4); fx(meow(0.6), 79.1, 0.06, -0.4)                    # un miagolio lontano
+        fx(tin(), 83.85, 0.5, 0.0)                                                          # firma: il dilemma si apre
 elif EP.startswith('fz'):
     def okding(): out = np.zeros(int(1.8 * SR)); put(out, ding(2349), 0); put(out, ding(3136) * 0.6, 0.07); put(out, sparkle(6, 96) * 0.6, 0.05); return out   # contatore indizi +1
     def purr(d=1.6): t = tt(d); return lp(noise(d), 160) * (0.6 + 0.4 * np.sin(2 * np.pi * 24 * t)) * np.sin(np.pi * t / d) * 0.5

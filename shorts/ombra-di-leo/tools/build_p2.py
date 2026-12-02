@@ -313,6 +313,16 @@ for _ep, _L in FZ.items():
                    YEL={norm(x) for x in _y | _p} | {'fuffi'}, BLU=set(), POP={norm(x) for x in _p},
                    spkfx={'nonno': dict(rate=0.9, lp=3800), 'bruno': dict(rate=1.15), 'custode': dict(rate=0.93, echo=(0.045, 0.3))})
 
+# Il gatto che tutti hanno dimenticato (5 episodi): copione in gd_script.py · una clip per personaggio (voci diverse)
+from gd_script import S as GD
+GDW = dict(
+ gd1=(set("gatto esiste me fuffi foto frigo buco cuscino caldo campanellino quaderno vuoti zampetta dorata altalena trasparente secondo impronte dorate svanire biblioteca cinque tramonti lanterna azzurra luce voltò scappai biglietto lanterne sempre miagolio commenti stanotte alba".split()),
+      {'esiste', 'buco', 'caldo', 'vuoti', 'dorata', 'trasparente', 'svanire', 'tramonti', 'scappai', 'sempre', 'miagolio', 'commenti'}),
+)
+for _ep, _L in GD.items():
+    _y, _p = GDW[_ep]
+    EP[_ep] = dict(dur=90.0, tail=0, lines=[(w, w, t, g) for w, t, g in _L], YEL={norm(x) for x in _y | _p}, BLU=set(), POP={norm(x) for x in _p})
+
 def spk_fx(seg, f):
     """effetto per personaggio sulle battute della clip comune: ricampiona (voce più acuta/grave e più veloce/lenta), filtro, eco"""
     r = f.get('rate', 1.0)
@@ -400,7 +410,7 @@ def main():
             if norm(w[0]) in cfg['POP']: print(f"      {w[0]:>14s} {s['at'] + (w[1] - s['c0']) / s['rate']:6.2f}")
     print('DUR', dur)
     if plan: return
-    N = int(SR * dur); full = np.zeros(N, np.float32); spk = {k: np.zeros(N, np.float32) for k in ('leo', 'narr', 'nonna', 'ombra', 'fuffi', 'custode', 'mia', 'sindaco', 'mago', 'figura', 'sistema', 'orsolo', 'nebbio', 'giudice', 'selene', 'dorian', 'malvia', 'orfeo', 'servitore', 'msg', 'altro', 'nonno', 'bruno')}
+    N = int(SR * dur); full = np.zeros(N, np.float32); spk = {k: np.zeros(N, np.float32) for k in ('leo', 'narr', 'nonna', 'ombra', 'fuffi', 'custode', 'mia', 'sindaco', 'mago', 'figura', 'sistema', 'orsolo', 'nebbio', 'giudice', 'selene', 'dorian', 'malvia', 'orfeo', 'servitore', 'msg', 'altro', 'nonno', 'bruno', 'tommaso')}
     words, lines = [], []
     for s in segs:
         x, sr = load(os.path.join(ROOT, 'audio', src_ep.get(s['li'], ep), 'vo', s['clip'] + '.wav')); assert sr == SR
@@ -417,11 +427,12 @@ def main():
             col = 'blu' if key in cfg['BLU'] else ('yel' if key in cfg['YEL'] else ('vio' if key in cfg.get('VIO', ()) else ''))
             if k > 0 and norm(ws[k - 1][0]) == 'scrivi' and key == 'a': col = 'yel'
             if key == 'b' and k > 0 and norm(ws[k - 1][0]) == 'o': col = 'blu'
+            if w in ('A:', 'B:'): col = 'yel' if key == 'a' else 'blu'
             if ep == 'messaggio' and key == 'non' and k + 1 < len(ws) and norm(ws[k + 1][0]) == 'aprire': col = 'yel'
             nxt = ws[k + 1][1] if k + 1 < len(ws) else b + 0.3
             tA = s['at'] + (a - s['c0']) / rt; tB = s['at'] + (min(b, nxt) - s['c0']) / rt
             words.append({'w': w.upper(), 't0': round(tA, 3), 't1': round(tB, 3), 'col': col,
-                          'pop': bool(col) and key in cfg['POP'] or key in ('no',) and s['who'] == 'leo', 'end': bool(re.search(r'[.!?…:,]$', w)), 'who': s['who']})
+                          'pop': bool(col) and key in cfg['POP'] or key in ('no',) and s['who'] == 'leo' or w in ('A:', 'B:'), 'end': bool(re.search(r'[.!?…:,]$', w)), 'who': s['who']})
     full *= 0.7 / (np.abs(full).max() + 1e-9)
     os.makedirs(os.path.join(ROOT, 'audio', ep), exist_ok=True)
     wv = wave.open(os.path.join(ROOT, 'audio', ep, 'vo_full.wav'), 'wb'); wv.setnchannels(1); wv.setsampwidth(2); wv.setframerate(SR)

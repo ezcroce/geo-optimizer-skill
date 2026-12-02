@@ -89,6 +89,22 @@ Tutto è disegnato via codice (Canvas 2D), frame per frame, con rendering determ
 | `gatto-dimenticato-ep5.mp4` | Il gatto che tutti hanno dimenticato, episodio 5/5: L'ultimo tramonto (finale) (90 s, A/B finale) |
 | `gatto-dimenticato-ep5-copertina.png` | Copertina dell'episodio 5/5 |
 | `31-gatto-dimenticato-ep5.md` | Copione scena per scena, descrizione visiva, parole gialle, musica e suoni, testo A/B |
+| `32-pip-guida-serie.md` | PROMPT MAESTRO della serie Pip e il paese dei dimenticati (spin-off, scelta A del finale) |
+| `pip-ep1.mp4` | Pip e il paese dei dimenticati, episodio 1/5: La nuvola che nessuno vede (90 s, A/B finale) |
+| `pip-ep1-copertina.png` | Copertina dell'episodio 1/5 |
+| `33-pip-ep1.md` | Copione scena per scena, descrizione visiva, parole gialle, musica e suoni, testo A/B |
+| `pip-ep2.mp4` | Pip e il paese dei dimenticati, episodio 2/5: Pioggia in classe (90 s, A/B finale) |
+| `pip-ep2-copertina.png` | Copertina dell'episodio 2/5 |
+| `34-pip-ep2.md` | Copione scena per scena, descrizione visiva, parole gialle, musica e suoni, testo A/B |
+| `pip-ep3.mp4` | Pip e il paese dei dimenticati, episodio 3/5: La collina degli aquiloni (90 s, A/B finale) |
+| `pip-ep3-copertina.png` | Copertina dell'episodio 3/5 |
+| `35-pip-ep3.md` | Copione scena per scena, descrizione visiva, parole gialle, musica e suoni, testo A/B |
+| `pip-ep4.mp4` | Pip e il paese dei dimenticati, episodio 4/5: La nuvola più piccola (90 s, A/B finale) |
+| `pip-ep4-copertina.png` | Copertina dell'episodio 4/5 |
+| `36-pip-ep4.md` | Copione scena per scena, descrizione visiva, parole gialle, musica e suoni, testo A/B |
+| `pip-ep5.mp4` | Pip e il paese dei dimenticati, episodio 5/5: Cento aquiloni (finale) (90 s, A/B finale) |
+| `pip-ep5-copertina.png` | Copertina dell'episodio 5/5 |
+| `37-pip-ep5.md` | Copione scena per scena, descrizione visiva, parole gialle, musica e suoni, testo A/B |
 
 ## Struttura
 - `stage.html` — pagina di rendering (`?m=video`, `?m=sheet`, `?m=thumb`, `&play=1` per l'anteprima live).

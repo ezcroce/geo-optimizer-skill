@@ -315,6 +315,7 @@ for _ep, _L in FZ.items():
 
 # Il gatto che tutti hanno dimenticato (5 episodi): copione in gd_script.py · una clip per personaggio (voci diverse)
 from gd_script import S as GD
+GAPK = {'pp1': 1.0, 'pp2': 1.7, 'pp3': 1.5, 'pp4': 1.5, 'pp5': 1.7}   # pause più lunghe dove il copione è corto (storia ~76-80 s come gd)
 GDW = dict(
  gd1=(set("gatto esiste me fuffi foto frigo buco cuscino caldo campanellino quaderno vuoti zampetta dorata altalena trasparente secondo impronte dorate svanire biblioteca cinque tramonti lanterna azzurra luce voltò scappai biglietto lanterne sempre miagolio commenti stanotte alba".split()),
       {'esiste', 'buco', 'caldo', 'vuoti', 'dorata', 'trasparente', 'svanire', 'tramonti', 'scappai', 'sempre', 'miagolio', 'commenti'}),
@@ -324,12 +325,34 @@ GDW = dict(
       {'capovolta', 'nuvola', 'ragni', 'pizza', 'ronron', 'promessa', 'ombra', 'fidati', 'commenti'}),
  gd4=(set("mia sparita quaderno mano insieme torre mille tè caldo rubo gridato mai tre notti disegno sparisca tutto finestra io ricordo peso verità compagnia sera accese desiderio tramonto cinquanta dico commenti".split()),
       {'gridato', 'sparisca', 'io', 'ricordo', 'compagnia', 'desiderio', 'cinquanta', 'commenti'}),
+ pp1=(set("pip nuvola lassù cielo capovolto mamma lontana vento voce vetro pioggia messaggio gocce ricordo tramonti goccia scala aurora aria campanellino leo lanterna gialla ricordate ponte guancia bastava cerchiamo".split()),
+      {'nessuno', 'lontana', 'sempre', 'aria', 'sciolse', 'ancora', 'commenti'}),
+ pp2=(set("leo mia scuola tommaso soffitto pip attraverso freddo starnutire idea piovere testa ridere conosco ponte naso goccia ricordo finestre foglie occhi vento smemorato pancia trasparente collina gocce seguiamo".split()),
+      {'etciù', 'pianissimo', 'classe', 'argento', 'spalancarono', 'gentili', 'quattro', 'commenti'}),
+ pp3=(set("vento pezzetto collina aquiloni dimenticate guanti palloncini lettere aquilone disegno nuvoletta piccola mattina goccia perla nonna rosa giardino geranio bagnato pip ricordo foglie solo vero mamma puntino tutti".split()),
+      {'sorride', 'seconda', 'pioggia', 'terza', 'scrivere', 'puntino', 'commenti'}),
+ pp4=(set("vento segreto tutto piccola famiglia fratelli temporali tuoni lampi acquazzoni gocce niente dimenticare triste mamma cercando pioggia lacrime goccia pezzetto quarta occhi nome voce pip casa abbraccio lassù domani coraggio cielo arrivo".split()),
+      {'piccolissime', 'accontentò', 'lacrime', 'abbraccio', 'lei', 'enorme', 'commenti'}),
+ pp5=(set("ricordato tramonto collina aurora aquiloni pronti tre cielo arancione vento faccio giù tutti smemorato su mamma pip goccia nuvola scusa piccolo felicità gocce arcobaleno nonna geranio sera piove saluto storia".split()),
+      {'forte', 'lei', 'mancato', 'quinta', 'piccolissime', 'arcobaleno', 'commenti'}),
+ cu1=(set("custode fuffi sparendo notte lanterna gialla tremare vetro scritta luce spegne ricorda piazza spalla fontana trasparente tramonti nome perso aurora lampione ferro lettera incisa ricordo accendevo campanellino suono conosco impronte azzurre cerco".split()),
+      {'sparendo', 'spegne', 'trasparente', 'perso', 'incisa', 'conosco', 'azzurre', 'commenti'}),
+ cu2=(set("custode sparire archivio biblioteca tommaso polvere lampione scatole cartella aurora foto bianco nero lampionaio bambino lanterna gatto campanellino fuffi nipote nome sbiadito dimenticato ricordo luci freddo paura debole casa subito".split()),
+      {'mille', 'nero', 'uguale', 'sbiadito', 'secondo', 'paura', 'tre', 'commenti'}),
+ cu3=(set("campanellino casa notte soffitta scatola latta rosa ciotolina mimì gatto foto disegno pastelli bambino lanterna neve firma dieci amico migliore lampioni nonno nome ricordo finestra luce azzurra custode lacrima cappello spenta faccio".split()),
+      {'scricchiola', 'rosa', 'mimì', 'anni', 'strano', 'terzo', 'lacrima', 'commenti'}),
+ cu4=(set("nonna bambino nome disegno custode torre lanterne neve lampioni nonno mimì lanterna luce azzurra dimenticati porta piccola campanellino rosa casa ricordo bene nevicare cinque incontrare".split()),
+      {'adesso', 'dove', 'lei', 'dimenticarono', 'quarto', 'voluto', 'prima', 'commenti'}),
+ cu5=(set("custode tramonto neve fontana piazza freddo aspetta lanterna spenta cappello occhi fuffi campanellino tin mimì ettore oro lampioni aurora lampionaio nonno ricordo grazie rosa ricordi tè domenica sorrise impronte dorate storia".split()),
+      {'piano', 'conosco', 'ettore', 'oro', 'soli', 'quinto', 'tu', 'dorate', 'commenti'}),
  gd5=(set("verità io tramonto aurora gente voce fai qui tetti cinquantacinque arrabbiato dispiace fuffi torna quinta luce cielo miagolio ronron ombra nome ricordo finito lui ridevo cappello gentili parole scegli gialla spalla andò storia commenti".split()),
       {'voce', 'cinquantacinque', 'torna', 'cielo', 'finito', 'lui', 'gentili', 'scegli', 'spalla', 'commenti'}),
 )
 for _ep, _L in GD.items():
+    if _ep not in GDW: continue
     _y, _p = GDW[_ep]
-    EP[_ep] = dict(dur=90.0, tail=0, lines=[(w, w, t, g) for w, t, g in _L], YEL={norm(x) for x in _y | _p}, BLU=set(), POP={norm(x) for x in _p})
+    _cm = __import__('pc_script').CLIP.get(_ep[:2], {})
+    EP[_ep] = dict(dur=90.0, tail=0, lines=[(_cm.get(w, w), w, t, g * GAPK.get(_ep, 1.0) if isinstance(g, (int, float)) else g) for w, t, g in _L], YEL={norm(x) for x in _y | _p}, BLU=set(), POP={norm(x) for x in _p})
 
 def spk_fx(seg, f):
     """effetto per personaggio sulle battute della clip comune: ricampiona (voce più acuta/grave e più veloce/lenta), filtro, eco"""
@@ -346,7 +369,7 @@ def asr_tokens(ws):
     for w, a, b in ws:
         if w.startswith("'") and out: out[-1] = [out[-1][0] + w, out[-1][1], b]      # "l 'ombra" -> "l'ombra"
         else: out.append([w, a, b])
-    fix = {'sophia': 'sofia', 'tomaso': 'tommaso', 'tombaso': 'tommaso', '8': 'otto', '7': 'sette', 'tocco': 'toccò', 'serota': 'rotta', 'sé': 'se', 'gola': 'gol', 'apri': 'aprì', 'torno': 'tornò', 'intasca': 'tasca', 'etermità': 'eternità', "dell'etermità": "dell'eternità", 'mille': '1000', 'fugì': 'fuggì', 'cromia': 'cromìa', 'indicalaria': "l'aria", 'vorte': 'vortea', 'maèsta': 'maestà', 'rifinito': 'finito', 'tomasso': 'tommaso'}
+    fix = {'sophia': 'sofia', 'tomaso': 'tommaso', 'tombaso': 'tommaso', '8': 'otto', '7': 'sette', 'tocco': 'toccò', 'serota': 'rotta', 'sé': 'se', 'gola': 'gol', 'apri': 'aprì', 'torno': 'tornò', 'intasca': 'tasca', 'etermità': 'eternità', "dell'etermità": "dell'eternità", 'mille': '1000', 'fugì': 'fuggì', 'cromia': 'cromìa', 'indicalaria': "l'aria", 'vorte': 'vortea', 'maèsta': 'maestà', 'rifinito': 'finito', 'tomasso': 'tommaso', 'peep': 'pip', 'pipe': 'pip', 'piip': 'pip', 'sofitto': 'soffitto', 'andamo': 'andammo', '1': 'uno', '2': 'due', '3': 'tre', '5': 'cinque'}
     res = []
     i = 0
     while i < len(out):
@@ -419,7 +442,7 @@ def main():
             if norm(w[0]) in cfg['POP']: print(f"      {w[0]:>14s} {s['at'] + (w[1] - s['c0']) / s['rate']:6.2f}")
     print('DUR', dur)
     if plan: return
-    N = int(SR * dur); full = np.zeros(N, np.float32); spk = {k: np.zeros(N, np.float32) for k in ('leo', 'narr', 'nonna', 'ombra', 'fuffi', 'custode', 'mia', 'sindaco', 'mago', 'figura', 'sistema', 'orsolo', 'nebbio', 'giudice', 'selene', 'dorian', 'malvia', 'orfeo', 'servitore', 'msg', 'altro', 'nonno', 'bruno', 'tommaso', 'pip')}
+    N = int(SR * dur); full = np.zeros(N, np.float32); spk = {k: np.zeros(N, np.float32) for k in ('leo', 'narr', 'nonna', 'ombra', 'fuffi', 'custode', 'mia', 'sindaco', 'mago', 'figura', 'sistema', 'orsolo', 'nebbio', 'giudice', 'selene', 'dorian', 'malvia', 'orfeo', 'servitore', 'msg', 'altro', 'nonno', 'bruno', 'tommaso', 'pip', 'mamma', 'ettore')}
     words, lines = [], []
     for s in segs:
         x, sr = load(os.path.join(ROOT, 'audio', src_ep.get(s['li'], ep), 'vo', s['clip'] + '.wav')); assert sr == SR

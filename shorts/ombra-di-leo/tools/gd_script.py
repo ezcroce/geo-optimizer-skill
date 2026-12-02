@@ -141,3 +141,7 @@ if __name__ == '__main__':      # stampa il testo di ogni clip da registrare
     ep = sys.argv[1]
     for who in dict.fromkeys(w for w, _, _ in S[ep]):
         print(f'--- {who}\n' + '\n\n'.join(t for w, t, _ in S[ep] if w == who))
+
+# serie Pip (pp1–pp5) e Custode (cu1–cu5)
+from pc_script import S as _S2
+S.update(_S2)

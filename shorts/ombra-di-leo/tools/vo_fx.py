@@ -74,6 +74,12 @@ FX = {
         'nebbio': 'asetrate=44100*0.9,aresample=44100,atempo=1.05,lowshelf=g=4:f=150,aecho=0.8:0.7:120|260:0.3|0.18,volume=1.2',
     },
 }
+# Pip (pp): narratore = Pip (voice-23, voce leggera) · Mamma Nuvola con un velo d'eco · Custode (cu): narratore = Leo
+_cmp = 'acompressor=threshold=-18dB:ratio=2.5:attack=5:release=80'
+for _i in range(1, 6):
+    FX[f'pp{_i}'] = {'narr': 'atempo=1.0,highshelf=g=2:f=3500,' + _cmp + ',volume=1.05', 'leo': 'atempo=1.0,' + _cmp, 'mia': _cmp, 'nonna': _cmp, 'tommaso': _cmp,
+                     'mamma': 'lowshelf=g=2:f=200,aecho=0.85:0.6:70|150:0.18|0.1,' + _cmp + ',volume=1.1'}
+    FX[f'cu{_i}'] = {'narr': FX['gd2']['narr'], 'custode': FX['gd2']['custode'], 'mia': _cmp, 'nonna': _cmp, 'tommaso': _cmp, 'ettore': _cmp}
 # gd2/gd3: copione più lungo -> narratore e Leo un po' più veloci (come gd1) per stare nei 90 s
 for _e in ('gd2', 'gd3'):
     FX[_e]['narr'] = FX[_e]['narr'].replace('atempo=1.04', 'atempo=1.12')

@@ -7,9 +7,11 @@ import os, sys, re, wave, difflib, shutil
 import numpy as np
 from gd_script import S
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(HERE)
-SRC = os.path.join(ROOT, 'audio', 'gdall')
-EPS = ['gd2', 'gd3', 'gd4', 'gd5']
-norm = lambda w: re.sub(r"[^a-zàèéìòù0-9]", '', w.lower())
+SER = os.environ.get('SER', 'gd')                         # gd · pp (Pip) · cu (Custode)
+SRC = os.path.join(ROOT, 'audio', SER + 'all')
+EPS = ['gd2', 'gd3', 'gd4', 'gd5'] if SER == 'gd' else [f'{SER}{i}' for i in range(1, 6)]
+_FIX = {'piip': 'pip', 'pipp': 'pip', 'tomaso': 'tommaso'}
+norm = lambda w: (lambda x: _FIX.get(x, x))(re.sub(r"[^a-zàèéìòù0-9]", '', w.lower()))
 
 def words(t): return [norm(x) for x in re.split(r"[\s']+", t) if norm(x)]
 
@@ -17,8 +19,8 @@ model = None
 for key in sys.argv[1:]:
     m = re.match(r'(\w+?)_(\d)$', key)
     if m:
-        who, n = m.group(1), m.group(2); dst = os.path.join(ROOT, 'audio', f'gd{n}', 'raw'); os.makedirs(dst, exist_ok=True)
-        shutil.copy(os.path.join(SRC, key + '.wav'), os.path.join(dst, who + '.wav')); print('copia', key, '->', f'gd{n}/raw/{who}.wav'); continue
+        who, n = m.group(1), m.group(2); dst = os.path.join(ROOT, 'audio', f'{SER}{n}', 'raw'); os.makedirs(dst, exist_ok=True)
+        shutil.copy(os.path.join(SRC, key + '.wav'), os.path.join(dst, who + '.wav')); print('copia', key, '->', f'{SER}{n}/raw/{who}.wav'); continue
     who = key
     if model is None:
         from faster_whisper import WhisperModel

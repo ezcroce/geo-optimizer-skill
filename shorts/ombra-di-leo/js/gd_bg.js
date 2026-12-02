@@ -392,9 +392,9 @@ export function makeGdHUD(E, o) {
     ctx.save(); ctx.translate(856, 398); const s = 1 + pop * 0.14; ctx.scale(s, s);
     if (pop > 0) glow(ctx, 0, 0, 240, 'rgba(255,214,90,0.8)', pop);
     flat(ctx, rrect(-150 + 4, -58 + 7, 300, 116, 24), 'rgba(0,0,0,0.35)', 0);
-    flat(ctx, rrect(-150, -58, 300, 116, 24), 'rgba(22,12,42,0.92)', 4, n ? 'rgba(255,214,90,0.8)' : 'rgba(255,255,255,0.3)');
-    ctx.font = '700 32px Fredoka'; ctx.textAlign = 'center'; ctx.fillStyle = n ? '#ffd84a' : '#fff'; ctx.fillText(`LANTERNE ${n}/5`, 0, -14);
-    for (let i = 0; i < 5; i++) lanternIcon(ctx, -104 + i * 52, 30, 0.9, i < n ? 1 : 0, t);
+    flat(ctx, rrect(-150, -58, 300, 116, 24), 'rgba(22,12,42,0.92)', 4, n ? (o.col || 'rgba(255,214,90,0.8)') : 'rgba(255,255,255,0.3)');
+    ctx.font = '700 32px Fredoka'; ctx.textAlign = 'center'; ctx.fillStyle = n ? (o.col || '#ffd84a') : '#fff'; ctx.fillText(`${o.label || 'LANTERNE'} ${n}/5`, 0, -14);
+    for (let i = 0; i < 5; i++) (o.icon || lanternIcon)(ctx, -104 + i * 52, 30, 0.9, i < n ? 1 : 0, t);
     ctx.restore();
   };
 }

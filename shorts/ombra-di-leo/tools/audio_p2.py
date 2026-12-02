@@ -291,6 +291,12 @@ GD_MOOD = {
   'gd3': [(_DM, _M, 0.8), (_HU, _H, 0.8), (_DM, _M, 0.8), (_TE, _T, 0.75), (_HU, _H, 0.8), (_TE, _T, 0.8, [0.8, 1.4])],
   'gd4': [(_DM, _M, 0.8), (_DM, _M, 0.75), (_TE, _T, 0.7), (_CA, _C, 0.7), (_CA, _C, 0.7), (_TE, _T, 0.8, [0.8, 1.4])],
   'gd5': [(_DM, _M, 0.8), (_HU, _H, 0.8), (_TE, _T, 0.8, [0.8, 1.3]), (_CA, _C, 0.75), (_HU, _H, 0.8), (_CA, _C, 0.65)],
+  # Pip e il paese dei dimenticati
+  'pp1': [(_DM, _M, 0.8), (_HU, _H, 0.8), (_CA, _C, 0.7), (_CA, _C, 0.75), (_TE, _T, 0.8, [0.8, 1.4])],
+  'pp2': [(_CA, _C, 0.75), (_CA, _C, 0.7), (_TE, _T, 0.8, [0.8, 1.3]), (_TE, _T, 0.8, [0.8, 1.4])],
+  'pp3': [(_CA, _C, 0.75), (_CA, _C, 0.7), (_HU, _H, 0.8), (_TE, _T, 0.8, [0.8, 1.4])],
+  'pp4': [(_HU, _H, 0.8), (_DM, _M, 0.8), (_HU, _H, 0.75), (_CA, _C, 0.75), (_TE, _T, 0.8, [0.8, 1.4])],
+  'pp5': [(_DM, _M, 0.8), (_TE, _T, 0.8, [0.8, 1.3]), (_CA, _C, 0.75), (_HU, _H, 0.8)],
 }
 def _gd_entry(ep):
     env = _gd_env(ep); src = open(os.path.join(ROOT, f'js/{ep}.js')).read()
@@ -298,7 +304,7 @@ def _gd_entry(ep):
     S = (round(T1(NL - 3) + 0.02, 2), round(T(NL - 2) - 0.05, 2))
     sc = [float(eval(m.group(1), {}, env)) for m in _re.finditer(r"\{ t: (.+?), label:", src)] + [S[0]]
     secs = [(a, b) + tuple(GD_MOOD[ep][i]) for i, (a, b) in enumerate(zip(sc[:-1], sc[1:]))]
-    urg = S[0] - 0.01 if ep == 'gd5' else sc[-2]
+    urg = S[0] - 0.01 if ep in ('gd5', 'pp5', 'cu5') else sc[-2]
     sh = _gd_shots(src, env); wh = [a for a, k in sh if k == 'whoosh' and a > 1]; sw, last = [], 0
     for a, k in sh:
         if k == 'cut' and a > 1 and a - last >= 3.5 and a < S[0] - 0.5: sw.append(a); last = a
@@ -307,7 +313,7 @@ def _gd_entry(ep):
 if EP in GD_MOOD: EPS[EP] = _gd_entry(EP)
 C = EPS[EP]; DUR = C['DUR']; N = int(SR * DUR); S0, S1 = C['S']
 SIGEPS = ('sigilli', 'sigillib', 'sig2a', 'sig2b')
-rng = np.random.default_rng({'p2a': 11, 'g2a': 31, 'g2b': 37, 'chiave': 41, 'like': 53, 'likea': 59, 'cromia': 61, 'sigilli': 67, 'sigillib': 71, 'sig2a': 73, 'sig2b': 79, 'messaggio': 83, 'fz1': 89, 'fz2': 97, 'fz3': 101, 'fz4': 103, 'fz5': 107, 'gd1': 109, 'gd2': 113, 'gd3': 127, 'gd4': 131, 'gd5': 137}.get(EP, 23))
+rng = np.random.default_rng({'p2a': 11, 'g2a': 31, 'g2b': 37, 'chiave': 41, 'like': 53, 'likea': 59, 'cromia': 61, 'sigilli': 67, 'sigillib': 71, 'sig2a': 73, 'sig2b': 79, 'messaggio': 83, 'fz1': 89, 'fz2': 97, 'fz3': 101, 'fz4': 103, 'fz5': 107, 'gd1': 109, 'gd2': 113, 'gd3': 127, 'gd4': 131, 'gd5': 137, 'pp1': 139, 'pp2': 149, 'pp3': 151, 'pp4': 157, 'pp5': 163, 'cu1': 167, 'cu2': 173, 'cu3': 179, 'cu4': 181, 'cu5': 191}.get(EP, 23))
 L = np.zeros(N); R = np.zeros(N); FX_L = np.zeros(N); FX_R = np.zeros(N)
 
 def tt(d): return np.arange(int(d * SR)) / SR
@@ -564,7 +570,7 @@ def mist_section(t0, t1, prog, mode='calm', vol=1.0, cres=None, **_):
             if k % 2 == 1: put2(L, R, piano(mtof(tones[0] + 12), 2.6, 0.7), t + MBEAT * 2, 0.2 * cv, -0.2)
         t += bar; k += 1
 def section(t0, t1, prog, **o):
-    if EP == 'messaggio' or EP.startswith('fz') or EP.startswith('gd'): return mist_section(t0, t1, prog, **({'mode': 'calm', 'vol': o.get('vol', 0.8), 'cres': o.get('cres')} if 'mode' not in o else o))
+    if EP == 'messaggio' or EP.startswith('fz') or EP[:2] in ('gd', 'pp', 'cu'): return mist_section(t0, t1, prog, **({'mode': 'calm', 'vol': o.get('vol', 0.8), 'cres': o.get('cres')} if 'mode' not in o else o))
     if EP in SIGEPS:
         kd = o.get('kind', 'anime')
         if kd == 'piano': return piano_section(t0, t1, prog, **o)
@@ -1052,6 +1058,94 @@ elif EP.startswith('gd'):
             fx(sparkle(8, 86), T(17) + 0.4, 0.22); fx(pop(500), M(17) - 0.1, 0.2, 0.3)      # lanterna gialla · Fuffi sulla spalla
             for i in range(4): fx(step(0.6), T(18) + 0.2 + i * 0.5, 0.12 - i * 0.02, 0.4)    # il Custode se ne va
             fx(tin(), M(18) + 0.6, 0.35, 0.0); fx(sparkle(10, 88), T1(18) + 0.5, 0.3)        # FINE DELLA STAGIONE 1
+elif EP.startswith('pp'):
+    # firma sonora della serie di Pip: la goccia "plin" (sostituisce il "tin" di Fuffi)
+    def plin(f=1975): t = tt(1.2); fr = f * (1 + 0.5 * np.exp(-t * 30)); return np.sin(2 * np.pi * np.cumsum(fr) / SR) * np.exp(-t * 6) * np.clip(t / 0.002, 0, 1) * 0.45
+    def goccia(): out = np.zeros(int(2.0 * SR)); put(out, plin(1568), 0); put(out, plin(2349) * 0.6, 0.09); put(out, sparkle(8, 94) * 0.6, 0.12); return out   # +1 goccia
+    def wind(d=2.0, g=1.0): t = tt(d); return bp(noise(d), 250, 1400) * (0.6 + 0.4 * np.sin(2 * np.pi * 0.7 * t + 1)) * np.sin(np.pi * t / d) ** 2 * 0.35 * g
+    def rainfx(d=3.0): t = tt(d); x = bp(noise(d), 2500, 9000) * 0.18; return x * np.clip(np.minimum(t, d - t) / 0.5, 0, 1)
+    def rumble(d=2.0): t = tt(d); return lp(noise(d), 120) * np.sin(np.pi * t / d) * 0.9
+    def drops(t0, t1, n=8, g=0.12):
+        for a in np.linspace(t0, t1, n): fx(plin(1400 + 900 * rng.random()) * 0.5, a + rng.random() * 0.1, g, rng.random() * 1.2 - 0.6)
+    def run(t0, t1, dt=0.16, g=0.3, pan=0.0):
+        t = t0
+        while t < t1: fx(step(0.8), t, g, pan + np.sin(t * 3) * 0.2); t += dt
+    G = C['env']; T, T1, M, W, END = G['T'], G['T1'], G['M'], G['W'], G['END']; NL = G['NL']
+    for a in C['labels']: fx(pop(820), a + 0.12, 0.18, -0.6)                                # pop al cambio di etichetta
+    fx(pop(750), END + 0.68, 0.25, -0.4); fx(pop(850), END + 0.83, 0.25, 0.4); fx(pop(700), END + 1.38, 0.25); fx(sparkle(10, 88), C['final'], 0.3)   # schermata A/B
+    fx(plin(), END + 0.13, 0.5, 0.0)                                                         # firma: il dilemma si apre
+    if EP == 'pp1':
+        fx(sparkle(6, 90), T(0) + 0.3, 0.2)
+        fx(wind(2.0, 0.8), T(4) + 0.2, 0.4, 0.3)                                            # il vento porta via la voce
+        fx(rainfx(T(8) - T(5)), T(5) - 0.2, 0.5); drops(T(5) + 0.4, T(7) - 0.4, 14, 0.1)    # la pioggia sul vetro
+        fx(sparkle(8, 84), T(6) + 0.5, 0.2)
+        fx(plin(1760), M(7, 0.6), 0.35)                                                      # la goccia d'argento (solo un'idea)
+        for i in range(8): fx(step(0.5), T(8) + 0.3 + i * 0.33, 0.12, -0.3 + i * 0.08)       # la scala
+        fx(pop(600), T(10) + 0.1, 0.15)
+        fx(wind(1.6, 0.5), T(11) + 0.2, 0.25)
+        fx(bell(2637, 1.4, 0.9), T(12) + 0.3, 0.35); fx(bell(2637, 1.2, 0.6), T(12) + 0.8, 0.25)   # il campanellino
+        fx(flame(), T(14) + 0.7, 0.25); fx(sparkle(10, 86), T(14) + 1.0, 0.22)                # lanterna gialla
+        fx(sparkle(8, 88), M(17, 0.4), 0.2)                                                  # ponte delle parole
+        fx(plin(2093), T(18) + 1.0, 0.3); fx(sparkle(6, 92), T(18) + 1.1, 0.18)              # quasi una goccia...
+        fx(hiss(0.8), T(19) + 0.3, 0.15)                                                     # ...si sciolse
+        fx(wind(3.5, 0.9), T(21) + 0.1, 0.3, 0.4)
+    elif EP == 'pp2':
+        fx(sparkle(6, 90), T(0) + 0.3, 0.2)
+        for i in range(6): fx(step(0.6), T(1) + 0.3 + i * 0.3, 0.12, 0.3 - i * 0.1)            # in classe
+        fx(swish(0.5), T(4) + 0.8, 0.2, -0.3)                                                # gli passavo attraverso
+        fx(sparkle(8, 92), T(5) + 0.05, 0.12)                                                # brivido di freddo
+        fx(pop(900), T(7) + 1.3, 0.25); fx(sparkle(5, 96), T(7) + 1.35, 0.18)                # l'idea
+        fx(rainfx(T(10) + 1.5 - T(8) - 1.0), T(8) + 1.0, 0.45); drops(T(8) + 1.0, T1(10), 16, 0.08)   # pioggia solo sulla sua testa
+        fx(goccia(), T(12) + 1.9, 0.45, 0.2)                                                 # PRIMA GOCCIA
+        fx(sparkle(6, 90), T(12) + 0.5, 0.15)
+        fx(creak(0.6), T(13) + 0.6, 0.3, -0.3); fx(creak(0.5), T(13) + 0.8, 0.25, 0.3); fx(wind(3.0, 1.1), T(13) + 0.7, 0.45)   # finestre spalancate
+        fx(whoosh(0.9), T(14) - 0.2, 0.35); fx(wind(4.0, 1.0), T(14) + 0.5, 0.35, 0.2)      # il vortice di foglie
+        fx(wind(2.0, 0.7), T(16) + 0.3, 0.3); fx(whoosh(0.6), M(16, 0.55), 0.4); fx(sparkle(10, 84), M(16, 0.65), 0.2)   # soffiò via un pezzetto
+        fx(hiss(0.9), T(17) + 0.3, 0.12)
+        fx(whoosh(0.8), T(18) - 0.2, 0.3); fx(wind(3.0, 0.8), T(18) + 0.2, 0.3, 0.5)
+        for i in range(4): fx(plin(1200 - i * 120) * 0.6, T(19) + 0.6 + i * 0.3, 0.18)        # quattro gocce
+    elif EP == 'pp3':
+        for i in range(8): fx(step(0.6), T(1) + 0.2 + i * 0.3, 0.12, -0.3 + i * 0.08)        # su per la collina
+        fx(wind(4.0, 0.9), T(2) - 0.2, 0.35); fx(whoosh(0.7), T(2) + 0.6, 0.25)              # il vento gioca
+        for k in (0.2, 0.4, 0.6): fx(pop(700 + 200 * k), M(3, k), 0.14, k - 0.4)
+        fx(swish(0.6), M(3, 0.78), 0.3, 0.4); fx(sparkle(6, 90), T1(3), 0.18)                # l'aquilone scende
+        fx(sparkle(8, 86), T(4) + 0.5, 0.2)
+        fx(sparkle(6, 92), T(6) + 0.4, 0.18)                                                 # il ricordo di Mia
+        fx(goccia(), T(7) + 0.35, 0.45, 0.2)                                                 # SECONDA GOCCIA
+        fx(whoosh(0.9), T(8) - 0.2, 0.35); fx(wind(2.5, 0.8), T(8) + 0.3, 0.3)
+        drops(T(9) + 1.0, T(9) + 4.0, 6, 0.08)                                               # geranio bagnato
+        fx(sparkle(8, 88), T(11) + 0.6, 0.2); drops(T(11) + 0.8, T1(11), 6, 0.07)
+        fx(goccia(), T(12) + 0.25, 0.45, -0.2)                                               # TERZA GOCCIA
+        fx(wind(1.4, 0.6), T(13) + 0.1, 0.3); fx(hiss(0.6), T(13) + 1.0, 0.1)               # il vento si ferma
+        for i in range(6): fx(swish(0.25), M(13, 0.75) + i * 0.22, 0.14, -0.5 + i * 0.2)      # foglie che scrivono
+        fx(bass_hit() * 0.35, T(14) + 0.05, 0.3)                                             # il segreto
+        fx(swish(0.4), T(15) + 0.2, 0.18)
+    elif EP == 'pp4':
+        for i in range(4): fx(swish(0.25), 0.4 + i * 0.25, 0.1, -0.4 + i * 0.25)                 # le foglie del segreto
+        fx(rumble(2.4), T(3) + 0.6, 0.35); fx(rumble(2.0), M(3, 0.6), 0.3); fx(rainfx(3.0), T(3) + 1.0, 0.35)   # temporali (morbidi, mai spaventosi)
+        for i in range(4): fx(plin(2600 + i * 150) * 0.5, T(4) + 0.6 + i * 0.6, 0.15)         # gocce piccolissime
+        fx(wind(3.0, 0.7), T(6) + 0.2, 0.3, 0.3)
+        fx(wind(2.5, 0.9), T(7), 0.35); fx(hiss(1.2), T(7) + 0.5, 0.12)                      # il vento mi accontentò
+        fx(rainfx(T1(9) - M(9, 0.4)), M(9, 0.4), 0.35); drops(T(10) + 0.3, T1(10), 8, 0.08)  # le lacrime della mamma
+        fx(wind(2.0, 0.7), T(11) + 0.1, 0.3); fx(sparkle(12, 86), T(11) + 1.3, 0.22); fx(sparkle(8, 92), T1(11) - 0.2, 0.2)   # il pezzetto torna
+        fx(sparkle(6, 84), M(13, 0.6), 0.2)                                                  # il nome
+        fx(goccia(), T(15) + 0.3, 0.45, 0.0)                                                 # QUARTA GOCCIA
+        fx(wind(3.0, 0.6), T(18) + 0.2, 0.25, 0.4)
+    elif EP == 'pp5':
+        fx(sparkle(6, 90), T(0) + 0.3, 0.2)
+        for i in range(10): fx(step(0.5), T(1) + 0.4 + i * 0.25, 0.08, -0.6 + i * 0.13)        # tutta Aurora sulla collina
+        fx(pop(600), W(2, 4), 0.2); fx(pop(700), W(2, 5), 0.2); fx(pop(850), W(2, 6), 0.25)   # uno, due, tre!
+        for i in range(10): fx(swish(0.3), T(3) + 0.1 + i * 0.35, 0.12, -0.6 + (i % 5) * 0.3)  # cento aquiloni
+        fx(wind(4.0, 1.1), T(4) - 0.1, 0.45); fx(wind(3.0, 1.2), T(5), 0.4, -0.3)            # il vento forte
+        fx(whoosh(0.9), T(7) + 0.3, 0.3); fx(wind(5.0, 0.6), T(7) + 0.6, 0.3); fx(sparkle(10, 84), M(7, 0.8), 0.2)   # il Vento mi porta su
+        fx(sparkle(14, 88), T(8) + 0.2, 0.3)                                                 # fino a lei
+        fx(sparkle(10, 90), T(11) + 1.3, 0.25); fx(pop(500), T(11) + 1.6, 0.18)             # nel suo posticino
+        fx(goccia(), T(12) + 0.3, 0.5, 0.0)                                                  # QUINTA GOCCIA
+        drops(T(13) + 0.6, T1(13), 10, 0.08)                                                 # lacrime di felicità
+        fx(sparkle(16, 84), T(14) + 0.6, 0.3); fx(sparkle(12, 92), T1(14) - 0.3, 0.25)       # l'arcobaleno
+        fx(sparkle(10, 88), T(17) + 0.3, 0.25)
+        drops(T(18) + 0.2, T1(18), 8, 0.07)                                                  # quando piove piano
+        fx(plin(1568), T1(18) + 0.3, 0.4); fx(sparkle(10, 88), T1(18) + 0.4, 0.3)             # FINE
 elif EP.startswith('fz'):
     def okding(): out = np.zeros(int(1.8 * SR)); put(out, ding(2349), 0); put(out, ding(3136) * 0.6, 0.07); put(out, sparkle(6, 96) * 0.6, 0.05); return out   # contatore indizi +1
     def purr(d=1.6): t = tt(d); return lp(noise(d), 160) * (0.6 + 0.4 * np.sin(2 * np.pi * 24 * t)) * np.sin(np.pi * t / d) * 0.5

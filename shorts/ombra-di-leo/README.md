@@ -77,6 +77,18 @@ Tutto è disegnato via codice (Canvas 2D), frame per frame, con rendering determ
 | `gatto-dimenticato-ep1.mp4` | Il gatto che tutti hanno dimenticato, episodio 1/5: Nessuno si ricorda di Fuffi (90 s, A/B finale) |
 | `gatto-dimenticato-ep1-copertina.png` | Copertina dell'episodio 1/5 |
 | `27-gatto-dimenticato-ep1.md` | Copione scena per scena, descrizione visiva, parole gialle, musica e suoni, testo A/B |
+| `gatto-dimenticato-ep2.mp4` | Il gatto che tutti hanno dimenticato, episodio 2/5: La biblioteca che respira (90 s, A/B finale) |
+| `gatto-dimenticato-ep2-copertina.png` | Copertina dell'episodio 2/5 |
+| `28-gatto-dimenticato-ep2.md` | Copione scena per scena, descrizione visiva, parole gialle, musica e suoni, testo A/B |
+| `gatto-dimenticato-ep3.mp4` | Il gatto che tutti hanno dimenticato, episodio 3/5: Il paese dei dimenticati (90 s, A/B finale) |
+| `gatto-dimenticato-ep3-copertina.png` | Copertina dell'episodio 3/5 |
+| `29-gatto-dimenticato-ep3.md` | Copione scena per scena, descrizione visiva, parole gialle, musica e suoni, testo A/B |
+| `gatto-dimenticato-ep4.mp4` | Il gatto che tutti hanno dimenticato, episodio 4/5: Il Custode (90 s, A/B finale) |
+| `gatto-dimenticato-ep4-copertina.png` | Copertina dell'episodio 4/5 |
+| `30-gatto-dimenticato-ep4.md` | Copione scena per scena, descrizione visiva, parole gialle, musica e suoni, testo A/B |
+| `gatto-dimenticato-ep5.mp4` | Il gatto che tutti hanno dimenticato, episodio 5/5: L'ultimo tramonto (finale) (90 s, A/B finale) |
+| `gatto-dimenticato-ep5-copertina.png` | Copertina dell'episodio 5/5 |
+| `31-gatto-dimenticato-ep5.md` | Copione scena per scena, descrizione visiva, parole gialle, musica e suoni, testo A/B |
 
 ## Struttura
 - `stage.html` — pagina di rendering (`?m=video`, `?m=sheet`, `?m=thumb`, `&play=1` per l'anteprima live).

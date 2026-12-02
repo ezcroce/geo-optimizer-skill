@@ -74,9 +74,14 @@ FX = {
         'nebbio': 'asetrate=44100*0.9,aresample=44100,atempo=1.05,lowshelf=g=4:f=150,aecho=0.8:0.7:120|260:0.3|0.18,volume=1.2',
     },
 }
+# gd2/gd3: copione più lungo -> narratore e Leo un po' più veloci (come gd1) per stare nei 90 s
+for _e in ('gd2', 'gd3'):
+    FX[_e]['narr'] = FX[_e]['narr'].replace('atempo=1.04', 'atempo=1.12')
+    FX[_e]['leo'] = FX[_e]['leo'].replace('atempo=1.03', 'atempo=1.06')
 ep = sys.argv[1]
 src = os.path.join(ROOT, 'audio', ep, 'raw'); dst = os.path.join(ROOT, 'audio', ep, 'vo'); os.makedirs(dst, exist_ok=True)
 for name, flt in FX[ep].items():
+    if not os.path.exists(os.path.join(src, name + '.wav')): continue
     subprocess.run([FF, '-loglevel', 'error', '-y', '-i', os.path.join(src, name + '.wav'), '-af', 'aresample=44100,' + flt, '-ar', '44100', '-ac', '1',
                     os.path.join(dst, name + '.wav')], check=True)
     print('ok', name)

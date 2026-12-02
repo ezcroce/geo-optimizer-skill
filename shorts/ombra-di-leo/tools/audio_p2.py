@@ -261,9 +261,53 @@ GD = {
          (77.4, 82.45, _TE, _T, 0.8, [0.8, 1.4])]),
 }
 if EP in GD: EPS[EP] = _fz_entry(EP, GD[EP])
+# gd2–gd5: tempi calcolati dalla timeline (le scene usano c(i), M(i)… come nei moduli js)
+import json
+def _gd_env(ep):
+    d = json.load(open(os.path.join(ROOT, f'data/timeline_{ep}.json'))); L = d['lines']; Wd = d['words']
+    T = lambda i: L[i]['t0']; T1 = lambda i: L[i]['t1']; M = lambda i, f=0.5: T(i) + (T1(i) - T(i)) * f
+    def W(i, k):
+        ws = [w for w in Wd if w['t0'] >= T(i) - 0.05 and w['t1'] <= T1(i) + 0.05]
+        return ws[min(k, len(ws) - 1)]['t0'] if ws else T(i)
+    NL = len(L)
+    return dict(L=L, T=T, T1=T1, M=M, W=W, c=lambda i: T(i) - 0.25, NL=NL, END=T(NL - 2) - 0.02, DUR=90.0)
+def _gd_shots(src, env):
+    out = []
+    for m in _re.finditer(r"\bshot\(", src):
+        i, depth, cur, args = m.end(), 0, '', []
+        while len(args) < 3 and i < len(src):
+            ch = src[i]; i += 1
+            if ch in '([': depth += 1
+            elif ch in ')]':
+                if depth == 0: args.append(cur.strip()); break
+                depth -= 1
+            if ch == ',' and depth == 0: args.append(cur.strip()); cur = ''
+            else: cur += ch
+        try: out.append((float(eval(args[0], {}, env)), args[2].strip().strip("'")))
+        except Exception: pass
+    return sorted(out)
+GD_MOOD = {
+  'gd2': [(_DM, _M, 0.8), (_HU, _H, 0.8), (_DM, _M, 0.8), (_HU, _H, 0.75), (_TE, _T, 0.85, [0.8, 1.3]), (_CA, _C, 0.7), (_TE, _T, 0.8, [0.8, 1.4])],
+  'gd3': [(_DM, _M, 0.8), (_HU, _H, 0.8), (_DM, _M, 0.8), (_TE, _T, 0.75), (_HU, _H, 0.8), (_TE, _T, 0.8, [0.8, 1.4])],
+  'gd4': [(_DM, _M, 0.8), (_DM, _M, 0.75), (_TE, _T, 0.7), (_CA, _C, 0.7), (_CA, _C, 0.7), (_TE, _T, 0.8, [0.8, 1.4])],
+  'gd5': [(_DM, _M, 0.8), (_HU, _H, 0.8), (_TE, _T, 0.8, [0.8, 1.3]), (_CA, _C, 0.75), (_HU, _H, 0.8), (_CA, _C, 0.65)],
+}
+def _gd_entry(ep):
+    env = _gd_env(ep); src = open(os.path.join(ROOT, f'js/{ep}.js')).read()
+    NL, T, T1 = env['NL'], env['T'], env['T1']
+    S = (round(T1(NL - 3) + 0.02, 2), round(T(NL - 2) - 0.05, 2))
+    sc = [float(eval(m.group(1), {}, env)) for m in _re.finditer(r"\{ t: (.+?), label:", src)] + [S[0]]
+    secs = [(a, b) + tuple(GD_MOOD[ep][i]) for i, (a, b) in enumerate(zip(sc[:-1], sc[1:]))]
+    urg = S[0] - 0.01 if ep == 'gd5' else sc[-2]
+    sh = _gd_shots(src, env); wh = [a for a, k in sh if k == 'whoosh' and a > 1]; sw, last = [], 0
+    for a, k in sh:
+        if k == 'cut' and a > 1 and a - last >= 3.5 and a < S[0] - 0.5: sw.append(a); last = a
+    sections = [(a, b, pr, dict(mode=m, vol=v, **({'cres': x[0]} if x else {}))) for a, b, pr, m, v, *x in secs]
+    return dict(DUR=90.0, S=S, urg=urg, final=round(T1(NL - 1) + 0.06, 2), sections=sections, chimes=[], whoosh=wh, swish_tr=sw, choice=None, env=env, labels=sc[1:-1])
+if EP in GD_MOOD: EPS[EP] = _gd_entry(EP)
 C = EPS[EP]; DUR = C['DUR']; N = int(SR * DUR); S0, S1 = C['S']
 SIGEPS = ('sigilli', 'sigillib', 'sig2a', 'sig2b')
-rng = np.random.default_rng({'p2a': 11, 'g2a': 31, 'g2b': 37, 'chiave': 41, 'like': 53, 'likea': 59, 'cromia': 61, 'sigilli': 67, 'sigillib': 71, 'sig2a': 73, 'sig2b': 79, 'messaggio': 83, 'fz1': 89, 'fz2': 97, 'fz3': 101, 'fz4': 103, 'fz5': 107, 'gd1': 109}.get(EP, 23))
+rng = np.random.default_rng({'p2a': 11, 'g2a': 31, 'g2b': 37, 'chiave': 41, 'like': 53, 'likea': 59, 'cromia': 61, 'sigilli': 67, 'sigillib': 71, 'sig2a': 73, 'sig2b': 79, 'messaggio': 83, 'fz1': 89, 'fz2': 97, 'fz3': 101, 'fz4': 103, 'fz5': 107, 'gd1': 109, 'gd2': 113, 'gd3': 127, 'gd4': 131, 'gd5': 137}.get(EP, 23))
 L = np.zeros(N); R = np.zeros(N); FX_L = np.zeros(N); FX_R = np.zeros(N)
 
 def tt(d): return np.arange(int(d * SR)) / SR
@@ -940,6 +984,74 @@ elif EP.startswith('gd'):
         fx(bass_hit() * 0.4, 75.78, 0.35)                                                   # "per sempre"
         fx(meow(0.8), 79.1, 0.45, 0.4); fx(meow(0.6), 79.1, 0.06, -0.4)                    # un miagolio lontano
         fx(tin(), 83.85, 0.5, 0.0)                                                          # firma: il dilemma si apre
+    else:
+        G = C['env']; T, T1, M, W, END = G['T'], G['T1'], G['M'], G['W'], G['END']; NL = G['NL']
+        for a in C['labels']: fx(pop(820), a + 0.12, 0.18, -0.6)                            # pop al cambio di etichetta
+        fx(pop(750), END + 0.68, 0.25, -0.4); fx(pop(850), END + 0.83, 0.25, 0.4); fx(pop(700), END + 1.38, 0.25); fx(sparkle(10, 88), C['final'], 0.3)   # schermata A/B
+        fx(tin(), END + 0.13, 0.5, 0.0)                                                      # firma: il dilemma si apre
+        if EP == 'gd2':
+            fx(tin(), W(0, 5), 0.4, 0.2)                                                     # "Fuffi"
+            for i in range(5): fx(step(0.6), M(1, 0.55) + i * 0.38, 0.14, 0.4)              # qualcuno mi seguiva
+            fx(pop(700), T(2) + 0.05, 0.18, 0.3)
+            fx(hiss(1.4) * 0.6, T(3) + 1.6, 0.16); fx(creak(0.9), M(3, 0.7), 0.16, -0.3)     # gli scaffali respirano
+            for k in (0.3, 0.5, 0.7): fx(swish(0.3), M(4, k), 0.18, 0.2)                    # pagine bianche
+            fx(tin(), T1(7) - 0.25, 0.35, 0.3)                                               # "con un campanellino"
+            fx(sparkle(8, 84), T(10) + 0.6, 0.22)                                            # la scritta sul muro
+            fx(pop(600), T(13) + 0.05, 0.2); fx(flame(), W(14, 4), 0.3); fx(sparkle(10, 86), W(14, 6), 0.25)   # la lanterna d'oro
+            fx(bass_hit() * 0.4, T(16) + 0.05, 0.35); fx(creak(1.0), M(16, 0.7), 0.25, -0.3); fx(creak(0.8), M(16, 0.9), 0.2, 0.3)   # il Custode · gli scaffali
+            run(T(17), T(18) - 0.3, 0.15, 0.24, 0.1)                                         # corri!
+            fx(sparkle(10, 88), T(18) + 0.3, 0.25); fx(meow(0.8), T1(18) + 0.05, 0.45, 0.2) # il miagolio
+            fx(sparkle(14, 84), T(19) + 0.2, 0.25)
+            fx(tin(), T(21) + 0.25, 0.45, 0.2)                                               # prima lanterna
+            fx(bass_hit() * 0.35, M(22, 0.4), 0.3); fx(creak(1.0), M(22, 0.45), 0.22)        # il pavimento si apre
+            fx(hiss(0.8), T(24) + 0.5, 0.18)                                                 # sparisce
+            ticks(T(10), S0 - 0.1, 0.8, 0.6, 0.05)
+        elif EP == 'gd3':
+            fx(sparkle(8, 84), T(0) + 0.4, 0.2)
+            fx(pop(500), T(2) + 0.05, 0.2, 0.3); fx(pop(800), T(3) + 0.05, 0.18, -0.3)
+            fx(swish(0.8), M(4, 0.75), 0.25)                                                 # capovolta
+            for k in (0.2, 0.4, 0.6, 0.8): fx(pop(900 + 120 * k), M(5, k), 0.12, k - 0.5)    # nomi che volano
+            fx(sparkle(6, 92), T(6) + 0.05, 0.2)                                             # Pip
+            fx(creak(0.8), T(8) + 0.4, 0.22, -0.2); fx(creak(0.6), T1(9) - 0.2, 0.2, 0.2); fx(creak(0.6), T1(10) - 0.2, 0.2, -0.2)   # il ponte
+            fx(purr(2.0), W(11, 7), 0.4); fx(tin(), T(11) + 0.3, 0.45, 0.2)                  # seconda lanterna · ronron
+            fx(pop(650), T(12) + 0.3, 0.14, -0.4); fx(pop(750), T(12) + 0.7, 0.14, 0.4)     # mercato
+            fx(tin(), T(13) + 0.1, 0.3, 0.3)
+            fx(sparkle(8, 88), T1(15) - 0.1, 0.22)                                           # la promessa
+            fx(tin(), T(16) + 0.3, 0.45, 0.2); fx(swish(0.6), T(16) + 0.6, 0.2)              # terza lanterna · l'ombra
+            fx(bass_hit() * 0.4, M(17, 0.85), 0.35); fx(hiss(0.9), M(17, 0.85), 0.18)        # la lanterna spenta
+            fx(bass_hit() * 0.3, T(18) + 0.05, 0.25)                                         # tu chi sei?
+            fx(sparkle(8, 80), T(20) + 0.4, 0.22); fx(click(), T(21) + 0.1, 0.25)           # la scritta sul quaderno
+            for i in range(3): fx(step(0.6), M(22, 0.45) + i * 0.5, 0.12, 0.5)               # il Custode, lontano
+            ticks(T(17), S0 - 0.1, 0.8, 0.55, 0.05)
+        elif EP == 'gd4':
+            fx(pop(600), T1(1) - 0.4, 0.15)                                                  # la mano
+            fx(sparkle(12, 84), T(3) + 0.3, 0.25); fx(sparkle(8, 90), M(3, 0.7), 0.2)        # la torre
+            fx(hiss(1.0) * 0.5, T(4) + 0.4, 0.2, 0.2); fx(click(), T1(4) - 0.1, 0.22)        # il tè
+            fx(swish(1.0), T(7) + 0.4, 0.25); fx(sparkle(8, 80), T(7) + 0.6, 0.2)           # flashback
+            fx(hiss(0.35), M(8, 0.75), 0.35, 0.2)                                            # il disegno strappato
+            fx(bass_hit() * 0.4, T(9) + 0.05, 0.35)                                          # l'urlo
+            fx(creak(0.8), M(10, 0.75), 0.25, 0.3)                                           # la finestra
+            fx(tin(), T1(10) + 0.1, 0.18, -0.4)                                              # il campanellino si muove da solo
+            fx(bass_hit() * 0.35, T(11) + 0.05, 0.3)                                         # ero stato io
+            fx(sparkle(10, 86), T(12) + 0.2, 0.22)                                           # Mia ricorda
+            fx(flame(), T(16) + 0.1, 0.3); fx(tin(), T(16) + 0.3, 0.45, 0.2); fx(sparkle(12, 88), T(16) + 0.35, 0.25)   # quarta lanterna
+            fx(dong(196), M(18, 0.8), 0.45)                                                  # 17:50
+            ticks(T(14), S0 - 0.1, 0.8, 0.5, 0.05)
+        elif EP == 'gd5':
+            fx(dong(196), T(1) + 0.6, 0.35)                                                  # la torre della piazza
+            fx(pop(700), T(2) + 0.05, 0.15)
+            fx(pop(800), T(4) + 0.05, 0.15, 0.3); fx(sparkle(5, 92), T(5) + 0.05, 0.18, -0.3)
+            fx(dong(196), M(6, 0.75), 0.5)                                                   # 17:55
+            ticks(T(6), T(9) - 0.1, 0.7, 0.45, 0.07)
+            fx(flame(), T(9) + 0.2, 0.3); fx(tin(), T(9) + 0.35, 0.5, 0.0); fx(sparkle(14, 88), T(9) + 0.4, 0.3)   # quinta lanterna
+            fx(whoosh(0.8), T(10) + 0.4, 0.3); fx(sparkle(12, 84), M(10, 0.7), 0.25)        # le lanterne volano
+            fx(meow(0.8), W(11, 1), 0.35, -0.2); fx(purr(1.4), W(11, 3), 0.35); fx(swish(0.5), W(11, 4), 0.2); fx(tin(), W(11, 6), 0.35, 0.2); fx(sparkle(12, 90), W(11, 9), 0.3)
+            fx(pop(500), M(11, 0.75) + 0.8, 0.2)                                             # Fuffi atterra
+            fx(meow(0.6), T1(12) + 0.1, 0.4, 0.3)
+            fx(swish(0.4), T(15) + 0.3, 0.2)                                                 # il cappello
+            fx(sparkle(8, 86), T(17) + 0.4, 0.22); fx(pop(500), M(17) - 0.1, 0.2, 0.3)      # lanterna gialla · Fuffi sulla spalla
+            for i in range(4): fx(step(0.6), T(18) + 0.2 + i * 0.5, 0.12 - i * 0.02, 0.4)    # il Custode se ne va
+            fx(tin(), M(18) + 0.6, 0.35, 0.0); fx(sparkle(10, 88), T1(18) + 0.5, 0.3)        # FINE DELLA STAGIONE 1
 elif EP.startswith('fz'):
     def okding(): out = np.zeros(int(1.8 * SR)); put(out, ding(2349), 0); put(out, ding(3136) * 0.6, 0.07); put(out, sparkle(6, 96) * 0.6, 0.05); return out   # contatore indizi +1
     def purr(d=1.6): t = tt(d); return lp(noise(d), 160) * (0.6 + 0.4 * np.sin(2 * np.pi * 24 * t)) * np.sin(np.pi * t / d) * 0.5
@@ -1297,6 +1409,9 @@ for dl, g in [(0.031, 0.16), (0.053, 0.1)]:
     k = int(dl * SR); outL[k:] += (L[:-k] * duck[:-k] * mus[:-k] + FX_L[:-k] * FXG) * g; outR[k:] += (R[:-k] * duck[:-k] * mus[:-k] + FX_R[:-k] * FXG) * g * 0.9
 from scipy.ndimage import maximum_filter1d, minimum_filter1d
 from scipy.signal import lfilter
+if EP in GD_MOOD:   # 1 s di silenzio vero prima del dilemma (anche le code degli effetti)
+    _a, _b, _f, _g = int(S0 * SR), int(S1 * SR), int(0.08 * SR), int(0.02 * SR)
+    _e = np.ones(len(outL)); _e[_a:_a + _f] = np.linspace(1, 0, _f); _e[_a + _f:_b] = 0; _e[_b:_b + _g] = np.linspace(0, 1, _g); outL *= _e; outR *= _e
 r0 = np.sqrt(((outL ** 2 + outR ** 2) / 2).mean()); g0 = 10 ** (-16 / 20) / r0; outL *= g0; outR *= g0
 pk = maximum_filter1d(np.maximum(np.abs(outL), np.abs(outR)), int(0.005 * SR))
 gain = minimum_filter1d(np.minimum(1.0, 0.89 / np.maximum(pk, 1e-9)), int(0.01 * SR))

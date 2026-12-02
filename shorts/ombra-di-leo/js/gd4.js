@@ -173,7 +173,7 @@ shot(c(12), c(13), 'cut', (ctx, gt, lt) => {
   cam(ctx, push(lt, 2.5, 1.0, 0.05), 540, 1000, 0, 0, gt);
   tower(ctx, gt);
   drawLeo(ctx, 360, 2120, 1.15, nar(gt, { expr: 'worry', look: [0.6, -0.3], turn: 0.3, slump: 1, tears: 0.5 }));
-  drawLeo(ctx, 760, 1980, 1.12, mia(gt, { expr: 'happy', look: [-0.6, 0.2], turn: -0.3, hands: [[-330, -420], [150, -172]] }));
+  drawLeo(ctx, 760, 1980, 1.12, mia(gt, { expr: 'happy', look: [-0.6, 0.2], turn: -0.3, hands: [[-200, -290], [150, -172]] }));
   drawPip(ctx, 560, 1100, 0.55, gt, pip(gt, { look: [-0.4, 0.4], tear: 0.5 }));
 });
 shot(c(13), c(14), 'cut', (ctx, gt, lt) => {

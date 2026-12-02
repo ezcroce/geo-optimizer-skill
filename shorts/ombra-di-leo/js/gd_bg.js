@@ -263,6 +263,7 @@ export function blueLantern(ctx, x, y, s, t, o = {}) {
     sparkle(ctx, 22, 108, 12, '#ffffff', ck * (0.5 + 0.5 * Math.sin(t * 7)));
     ctx.restore();
   }
+  if (o.bellIn > 0) { ctx.save(); ctx.clip(glass); bell(ctx, 0, 110 + (1 - o.bellIn) * 120, 0.55, t, 0.3, { glow: 0.3 * o.bellIn }); ctx.restore(); }
   ctx.lineWidth = 6; ctx.strokeStyle = OUT; ctx.stroke(glass);
   line(ctx, [[-18, 60], [-18, 210]], 5, '#56647c'); line(ctx, [[18, 60], [18, 210]], 5, '#56647c');
   tone(ctx, rrect(-70, 206, 140, 34, 10), '#6f7f99', '#56647c', 0, -6, 6);
@@ -307,8 +308,16 @@ export function custodeL(ctx, x, y, s, t, o = {}) {
   // testa: viso pallido sotto il cappello (occhi nascosti dall'ombra della tesa)
   const hy = -1030 + br * 2;
   tone(ctx, ellipse(0, hy, 84, 96), '#f1d9c8', '#ddbfa8', 8, 6, 6);
+  const off = clamp(o.hatOff || 0);
   if (fr > 0.5) {
-    ctx.save(); ctx.clip(ellipse(0, hy, 84, 96)); ctx.fillStyle = 'rgba(40,40,80,0.55)'; ctx.fillRect(-100, hy - 120, 200, 110); ctx.restore();
+    if (off < 1) { ctx.save(); ctx.clip(ellipse(0, hy, 84, 96)); ctx.fillStyle = `rgba(40,40,80,${0.55 * (1 - off)})`; ctx.fillRect(-100, hy - 120, 200, 110); ctx.restore(); }
+    if (off > 0) {
+      // senza cappello: capelli grigi morbidi e occhi gentili, un po' tristi ma sorridenti
+      ctx.save(); ctx.globalAlpha = off;
+      tone(ctx, blob([[-84, hy - 30], [-70, hy - 92], [0, hy - 104], [70, hy - 92], [84, hy - 30], [50, hy - 70], [0, hy - 78], [-50, hy - 70]], 0.5), '#d8d8e4', '#b8b8c8', 0, 0, 5);
+      for (const q of [-1, 1]) { curve(ctx, q * 30 - 18, hy - 18, q * 30, hy - 32, q * 30 + 18, hy - 18, 6); ctx.fillStyle = 'rgba(170,235,255,0.9)'; ctx.fill(circle(q * 30, hy - 22, 4)); curve(ctx, q * 30 - 20, hy - 52, q * 30, hy - 60 - (q > 0 ? 2 : 0), q * 30 + 20, hy - 54, 4, '#9a9aaa'); }
+      ctx.restore();
+    }
     flat(ctx, ellipse(0, hy + 20, 14, 10), '#e6b49c', 4);       // naso
     const m = clamp(o.mouth || 0);
     if (m > 0.08) flat(ctx, ellipse(0, hy + 58, 16, 4 + m * 12), '#7a3a4a', 4);
@@ -319,7 +328,9 @@ export function custodeL(ctx, x, y, s, t, o = {}) {
   }
   // cappello a tesa larga
   const tip = o.hatTip || 0;
-  ctx.save(); ctx.translate(0, hy - 60 - tip * 30); ctx.rotate(tip * -0.2);
+  // il cappello si alza e scende nella mano libera
+  const hx0 = lerp(0, -170, off), hy0 = lerp(hy - 60 - tip * 30, -560, off) - Math.sin(off * Math.PI) * 140;
+  ctx.save(); ctx.translate(hx0, hy0); ctx.rotate(tip * -0.2 - off * 1.3);
   tone(ctx, ellipse(0, 10, 200, 42), '#5a6076', '#454a5e', 0, -8, 7);
   tone(ctx, blob([[-96, 6], [-86, -120], [0, -140], [86, -120], [96, 6]], 0.5), '#6a7088', '#535870', 10, 0, 7);
   flat(ctx, rrect(-96, -36, 192, 30, 6), '#3d6fd1', 5);
@@ -330,7 +341,7 @@ export function custodeL(ctx, x, y, s, t, o = {}) {
   ctx.restore();
   // lanterna (fuori dalla scala del corpo per il flip corretto)
   const lx = x + L[0] * s * (o.flip ? -1 : 1), ly = y + L[1] * s;
-  if (o.lanternOn !== false) blueLantern(ctx, lx, ly + 10 * s, s * 0.9, t, { cat: o.cat || 0, k: o.lk ?? 1 });
+  if (o.lanternOn !== false) blueLantern(ctx, lx, ly + 10 * s, s * 0.9, t, { cat: o.cat || 0, k: o.lk ?? 1, bellIn: o.bellIn || 0 });
 }
 
 /** biglietto misterioso (centro x,y). o: { k: [k riga1, k riga2, k riga3, k riga4], icons 0..1 } */

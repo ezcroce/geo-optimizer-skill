@@ -318,6 +318,14 @@ from gd_script import S as GD
 GDW = dict(
  gd1=(set("gatto esiste me fuffi foto frigo buco cuscino caldo campanellino quaderno vuoti zampetta dorata altalena trasparente secondo impronte dorate svanire biblioteca cinque tramonti lanterna azzurra luce voltò scappai biglietto lanterne sempre miagolio commenti stanotte alba".split()),
       {'esiste', 'buco', 'caldo', 'vuoti', 'dorata', 'trasparente', 'svanire', 'tramonti', 'scappai', 'sempre', 'miagolio', 'commenti'}),
+ gd2=(set("fuffi biblioteca seguiva pazzo respirassero bianche cancellato quaderno grigio campanellino squadra oggi scritta lanterna apre detto oro custode corri miagolio illuminarono piangendo prima quattro scala buio città sparì facciamo commenti".split()),
+      {'respirassero', 'bianche', 'oro', 'corri', 'miagolio', 'quattro', 'città', 'commenti'}),
+ gd3=(set("scala lanterna tommaso esplodo guardia capovolta nomi pip nuvola ponte bugia ragni pizza ronron mercato fuffi promessa cattive ombra spenta sei io calligrafia fidati custode triste fido commenti".split()),
+      {'capovolta', 'nuvola', 'ragni', 'pizza', 'ronron', 'promessa', 'ombra', 'fidati', 'commenti'}),
+ gd4=(set("mia sparita quaderno mano insieme torre mille tè caldo rubo gridato mai tre notti disegno sparisca tutto finestra io ricordo peso verità compagnia sera accese desiderio tramonto cinquanta dico commenti".split()),
+      {'gridato', 'sparisca', 'io', 'ricordo', 'compagnia', 'desiderio', 'cinquanta', 'commenti'}),
+ gd5=(set("verità io tramonto aurora gente voce fai qui tetti cinquantacinque arrabbiato dispiace fuffi torna quinta luce cielo miagolio ronron ombra nome ricordo finito lui ridevo cappello gentili parole scegli gialla spalla andò storia commenti".split()),
+      {'voce', 'cinquantacinque', 'torna', 'cielo', 'finito', 'lui', 'gentili', 'scegli', 'spalla', 'commenti'}),
 )
 for _ep, _L in GD.items():
     _y, _p = GDW[_ep]
@@ -338,11 +346,12 @@ def asr_tokens(ws):
     for w, a, b in ws:
         if w.startswith("'") and out: out[-1] = [out[-1][0] + w, out[-1][1], b]      # "l 'ombra" -> "l'ombra"
         else: out.append([w, a, b])
-    fix = {'sophia': 'sofia', 'tomaso': 'tommaso', 'tombaso': 'tommaso', '8': 'otto', '7': 'sette', 'tocco': 'toccò', 'serota': 'rotta', 'sé': 'se', 'gola': 'gol', 'apri': 'aprì', 'torno': 'tornò', 'intasca': 'tasca', 'etermità': 'eternità', "dell'etermità": "dell'eternità", 'mille': '1000', 'fugì': 'fuggì', 'cromia': 'cromìa', 'indicalaria': "l'aria", 'vorte': 'vortea', 'maèsta': 'maestà'}
+    fix = {'sophia': 'sofia', 'tomaso': 'tommaso', 'tombaso': 'tommaso', '8': 'otto', '7': 'sette', 'tocco': 'toccò', 'serota': 'rotta', 'sé': 'se', 'gola': 'gol', 'apri': 'aprì', 'torno': 'tornò', 'intasca': 'tasca', 'etermità': 'eternità', "dell'etermità": "dell'eternità", 'mille': '1000', 'fugì': 'fuggì', 'cromia': 'cromìa', 'indicalaria': "l'aria", 'vorte': 'vortea', 'maèsta': 'maestà', 'rifinito': 'finito', 'tomasso': 'tommaso'}
     res = []
     i = 0
     while i < len(out):
         w = norm(out[i][0])
+        if w == 'non' and i + 2 < len(out) and norm(out[i + 1][0]) == 'la' and norm(out[i + 2][0]) == 'rosa': res += [['nonna', out[i][1], out[i][2]], ['rosa', out[i + 2][1], out[i + 2][2]]]; i += 3; continue
         if w == 'tom' and i + 1 < len(out) and norm(out[i + 1][0]) == 'maso': res.append(['tommaso', out[i][1], out[i + 1][2]]); i += 2; continue
         res.append([fix.get(w, w), out[i][1], out[i][2]]); i += 1
     return res
@@ -410,7 +419,7 @@ def main():
             if norm(w[0]) in cfg['POP']: print(f"      {w[0]:>14s} {s['at'] + (w[1] - s['c0']) / s['rate']:6.2f}")
     print('DUR', dur)
     if plan: return
-    N = int(SR * dur); full = np.zeros(N, np.float32); spk = {k: np.zeros(N, np.float32) for k in ('leo', 'narr', 'nonna', 'ombra', 'fuffi', 'custode', 'mia', 'sindaco', 'mago', 'figura', 'sistema', 'orsolo', 'nebbio', 'giudice', 'selene', 'dorian', 'malvia', 'orfeo', 'servitore', 'msg', 'altro', 'nonno', 'bruno', 'tommaso')}
+    N = int(SR * dur); full = np.zeros(N, np.float32); spk = {k: np.zeros(N, np.float32) for k in ('leo', 'narr', 'nonna', 'ombra', 'fuffi', 'custode', 'mia', 'sindaco', 'mago', 'figura', 'sistema', 'orsolo', 'nebbio', 'giudice', 'selene', 'dorian', 'malvia', 'orfeo', 'servitore', 'msg', 'altro', 'nonno', 'bruno', 'tommaso', 'pip')}
     words, lines = [], []
     for s in segs:
         x, sr = load(os.path.join(ROOT, 'audio', src_ep.get(s['li'], ep), 'vo', s['clip'] + '.wav')); assert sr == SR

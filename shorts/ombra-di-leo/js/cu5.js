@@ -2,10 +2,10 @@
 // Indizio (mai commentato): sulla neve, accanto alle impronte di Leo, quelle di Ettore sono dorate (come quelle di Fuffi nella serie madre).
 import { clamp, lerp, smooth, easeOut, easeInOut, easeBack, glow, sparkle, flat, tone, rrect, circle, ellipse, line, rng } from './draw.js';
 import { drawLeo, drawCat, drawNonna } from './characters.js';
-import { vignette } from './backgrounds.js';
+import { vignette, kitchen } from './backgrounds.js';
 import { createVideo, YEL } from './engine.js';
 import { piazza } from './giorno_bg.js';
-import { fuffiG, bell, custodeL, makeGdHUD, sunsetClock, shoePrint } from './gd_bg.js';
+import { fuffiG, bell, custodeL, blueLantern, makeGdHUD, sunsetClock, shoePrint } from './gd_bg.js';
 import { goldLantern, teaTable, confettiLights, lanternTower } from './gd_bg2.js';
 import { oldLamp, snow, snowGround, prints } from './cu_bg.js';
 import { loadLines, makeKit } from './gd_kit.js';
@@ -17,7 +17,7 @@ const c = (i) => T(i) - 0.25;
 const END = T(NL - 2) - 0.02;
 const R5 = T(13) + 0.2;
 const NAME = T(9) + 0.6;          // "Ettore. Tu sei Ettore."
-const GOLD_T = T(10) + 0.5;       // la lanterna diventa d'oro
+const GOLD_T = M(10, 0.72);       // la lanterna diventa d'oro
 
 const E = createVideo({
   DUR, timeline: 'data/timeline_cu5.json', titleUntil: 2.2, titleY: 620, maxWords: 2, maxChars: 13, hudUntil: END,
@@ -141,7 +141,8 @@ shot(c(10), c(11), 'cut', (ctx, gt, lt) => {
   cam(ctx, push(lt, 2.4, 1.0, 0.14), 540, 900, 0, 0, gt);
   ctx.fillStyle = '#24305a'; ctx.fillRect(-600, -600, 2300, 3200);
   const g = gold(gt);
-  goldLantern(ctx, 540, 380, 3.4, gt, { k: g });
+  if (g < 1) { ctx.save(); ctx.globalAlpha = 1 - g; blueLantern(ctx, 540, 380, 3.4, gt, { k: 0.25 }); ctx.restore(); }
+  if (g > 0) { ctx.save(); ctx.globalAlpha = g; goldLantern(ctx, 540, 380, 3.4, gt, { k: g }); ctx.restore(); }
   if (g > 0) for (let i = 0; i < 10; i++) { const a = gt * 1.5 + i * 0.63; sparkle(ctx, 540 + Math.cos(a) * 380, 900 + Math.sin(a) * 320, 22, '#fff3b0', g); }
   snow(ctx, gt, 0.5, 17, 40);
 });
@@ -192,22 +193,22 @@ shot(c(16), c(17), 'cut', (ctx, gt, lt) => {
 // ======================= DOMENICA
 shot(c(17), c(18), 'whoosh', (ctx, gt, lt) => {
   cam(ctx, push(lt, 3.4, 1.0, 0.06), 540, 1000, 0, 0, gt);
-  K.leoRoom(gt, { full: 1 })(ctx);
-  ctx.fillStyle = 'rgba(255,190,120,0.18)'; ctx.fillRect(-600, -600, 2300, 3200);
+  kitchen(ctx, gt, {});
+  ctx.fillStyle = 'rgba(255,190,120,0.12)'; ctx.fillRect(-600, -600, 2300, 3200);
   teaTable(ctx, 540, 2000, 1.3, gt, {});
   drawNonna(ctx, 200, 2120, 1.0, rosa(gt, { mouth: 0, expr: 'happy', look: [1, -0.2], turn: 0.3 }));
   custodeL(ctx, 900, 2140, 0.82, gt, { hatOff: 1, flip: true, lanternOn: false, mouth: 0 });
-  drawCat(ctx, 540, 1700, 0.55, fuffiG(gt, 0, { look: [0, 0] }));
+  drawCat(ctx, 560, 1930, 0.6, fuffiG(gt, 0, { look: [-0.4, -0.5] }));
 });
 shot(c(18), END, 'cut', (ctx, gt, lt) => {
   cam(ctx, push(lt, 5, 1.0, 0.08), 540, 1000, 0, 0, gt);
   piazza(ctx, gt, { n: 0.45 }); snowGround(ctx, 1500, 1);
   const k = smooth(seg(gt, T(18) + 0.4, T1(18)));
   // le impronte di Leo (normali) e, accanto, quelle di Ettore: dorate
-  for (let i = 0; i < 7; i++) { const a = (i + 1) / 7; if (a > k + 0.15) break; shoePrint(ctx, 300 + a * 280 + (i % 2 ? 18 : -18), 1900 - a * 340, 1.0 - a * 0.4, -0.3, '#c8d4e8', 1, 0); }
-  prints(ctx, 560, 1920, 860, 1580, 7, 'gold', k);
+  for (let i = 0; i < 7; i++) { const a = (i + 1) / 7; if (a > k + 0.15) break; shoePrint(ctx, 300 + a * 280 + (i % 2 ? 22 : -22), 1780 - a * 300, 1.3 - a * 0.5, -0.3, '#b8c6de', 1, 0); }
+  prints(ctx, 580, 1800, 880, 1480, 7, 'gold', k);
   const f = smooth(seg(gt, T1(18) - 0.4, END));
-  if (f > 0) screen(ctx, () => { ctx.save(); ctx.globalAlpha = f; ctx.font = '150px Luckiest'; ctx.textAlign = 'center'; ctx.lineWidth = 18; ctx.strokeStyle = '#150a28'; ctx.strokeText('FINE', 540, 900); ctx.fillStyle = '#ffd84a'; ctx.fillText('FINE', 540, 900); ctx.restore(); });
+  if (f > 0) screen(ctx, () => { ctx.save(); ctx.globalAlpha = f; glow(ctx, 540, 1060, 420, 'rgba(255,214,90,0.6)', 1); flat(ctx, rrect(250, 930, 580, 190, 95), 'rgba(25,12,50,0.9)', 8, '#ffd84a'); ctx.font = '170px Luckiest'; ctx.textAlign = 'center'; ctx.fillStyle = '#ffd84a'; ctx.fillText('FINE', 540, 1090); ctx.restore(); });
   snow(ctx, gt, 0.5, 21, 40);
 });
 

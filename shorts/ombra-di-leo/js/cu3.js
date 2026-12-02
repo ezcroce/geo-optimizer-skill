@@ -44,9 +44,13 @@ const shoulderCat = (ctx, x, y, s, gt, o = {}) => drawCat(ctx, x + 150 * s, y - 
 const windowCustode = (ctx, gt, a, tear = 0) => {
   if (a <= 0) return;
   ctx.save(); ctx.beginPath(); ctx.arc(540, 420, 124, 0, Math.PI * 2); ctx.clip(); ctx.globalAlpha = a;
-  custodeL(ctx, 540, 900, 0.42, gt, { lk: 0.2, lantern: [170, -640], mouth: cus(gt) });
-  if (tear > 0) { glow(ctx, 556, 900 - 0.42 * 1015, 26, 'rgba(160,230,255,0.9)', tear); flat(ctx, ellipse(556, 900 - 0.42 * 1010 + tear * 30, 6, 9), '#bfefff', 2, '#3f86b8'); }
+  custodeL(ctx, 612, 900, 0.42, gt, { lk: 0.2, lantern: [170, -640], mouth: cus(gt) });
+  if (tear > 0) { ctx.globalAlpha = a * clamp(tear * 3); flat(ctx, ellipse(646, 900 - 0.42 * 1045 + tear * 36, 4, 6.5), '#cff4ff', 1.5, '#3f86b8'); }
+  ctx.globalAlpha = 0.18; ctx.fillStyle = '#cfe8ff'; ctx.beginPath(); ctx.moveTo(440, 330); ctx.lineTo(500, 300); ctx.lineTo(420, 480); ctx.lineTo(400, 440); ctx.fill();   // riflesso sul vetro
   ctx.restore();
+  // il vetro e la croce della finestra davanti a lui
+  ctx.lineWidth = 16; ctx.strokeStyle = '#6a4430'; ctx.beginPath(); ctx.arc(540, 420, 130, 0, Math.PI * 2); ctx.stroke();
+  line(ctx, [[410, 420], [670, 420]], 10, '#6a4430'); line(ctx, [[540, 290], [540, 550]], 10, '#6a4430');
 };
 
 // ======================= IERI
@@ -64,7 +68,7 @@ shot(c(1), c(2), 'whoosh', (ctx, gt, lt) => {
   cam(ctx, push(lt, 4, 1.0, 0.06), 540, 1000, 0, 0, gt);
   at(ctx, gt, {});
   ctx.fillStyle = 'rgba(10,6,20,0.35)'; ctx.fillRect(-600, -600, 2300, 3200);
-  const xs = [lerp(-100, 420, easeOut(k)), lerp(-320, 160, easeOut(k))];
+  const xs = [lerp(200, 560, easeOut(k)), lerp(-20, 260, easeOut(k))];
   drawLeo(ctx, xs[1], 2100, 0.95, mia(gt, { mouth: 0, expr: 'worry', look: [1, -0.2], turn: 0.3, walk: k < 0.9 ? gt * 1.6 : undefined }));
   drawLeo(ctx, xs[0], 2100, 0.95, nar(gt, { expr: 'worry', look: [1, -0.3], turn: 0.3, walk: k < 0.9 ? gt * 1.6 : undefined, hands: [[-150, -172], [200, -350]] }));
   shoulderCat(ctx, xs[0], 2100, 0.95, gt, { look: [1, 0] });
@@ -172,12 +176,12 @@ shot(c(14), c(15), 'cut', (ctx, gt, lt) => {
   drawLeo(ctx, 760, 2120, 1.0, mia(gt, { back: true, look: [0, -1] }));
 });
 shot(c(15), c(16), 'cut', (ctx, gt, lt) => {
-  cam(ctx, push(lt, 3.2, 1.0, 0.25), 540, 420, 0, 0, gt);
+  cam(ctx, push(lt, 3.2, 3.1, 0.08), 540, 450, 0, 0, gt);
   at(ctx, gt, { blue: 0.5 });
   windowCustode(ctx, gt, 0.75, smooth(seg(gt, M(15, 0.6), T1(15))));
 });
 shot(c(16), c(17), 'cut', (ctx, gt, lt) => {
-  cam(ctx, push(lt, 3, 1.0, 0.3), 540, 420, 0, 0, gt);
+  cam(ctx, push(lt, 3, 3.4, 0.08), 540, 440, 0, 0, gt);
   at(ctx, gt, { blue: 0.5 });
   windowCustode(ctx, gt, 0.75, 1);
 });

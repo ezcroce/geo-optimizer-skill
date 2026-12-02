@@ -301,6 +301,8 @@ GD_MOOD = {
   'cu1': [(_DM, _M, 0.8), (_HU, _H, 0.75), (_DM, _M, 0.8), (_CA, _C, 0.7), (_TE, _T, 0.8, [0.8, 1.4])],
   'cu2': [(_DM, _M, 0.8), (_HU, _H, 0.8), (_CA, _C, 0.7), (_DM, _M, 0.75), (_TE, _T, 0.8, [0.8, 1.4])],
   'cu4': [(_DM, _M, 0.8), (_DM, _M, 0.75), (_CA, _C, 0.65), (_HU, _H, 0.75), (_TE, _T, 0.8, [0.8, 1.4])],
+  'cu3': [(_DM, _M, 0.8), (_HU, _H, 0.75), (_CA, _C, 0.7), (_CA, _C, 0.65), (_TE, _T, 0.8, [0.8, 1.4])],
+  'cu5': [(_DM, _M, 0.8), (_HU, _H, 0.75), (_TE, _T, 0.75, [0.8, 1.3]), (_CA, _C, 0.8), (_CA, _C, 0.7)],
 }
 def _gd_entry(ep):
     env = _gd_env(ep); src = open(os.path.join(ROOT, f'js/{ep}.js')).read()
@@ -1218,6 +1220,37 @@ elif EP.startswith('cu'):
         fx(hiss(0.8), T(15) + 0.3, 0.08)
         fx(snowfx(T1(17) - T(16) + 0.5, 1.2), T(16) - 0.25, 0.5); fx(wind(3.0, 0.5), T(16) + 0.2, 0.2)   # la prima neve
         fx(chime(880), T(17) + 1.6, 0.35, 0.2)                                               # le cinque
+    elif EP == 'cu3':
+        fx(tin(), T(0) + 0.4, 0.4, 0.2); fx(tin(), T(0) + 1.4, 0.25, 0.3)                   # il campanellino ci ha portati a casa
+        for i in range(6): fx(creak(0.4), T(1) + 0.4 + i * 0.5, 0.12 + 0.03 * (i % 2), -0.3 + i * 0.1)   # la scala che scricchiola
+        fx(creak(0.7), T(2) + 1.3, 0.3, 0.3)                                                 # "se scricchiola…"
+        fx(clink(), M(3, 0.5) + 0.2, 0.25)                                                   # la scatola di latta
+        fx(creak(0.5), T(4) + 0.1, 0.2); fx(clink(), T(4) + 0.4, 0.3); fx(sparkle(6, 84), T(4) + 0.8, 0.15)   # il coperchio
+        fx(pop(800), T(5) + 0.7, 0.15); fx(sparkle(6, 80), T(5) + 0.8, 0.15)                 # la foto nella bolla
+        fx(swish(0.5), T(6) + 0.2, 0.18)                                                     # il disegno
+        fx(sparkle(5, 88), T(7) + 0.8, 0.12)                                                 # la firma
+        for i in range(3): fx(creak(0.4), T(8) - 0.9 + i * 0.3, 0.2, 0.4)                    # arriva la nonna
+        fx(snowfx(T1(11) - M(11, 0.5) + 0.5, 0.8), M(11, 0.5) - 0.2, 0.4)                    # la notte di neve
+        fx(ricordo(), T(13) + 0.3, 0.5, 0.25)                                                # TERZO RICORDO
+        fx(sparkle(10, 78), T(14) + 1.0, 0.18)                                               # la luce azzurra alla finestra
+        fx(celesta(mtof(88), 1.2, 0.6), M(15, 0.65), 0.2)                                     # la lacrima
+        fx(swish(0.9), M(17, 0.45), 0.2); fx(sparkle(6, 76), M(17, 0.55), 0.12)               # sparì nella notte
+        fx(hiss(0.8), T(18) + 0.3, 0.08)
+    elif EP == 'cu5':
+        fx(tin(), T(0) + 0.4, 0.3, 0.2)
+        fx(snowfx(T(10) - T(1) + 1.0, 1.1), T(1) - 0.2, 0.5); fx(wind(3.0, 0.6), T(1) + 0.3, 0.25, 0.3)   # la neve sulla piazza
+        for i in range(6): fx(step(0.5), T(2) - 1.2 + i * 0.3, 0.08, -0.4 + i * 0.1)           # passi nella neve
+        fx(hiss(0.8), T(4) + 1.4, 0.08)                                                      # quasi spenta
+        fx(swish(0.6), T(5) + 0.6, 0.2); fx(sparkle(6, 80), T1(5), 0.15)                      # si tolse il cappello
+        steps(T(7) + 0.2, 8, 0.15, 0.08, 0.2)                                                # Fuffi corre
+        fx(tin(), M(7, 0.55) + 0.1, 0.5); fx(tin(), M(7, 0.55) + 0.6, 0.3)                    # tin
+        fx(sparkle(12, 86), T(9) + 0.7, 0.22)                                                # il nome
+        g = M(10, 0.72); fx(flame(), g, 0.3); fx(sparkle(16, 84), g + 0.1, 0.3); fx(bass_hit() * 0.25, g, 0.25)   # la lanterna d'oro
+        for i in range(4): fx(flame(), T(11) + 0.4 + i * (T1(11) - T(11) - 0.6) / 4, 0.2, -0.6 + i * 0.4); fx(ding(2093 + 200 * i) * 0.6, T(11) + 0.45 + i * (T1(11) - T(11) - 0.6) / 4, 0.18, -0.6 + i * 0.4)   # tutti i lampioni
+        fx(ricordo(), T(13) + 0.2, 0.55, 0.25)                                               # QUINTO RICORDO
+        fx(sparkle(8, 88), T(16) + 1.5, 0.15)                                                # il tè della domenica
+        fx(whoosh(0.6), T(17) - 0.35, 0.25); fx(clink(), T(17) + 0.8, 0.2); fx(clink(), T(17) + 1.1, 0.15)   # tazzine
+        fx(sparkle(10, 90), T(18) + 2.5, 0.25); fx(tin(), T1(18) - 0.1, 0.4)                  # impronte dorate · FINE
 elif EP.startswith('fz'):
     def okding(): out = np.zeros(int(1.8 * SR)); put(out, ding(2349), 0); put(out, ding(3136) * 0.6, 0.07); put(out, sparkle(6, 96) * 0.6, 0.05); return out   # contatore indizi +1
     def purr(d=1.6): t = tt(d); return lp(noise(d), 160) * (0.6 + 0.4 * np.sin(2 * np.pi * 24 * t)) * np.sin(np.pi * t / d) * 0.5

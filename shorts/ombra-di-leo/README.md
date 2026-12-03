@@ -138,6 +138,9 @@ Tutto è disegnato via codice (Canvas 2D), frame per frame, con rendering determ
 | `non-rispondere-al-buio-ep5.mp4` | Non rispondere al buio, episodio 5/5: Non siamo mai stati soli (90 s, 9:16 1080×1920, 30 fps, 3D, sottotitoli) |
 | `non-rispondere-al-buio-ep5-copertina.png` | Copertina dell'episodio 5/5 |
 | `50-non-rispondere-al-buio-ep5.md` | Copione con tempi, découpage, dettagli piantati, musica e suoni |
+| `il-paese-dei-commenti.mp4` | IL PAESE DOVE I COMMENTI DIVENTANO REALTÀ: cortometraggio voxel 3D stile Minecraft (90 s, 9:16 1080×1920, 30 fps, sottotitoli, encode reel-safe) |
+| `il-paese-dei-commenti-copertina.png` | Copertina del cortometraggio voxel |
+| `51-il-paese-dei-commenti.md` | Copione con tempi, découpage, effetti per ogni apparizione magica, musica, titolo/descrizione |
 
 ## Struttura
 - `stage.html` — pagina di rendering (`?m=video`, `?m=sheet`, `?m=thumb`, `&play=1` per l'anteprima live).
@@ -215,6 +218,7 @@ python vo_fx.py messaggio && python asr_p2.py messaggio && python build_p2.py me
 M=messaggio FPS=24 node render.mjs video /tmp/fm   # Il messaggio da me stesso (120 s) · copertina: M=thumb_messaggio node render.mjs thumb out.png
 for e in fz1 fz2 fz3 fz4 fz5; do python audio_p2.py $e; M=$e FPS=24 node render.mjs video /tmp/$e; done   # Il gatto dell'orologio 1-5 (90 s) · copertine: M=thumb_fzN
 python nrb_vo.py cut && for e in nrb1 nrb2 nrb3 nrb4 nrb5; do python nrb_vo.py $e; M=$e node render.mjs meta ../data/cues_$e.json; python nrb_audio.py $e; M=$e FPS=30 node render.mjs video /tmp/$e; done   # Non rispondere al buio 1-5 (3D three.js, 30 fps) · copertine: M=thumb_nrbN
+python vx_vo.py && M=vx node render.mjs meta ../data/cues_vx.json && python vx_audio.py && M=vx FPS=30 node render.mjs video /tmp/vx   # Il paese dove i commenti diventano realtà (voxel 3D, 30 fps) · copertina: M=thumb_vx
 ```
 Anteprima live: `stage.html?m=g2a&play=1` e `stage.html?m=g2b&play=1`.
 

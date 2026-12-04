@@ -1,0 +1,18 @@
+# Artifact generati (video, audio, frame) — non committere i binari pesanti.
+# Rigenerati lanciando render.py e make_audio.py.
+*.mp4
+*.wav
+*.ogg
+*.m4a
+*.flac
+
+# Frame PNG animati (folder locale)
+frames/
+
+# Risorse AI di riferimento (sprite/sfondi di promemoria, non usati nel render)
+sprites/
+bg/
+
+# cache python
+__pycache__/
+*.pyc

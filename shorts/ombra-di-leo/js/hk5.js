@@ -257,13 +257,13 @@ function cues() {
   const { C, Mu } = K;
   C(0, 'zoom_hit', 0.6); C(0.2, 'type', 0.5, 0, 0.6); C(0.4, 'rumble', 0.5, 0, 3); C(0, 'monster_step', 0.6);
   START_DEL.forEach(([, s], k) => C(s, k % 2 ? 'delete' : 'delete_big', 0.55, ((k % 3) - 1) * 0.4));
-  C(1.6, 'whoosh', 0.35); C(3.2, 'swish', 0.3); C(4.4, 'zoom', 0.3); C(4.6, 'crowd_panic', 0.35, 0, 3.4);
+  C(1.6, 'whoosh', 0.35); C(3.2, 'swish', 0.3); C(4.4, 'zoom', 0.3); C(4.6, 'crowd_panic', 0.2, 0, 3.4);
   C(8.0, 'swish', 0.25); C(11.0, 'alarm', 0.25, 0, 2.4); C(13.6, 'monster', 0.8); C(13.7, 'monster_step', 0.6);
-  C(14.9, 'swish', 0.25); C(18.6, 'heartbeat', 0.4, 0, 1.8); C(20.4, 'sparkle', 0.6); C(20.45, 'ding_big', 0.35); C(22.0, 'zoom_hit', 0.6);
+  C(14.9, 'swish', 0.25); C(18.6, 'heartbeat', 0.25, 0, 1.8); C(20.4, 'sparkle', 0.6); C(20.45, 'ding_big', 0.35); C(22.0, 'zoom_hit', 0.6);
   C(24.6, 'whoosh', 0.4); C(25.4, 'monster_step', 0.7); C(27.0, 'monster', 0.9); C(27.2, 'thunder_far', 0.4);
   C(29.8, 'swish', 0.25); C(31.4, 'steps_run', 0.3, -0.3, 1.2); C(32.4, 'zoom', 0.35); C(THROW, 'whoosh', 0.7); C(34.3, 'swish', 0.4);
   C(BONK, 'bonk', 1.0); C(BONK + 0.02, 'hit', 0.6); C(BONK + 0.3, 'monster', 0.6); C(BONK + 0.6, 'cheer_small', 0.4);
-  C(36.4, 'zoom', 0.3); C(37.0, 'crowd_panic', 0.4, 0, 3.4); C(38.4, 'steps_run', 0.45, 0, 2); C(39.0, 'monster_step', 0.7); C(40.6, 'monster_step', 0.5);
+  C(36.4, 'zoom', 0.3); C(37.0, 'crowd_panic', 0.22, 0, 3.4); C(38.4, 'steps_run', 0.45, 0, 2); C(39.0, 'monster_step', 0.7); C(40.6, 'monster_step', 0.5);
   C(RUN0, 'steps_run', 0.55, 0, 4.2); C(42.2, 'whoosh', 0.5); C(43.0, 'monster_step', 0.8); C(43.6, 'swish', 0.3);
   C(HALL0, 'thud_big', 0.35); C(HALL0 + 0.1, 'hum', 0.35, 0, 14); C(46.0, 'swish', 0.25); C(47.4, 'beep', 0.4); C(48.1, 'type', 0.55, 0, 1.0);
   C(DENY, 'denied', 0.9); C(DENY + 0.05, 'error', 0.5); C(53.0, 'zoom', 0.3); C(55.2, 'pop', 0.7); C(56.5, 'type', 0.55, 0, 1.1);
@@ -271,9 +271,9 @@ function cues() {
   C(MONOUT, 'monster', 0.7); C(MONOUT + 0.1, 'delete_big', 0.9); C(MONOUT + 0.6, 'glitch', 0.6); C(61.2, 'delete_big', 0.6);
   for (let k = 0; k < 17; k += 2) C(REST0 + k * 0.2, 'pop', 0.4, ((k % 5) - 2) * 0.25); C(REST0, 'day', 0.7); C(TWR, 'sparkle', 0.8); C(TWR + 0.2, 'ding_big', 0.6);
   C(66.8, 'cheer', 0.6); C(68.8, 'cheer', 0.5); C(70.0, 'swish', 0.2); C(74.0, 'swish', 0.2); C(76.0, 'sparkle', 0.3); C(77.6, 'zoom', 0.25); C(79.8, 'cheer', 0.7); C(79.9, 'pop', 0.6);
-  C(SUS, 'whoosh', 0.3); C(83.0, 'type', 0.55, 0, 0.5); C(83.4, 'glitch', 0.7); C(84.0, 'zoom_hit', 0.8); C(84.1, 'sting', 0.6);
+  C(SUS, 'whoosh', 0.3); C(83.0, 'type', 0.55, 0, 0.5); C(83.4, 'glitch', 0.4); C(84.0, 'zoom_hit', 0.5); C(84.1, 'sting', 0.35);
   C(ENDT, 'hit', 0.9); C(ENDT + 0.3, 'pop', 0.6); C(ENDT + 0.7, 'pop', 0.5, -0.3); C(ENDT + 1.0, 'pop', 0.5, 0.3); C(87.0, 'ding_big', 0.8);
-  Mu(0, 'epic_dark'); Mu(8.0, 'tension'); Mu(18.6, 'tension_soft'); Mu(20.4, 'wonder'); Mu(22.0, 'hack'); Mu(24.6, 'epic_dark'); Mu(29.8, 'fun'); Mu(36.4, 'chaos');
+  Mu(0, 'epic_dark'); Mu(8.0, 'tension'); Mu(18.6, 'tension_soft'); Mu(20.4, 'wonder'); Mu(22.0, 'hack'); Mu(24.6, 'epic_dark'); Mu(29.8, 'fun'); Mu(36.4, 'adventure');
   Mu(RUN0, 'hack'); Mu(HALL0, 'tension'); Mu(DENY, 'silence'); Mu(52.2, 'tension_soft'); Mu(56.4, 'tension'); Mu(RIP, 'triumph'); Mu(70.0, 'hope'); Mu(79.8, 'finale'); Mu(SUS, 'silence'); Mu(83.4, 'tension_soft'); Mu(ENDT, 'tag');
 }
 

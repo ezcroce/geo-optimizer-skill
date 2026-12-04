@@ -145,6 +145,13 @@ def main():
     n = int(D * SR); vo = readwav(os.path.join(ROOT, 'audio', 'hk', f'vo_{EP}.wav'))[:n]; vo = np.pad(vo, ((0, n - len(vo)), (0, 0)))
     venv = np.abs(vo).mean(1); k = int(0.05 * SR); venv = np.convolve(venv, np.ones(k) / k, 'same')
     act = (venv > 0.01).astype(float); k2 = int(0.3 * SR); act = np.convolve(act, np.ones(k2) / k2, 'same'); sp = np.clip(act * 1.6, 0, 1)
+    # livellamento per battuta (voci troppo basse alzate fino a +6 dB) e ducking pieno per tutta la durata di ogni battuta
+    TL0 = json.load(open(os.path.join(ROOT, 'data', f'timeline_hk{EP}.json')))['lines']; win = np.zeros(n); g = np.ones(n)
+    for l in TL0:
+        a0, a1 = int(l['t0'] * SR), min(n, int(l['t1'] * SR) + int(0.15 * SR)); r = np.sqrt(np.mean(vo[a0:a1] ** 2)) + 1e-6
+        g[a0:a1] = np.clip(0.075 / r, 0.9, 2.0); win[max(0, a0 - int(0.12 * SR)):min(n, a1 + int(0.1 * SR))] = 1
+    kk = int(0.04 * SR); g = np.convolve(g, np.ones(kk) / kk, 'same'); vo = vo * g[:, None]
+    kw = int(0.08 * SR); win = np.convolve(win, np.ones(kw) / kw, 'same'); sp = np.maximum(sp, win * 0.92)
     duck = 1 - 0.8 * sp
     mx = music(meta.get('mus', []), D, duck)
     fx = np.zeros((n + 8 * SR, 2)); miss = set()

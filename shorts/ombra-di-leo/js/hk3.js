@@ -218,19 +218,19 @@ function fx() {
 }
 function cues() {
   const { C, Mu } = K;
-  C(0, 'type', 0.5, 0, 0.4); C(0.3, 'cmd', 1.0); C(0.4, 'clones', 0.8, 0, 2.2); C(0.9, 'whoosh', 0.4); C(2.0, 'swish', 0.35); C(3.8, 'whoosh', 0.35); C(4.0, 'type', 0.5, 0, 0.8);
+  C(0, 'type', 0.5, 0, 0.4); C(0.3, 'cmd', 1.0); C(0.4, 'clones', 0.5, 0, 2.2); C(0.9, 'whoosh', 0.4); C(2.0, 'swish', 0.35); C(3.8, 'whoosh', 0.35); C(4.0, 'type', 0.5, 0, 0.8);
   C(0, 'amb_village', 0.35, 0, 37); C(7.5, 'cheer_small', 0.4, 0, 1.2); C(8.6, 'swish', 0.3); C(10.0, 'swish', 0.3); C(12.4, 'sting', 0.5);
-  C(14.0, 'beep', 0.6); C(15.0, 'beep', 0.6); C(16.0, 'beep', 0.6); C(17.0, 'error', 0.8); C(19.4, 'zoom_hit', 0.6); C(19.6, 'phone_crack', 0.5); C(21.2, 'ding_big', 0.5);
+  C(14.0, 'beep', 0.35); C(15.0, 'beep', 0.35); C(16.0, 'beep', 0.35); C(17.0, 'error', 0.8); C(19.4, 'zoom_hit', 0.6); C(19.6, 'phone_crack', 0.5); C(21.2, 'ding_big', 0.5);
   C(26.6, 'zoom', 0.35); C(28.2, 'steps_run', 0.4, 0, 1.0);
-  for (let i = 0; i < NC; i += 3) { C(tPoof(ORDER.indexOf(i)), 'bonk', 0.35, ((i % 5) - 2) * 0.2); C(tPoof(ORDER.indexOf(i)) + 0.02, 'clone', 0.5, ((i % 5) - 2) * 0.2); }
-  C(34.6, 'tweet', 0.4); C(37.2, 'type', 0.55, 0, 0.6); C(38.0, 'cmd', 1.0); C(GROW0, 'grow', 1.0); C(GROW0 + 0.4, 'rumble', 0.7, 0.4, 2.0); C(GROW0 + 1.2, 'giant_step', 0.8, 0.4);
+  for (let i = 0; i < NC; i += 3) { C(tPoof(ORDER.indexOf(i)), 'bonk', 0.28, ((i % 5) - 2) * 0.2); C(tPoof(ORDER.indexOf(i)) + 0.02, 'clone', 0.28, ((i % 5) - 2) * 0.2); }
+  C(34.6, 'tweet', 0.4); C(37.2, 'type', 0.55, 0, 0.6); C(38.0, 'cmd', 1.0); C(GROW0, 'grow', 0.5); C(GROW0 + 0.4, 'rumble', 0.35, 0.4, 2.0); C(GROW0 + 1.2, 'giant_step', 0.8, 0.4);
   C(41.4, 'swish', 0.3); C(45.6, 'zoom', 0.4); C(46.6, 'giant_step', 0.7, 0.5); C(47.8, 'giant_step', 0.8, 0.6); C(48.6, 'crowd_panic', 0.35, 0, 1.6);
   C(51.6, 'beep', 0.5); C(52.2, 'beep', 0.4); C(52.8, 'beep', 0.4); C(53.4, 'ding_big', 0.6); C(54.6, 'whoosh', 0.4); C(54.8, 'teleport', 0.5);
-  C(56.8, 'type', 0.5, 0, 0.8); C(58.6, 'ding_big', 0.5); C(SHR0, 'shrink', 0.9); C(HAT0 - 1.4, 'whoosh', 0.5); C(HAT0, 'thud_big', 0.9); C(HAT0 + 0.1, 'bonk', 0.6); C(HAT0 + 1.6, 'boing', 0.4);
+  C(56.8, 'type', 0.5, 0, 0.8); C(58.6, 'ding_big', 0.5); C(SHR0, 'shrink', 0.9); C(HAT0 - 1.4, 'whoosh', 0.5); C(HAT0, 'thud_big', 0.6); C(HAT0 + 0.1, 'bonk', 0.6); C(HAT0 + 1.6, 'boing', 0.4);
   C(RUN0, 'steps_run', 0.5, 0, 4.4); C(66.2, 'whoosh', 0.4); C(66.4, 'amb_night', 0.5, 0, 8.4); C(73.0, 'thunder_far', 0.4);
-  C(HALLT, 'hum', 0.5, 0, 8.6); C(HALLT, 'type', 0.45, 0, 7.0); C(HALLT + 0.2, 'sting', 0.6); C(78.7, 'heartbeat', 0.5, 0, 4.5); C(82.0, 'zoom_hit', 0.6); C(82.4, 'glitch', 0.6);
+  C(HALLT, 'hum', 0.32, 0, 8.6); C(HALLT, 'type', 0.28, 0, 7.0); C(HALLT + 0.2, 'sting', 0.4); C(78.7, 'heartbeat', 0.5, 0, 4.5); C(82.0, 'zoom_hit', 0.6); C(82.4, 'glitch', 0.6);
   C(83.3, 'hit', 0.9); C(83.6, 'pop', 0.6); C(84.0, 'pop', 0.5, -0.3); C(84.3, 'pop', 0.5, 0.3); C(87.5, 'ding_big', 0.8);
-  Mu(0, 'hack'); Mu(7.4, 'fun'); Mu(12.4, 'tension'); Mu(17.0, 'silence'); Mu(19.4, 'triumph'); Mu(23.6, 'fun'); Mu(37.2, 'silence'); Mu(38.0, 'epic_dark'); Mu(41.4, 'chaos');
+  Mu(0, 'hack'); Mu(7.4, 'fun'); Mu(12.4, 'tension'); Mu(17.0, 'silence'); Mu(19.4, 'triumph'); Mu(23.6, 'fun'); Mu(37.2, 'silence'); Mu(38.0, 'epic_dark'); Mu(41.4, 'adventure');
   Mu(49.0, 'tension_soft'); Mu(53.4, 'adventure'); Mu(58.6, 'fun'); Mu(RUN0, 'hack'); Mu(68.0, 'tension_soft'); Mu(HALLT, 'tension'); Mu(82.0, 'silence'); Mu(83.3, 'tag');
 }
 

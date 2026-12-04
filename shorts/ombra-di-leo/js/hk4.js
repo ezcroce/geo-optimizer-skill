@@ -216,7 +216,7 @@ function cues() {
   C(59.4, 'type', 0.5, 0, 0.9); C(63.6, 'type', 0.6, 0, 1.4); C(66.6, 'rumble', 0.5, 0, 1.0); C(67.0, 'cmd', 1.0); C(67.2, 'thunder_far', 0.6);
   for (let k = 0; k < 13; k++) C(DEL0 + 1.0 + k * 0.55, k % 3 ? 'delete' : 'delete_big', 0.55, ((k % 5) - 2) * 0.25);
   C(69.2, 'crowd_panic', 0.5, 0, 6); C(69.6, 'quake', 0.5, 0, 6.8); C(73.6, 'zoom', 0.35);
-  C(MON0, 'rumble', 0.9, 0, 3.4); C(MON0 + 0.2, 'monster_step', 0.7); C(78.2, 'zoom_hit', 0.6); C(79.6, 'monster_step', 0.8); C(81.0, 'monster', 1.0); C(81.2, 'thunder', 0.6);
+  C(MON0, 'rumble', 0.9, 0, 3.4); C(MON0 + 0.2, 'monster_step', 0.7); C(78.2, 'zoom_hit', 0.6); C(79.6, 'monster_step', 0.8); C(80.6, 'monster', 0.6); C(81.2, 'thunder', 0.3);
   C(83.3, 'hit', 0.9); C(83.6, 'pop', 0.6); C(84.0, 'pop', 0.5, -0.3); C(84.3, 'pop', 0.5, 0.3); C(87.5, 'ding_big', 0.8);
   Mu(0, 'tension'); Mu(RUN0, 'hack'); Mu(NIGHT, 'tension'); Mu(19.4, 'hack'); Mu(FREEZE, 'silence'); Mu(FALL1, 'tension_soft'); Mu(32.4, 'silence'); Mu(33.6, 'tension_soft');
   Mu(36.2, 'hope'); Mu(50.2, 'tension_soft'); Mu(ERR, 'tension'); Mu(66.6, 'silence'); Mu(67.0, 'epic_dark'); Mu(MON0, 'tension'); Mu(80.8, 'epic_dark'); Mu(83.3, 'tag');

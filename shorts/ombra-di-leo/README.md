@@ -141,6 +141,9 @@ Tutto è disegnato via codice (Canvas 2D), frame per frame, con rendering determ
 | `il-paese-dei-commenti.mp4` | IL PAESE DOVE I COMMENTI DIVENTANO REALTÀ: cortometraggio voxel 3D stile Minecraft (90 s, 9:16 1080×1920, 30 fps, sottotitoli, encode reel-safe) |
 | `il-paese-dei-commenti-copertina.png` | Copertina del cortometraggio voxel |
 | `51-il-paese-dei-commenti.md` | Copione con tempi, découpage, effetti per ogni apparizione magica, musica, titolo/descrizione |
+| `il-paese-dei-commenti-roblox.mp4` | IL PAESE DOVE I COMMENTI DIVENTANO REALTÀ, versione in stile Roblox (avatar R6, materiali lisci; stessa storia, stesse voci e stessa regia; 90 s, 9:16 1080×1920, 30 fps, sottotitoli, encode reel-safe) |
+| `il-paese-dei-commenti-roblox-copertina.png` | Copertina della versione Roblox |
+| `52-il-paese-dei-commenti-roblox.md` | Pacchetto della versione Roblox: copione, découpage, effetti, musica, titolo/descrizione/hashtag |
 
 ## Struttura
 - `stage.html` — pagina di rendering (`?m=video`, `?m=sheet`, `?m=thumb`, `&play=1` per l'anteprima live).

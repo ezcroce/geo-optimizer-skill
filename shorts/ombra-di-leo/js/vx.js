@@ -127,7 +127,7 @@ function poseNonno(t) {
   const p = { t, x: NON4[0], z: NON4[1], ry: faceTo(NON4, LEO4), expr: 'neutral', mouth: say(t, 15, 22), aL: [-0.4, 0, 0.08], aR: [-0.2, 0, 0.1], head: [0, 0, 0] };
   if (t < 41.3) { p.expr = 'angry'; p.ry = 0.4; }
   else if (t < 47.0) { p.expr = 'shock'; p.head = [-0.5, 0, 0]; p.ry = faceTo(NON4, G0); }
-  else if (t < 49.5) { p.expr = 'angry'; p.aL = [-2.2 + 0.7 * Math.sin(t * 12), 0, 0.15]; p.lean = 0.12; }
+  else if (t < 49.5) { p.expr = 'angry'; p.aL = [-2.2 + 0.7 * Math.sin(t * 12), 0, 0.15]; p.lean = 0.12; p.ry = faceTo(NON4, [0.2, 11.4]); }
   else if (t < 57.0) { p.expr = 'worry'; p.ry = faceTo(NON4, G1); p.head = [-0.3, 0, 0]; }
   else if (t < 62.0) { p.expr = 'shock'; p.ry = faceTo(NON4, G2); p.head = [-0.4, 0, 0]; }
   else if (t < 70.0) { p.expr = t > 64.5 ? 'grin' : 'smile'; p.ry = faceTo(NON4, LEO4) + 0.4; }
@@ -336,7 +336,7 @@ const mkShots = () => [
   [25.85, (ctx, t, u) => { stage(t, { tgt: [0, 0, -20] }); R3(ctx, t, [3.0, 3.6, 15], lerp3([0, 6, -40], [0, 15, -50], ramp(t, 26.1, 28.0)), 58, { shake: t > 26.1 && t < 28.1 ? 0.12 : 0 }); }],
   [28.25, (ctx, t, u) => { stage(t, { tgt: [0, 0, 30] }); const kz = Math.max(46 - 2.1 * Math.max(0, t - 28.9), 19); R3(ctx, t, [3.4 - u * 0.3, 1.0, kz - 6.8], [0, 1.9, kz + 2.5], 50); }],
   [31.0, (ctx, t, u) => { stage(t, { tgt: [8, 0, 2] }); const k = clamp((t - 31.0) / 1.7); const x = lerp(19, SIN_END[0], k), z = lerp(-6, SIN_END[1], k); R3(ctx, t, [x + 3.0, 2.5, z + 4.4], [x - 0.4, 1.4, z], 46, { shake: 0.04 }); }],
-  [32.7, (ctx, t, u) => { stage(t); R3(ctx, t, [-3.0, 1.95, 10.3], [-1.3, 1.85, 8.5], zoom(u, 44, 36, 0.15), { shake: 0.025 }); }],
+  [32.7, (ctx, t, u) => { stage(t); R3(ctx, t, [-3.2, 1.9, 8.9], [-1.3, 1.95, 8.5], zoom(u, 48, 42, 0.15), { shake: 0.025 }); }],
   [34.4, (ctx, t, u) => { stage(t, { tgt: [0, 0, 0] }); const k = ease(u / 1.6); R3(ctx, t, lerp3([-6, 4, 24], [-16, 26, 44], k), [0, 3, -12], 50); }],
   // ===== SCENA 4 — IL COMMENTO TERRIBILE
   [36.0, (ctx, t, u) => { stage(t); R3(ctx, t, [0.4, 1.9, 12.8], [-1, 2.0, 9], 42); }],

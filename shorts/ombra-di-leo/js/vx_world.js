@@ -1,5 +1,9 @@
 // IL PAESE DOVE I COMMENTI DIVENTANO REALTÀ — il mondo voxel: villaggio, castello, piscina, montagne, personaggi e creature
-import { THREE, M, Merger, vbox, vgeo, avatar, instRig, pxTex, speckle, P, shade, seeded, makeSky, initFX, raw, mix } from './vx_engine.js';
+import { THREE, M, Merger, vbox, vgeo, avatar, instRig, pxTex, speckle, P, shade, seeded, makeSky, initFX, raw, mix, STYLE, wedgeGeo } from './vx_engine.js';
+const RB = () => STYLE === 'rbx';
+const PYR = new Map(); function pyrGeo(r, h, seg = 4) { const k = `${r},${h},${seg}`; if (!PYR.has(k)) { const g = new THREE.ConeGeometry(r, h, seg, 1); if (seg === 4) g.rotateY(Math.PI / 4); PYR.set(k, g); } return PYR.get(k); }
+const SPH = new Map(); function sphGeo(r, sx = 1, sy = 1) { const k = `${r},${sx},${sy}`; if (!SPH.has(k)) { const g = new THREE.SphereGeometry(r, 14, 10); g.scale(sx, sy, sx); SPH.set(k, g); } return SPH.get(k); }
+const CYL = new Map(); function cylGeo(r, h, seg = 12) { const k = `${r},${h},${seg}`; if (!CYL.has(k)) CYL.set(k, new THREE.CylinderGeometry(r, r, h, seg)); return CYL.get(k); }
 
 // ---------------------------------------------------------------- edifici
 function house(mg, b, o = {}) {
@@ -10,7 +14,8 @@ function house(mg, b, o = {}) {
   for (const sx of [-1, 1]) for (const sz of [-1, 1]) mg.add('log', 0.6, h1 + h2, 0.6, sx * (w / 2 + 0.05), 0.5 + (h1 + h2) / 2, sz * (d / 2 + 0.05), b);
   mg.add('log', w + 0.8, 0.45, 0.5, 0, 0.5 + h1, d / 2 + 0.2, b); mg.add('log', w + 0.8, 0.45, 0.5, 0, 0.5 + h1, -d / 2 - 0.2, b);
   const n = Math.ceil(w + 1.4);
-  for (let k = 0; k < n; k++) { const ww = w + 1.6 - k; if (ww < 0.8) break; mg.add(roof, ww, 0.5, d + 1.4, 0, 0.5 + h1 + h2 + 0.25 + k * 0.5, 0, b); }
+  if (RB()) { const WW = w + 1.6; mg.add(roof, 0, 0, 0, 0, 0.5 + h1 + h2, 0, b, { geo: wedgeGeo(WW, WW * 0.42, d + 1.4) }); }
+  else for (let k = 0; k < n; k++) { const ww = w + 1.6 - k; if (ww < 0.8) break; mg.add(roof, ww, 0.5, d + 1.4, 0, 0.5 + h1 + h2 + 0.25 + k * 0.5, 0, b); }
   mg.add('door', 1.4, 2.4, 0.15, 0, 0.5 + 1.2, d / 2 + 0.06, b, { mo: {} });
   for (const sx of [-1, 1]) {
     mg.add('window', 1.2, 1.2, 0.14, sx * w / 4 - (sx * 0.2), 0.5 + 1.9, d / 2 + 0.06, b, { mo: { e: 0xffffff, ei: 0.9 } });
@@ -21,7 +26,8 @@ function house(mg, b, o = {}) {
   if (o.chimney) mg.add('cobble', 0.9, 3, 0.9, w / 4, 0.5 + h1 + h2 + 2.0, -d / 4, b);
 }
 function tree(mg, x, z, s, r) {
-  const h = 4 + s; mg.add('log', 1, h, 1, x, h / 2, z);
+  const h = 4 + s;
+  if (RB()) { mg.add('log', 0, 0, 0, x, h / 2, z, null, { geo: cylGeo(0.45, h) }); mg.add('leaves', 0, 0, 0, x, h + 0.6, z, null, { geo: sphGeo(2.6, 1, 0.9) }); if (r() > 0.35) mg.add('leaves', 0, 0, 0, x + 1.4, h - 0.4, z + 0.8, null, { geo: sphGeo(1.7) }); mg.add('leaves', 0, 0, 0, x - 0.6, h + 2.0, z - 0.5, null, { geo: sphGeo(1.6) }); return; } mg.add('log', 1, h, 1, x, h / 2, z);
   mg.add('leaves', 5, 2.4, 5, x, h, z); mg.add('leaves', 3.4, 1.6, 3.4, x, h + 1.9, z); mg.add('leaves', 1.6, 1, 1.6, x, h + 3.1, z);
   if (r() > 0.4) mg.add('leaves', 2, 1.4, 2, x + 2.4, h - 0.6, z + 0.4);
 }
@@ -71,7 +77,7 @@ export function buildWorld() {
   for (const [x, z, ry, o] of HS) house(mg, { x, z, ry }, o);
   // municipio con torre dell'orologio
   const MB = { x: 24, z: -6, ry: -Math.PI / 2 }; house(mg, MB, { w: 11, d: 8, h1: 4.2, h2: 3.4, wall: 'stonebrick', upper: 'stonebrick', roof: 'roofblue' });
-  mg.add('stonebrick', 3.4, 7, 3.4, 0, 12.5, 2.4, MB); for (let k = 0; k < 5; k++) mg.add('roofblue', 4 - k * 0.8, 0.6, 4 - k * 0.8, 0, 16.3 + k * 0.6, 2.4, MB);
+  mg.add('stonebrick', 3.4, 7, 3.4, 0, 12.5, 2.4, MB); if (RB()) mg.add('roofblue', 0, 0, 0, 0, 16 + 1.8, 2.4, MB, { geo: pyrGeo(3.0, 3.6, 4) }); else for (let k = 0; k < 5; k++) mg.add('roofblue', 4 - k * 0.8, 0.6, 4 - k * 0.8, 0, 16.3 + k * 0.6, 2.4, MB);
   S.clock = new THREE.Mesh(new THREE.PlaneGeometry(2.4, 2.4), new THREE.MeshStandardMaterial({ map: clockTex(), emissive: 0xffffff, emissiveMap: clockTex(), emissiveIntensity: 0.25 }));
   S.clock.position.set(MB.x - 4.12, 13.2, MB.z); S.clock.rotation.y = -Math.PI / 2; scene.add(S.clock);
   for (const dz of [-3.2, 3.2]) { const bn = new THREE.Mesh(new THREE.PlaneGeometry(1.2, 3), new THREE.MeshStandardMaterial({ map: bannerTex('#2f5fc8', '#f2c230'), side: THREE.DoubleSide })); bn.position.set(MB.x - 4.35, 6.4, MB.z + dz); bn.rotation.y = -Math.PI / 2; scene.add(bn); }
@@ -89,6 +95,14 @@ export function buildWorld() {
   for (let k = 0; k < 16; k++) { const a = r() * 6.283, d = 30 + r() * 12; const x = Math.cos(a) * d, z = Math.sin(a) * d; if (Math.abs(x) < 6 && z > 0 || z < -30) continue; if (x > 10 && z < 0 && Math.abs(x + z) < 22) continue; tree(mg, x, z, 1, r); }
   // montagne voxel ad anello (più basse a nord: il gigante comparirà da dietro la cresta)
   const mr = seeded(5);
+  if (RB()) {      // colline lisce stile terreno Roblox: coni a pochi lati, roccia in alto, neve sulle cime più alte
+    for (const [rad, nseg, base] of [[118, 54, 0], [160, 46, 8], [200, 40, 16]]) for (let k = 0; k < nseg; k++) {
+      const a = k / nseg * 6.283 + rad * 0.01, gx = Math.cos(a) * (rad + mr() * 10), gz = Math.sin(a) * (rad + mr() * 10); const north = gz < 0 ? Math.max(0, -Math.sin(a)) : 0;
+      let h = 14 + base + (rad - 100) * 0.3 + 9 * Math.sin(a * 5 + 1) + 6 * Math.sin(a * 11 + 2) + mr() * 6 - north * 10 - 26 * Math.exp(-(((Math.atan2(gz, gx) + 0.785) / 0.32) ** 2)); h = Math.max(5, h);
+      const R0 = h * 1.25 + 10; mg.add(h > 24 ? 'stone' : 'grass', 0, 0, 0, gx, h / 2 - 1, gz, null, { geo: pyrGeo(R0, h, 7), shadow: false });
+      if (h > 30) mg.add('snow', 0, 0, 0, gx, h - (h * 0.22) / 2 - 1 + 0.05, gz, null, { geo: pyrGeo(R0 * 0.22 + 0.4, h * 0.22 + 0.1, 7), shadow: false });
+    }
+  } else
   for (let gx = -200; gx <= 200; gx += 8) for (let gz = -200; gz <= 200; gz += 8) {
     const d = Math.hypot(gx, gz); if (d < 100 || d > 205) continue;
     const a = Math.atan2(gz, gx); const north = gz < 0 ? Math.max(0, -Math.sin(a)) : 0;
@@ -100,7 +114,7 @@ export function buildWorld() {
   // nuvole voxel
   S.clouds = new THREE.Group(); scene.add(S.clouds); S.cloudMat = new THREE.MeshBasicMaterial({ color: 0xffc1a0, fog: false });
   const cr = seeded(19);
-  for (let k = 0; k < 22; k++) { const g = new THREE.Group(); const a = cr() * 6.283, d = 140 + cr() * 260; g.position.set(Math.cos(a) * d, 80 + cr() * 50, Math.sin(a) * d); for (let j = 0; j < 4; j++) { const m = new THREE.Mesh(new THREE.BoxGeometry(14 + cr() * 22, 4, 10 + cr() * 14), S.cloudMat); m.position.set(cr() * 20 - 10, 0, cr() * 14 - 7); g.add(m); } S.clouds.add(g); }
+  for (let k = 0; k < 22; k++) { const g = new THREE.Group(); const a = cr() * 6.283, d = 140 + cr() * 260; g.position.set(Math.cos(a) * d, 80 + cr() * 50, Math.sin(a) * d); for (let j = 0; j < 4; j++) { const m = new THREE.Mesh(RB() ? new THREE.SphereGeometry(1, 12, 8).scale(8 + cr() * 10, 3.2, 6 + cr() * 7) : new THREE.BoxGeometry(14 + cr() * 22, 4, 10 + cr() * 14), S.cloudMat); m.position.set(cr() * 20 - 10, 0, cr() * 14 - 7); g.add(m); } S.clouds.add(g); }
 
   // ------------------------------------------------ castello (emerge dal terreno)
   S.castle = new THREE.Group(); S.castle.position.set(0, -60, -50); scene.add(S.castle);
@@ -110,12 +124,12 @@ export function buildWorld() {
   wallSeg(-17, 0, 2, 18, 10); wallSeg(17, 0, 2, 18, 10); wallSeg(0, -9, 34, 2, 10);
   for (const [x, z] of [[-17, 9], [17, 9], [-17, -9], [17, -9]]) {
     cm.add('castle', 6.4, 22, 6.4, x, 11, z); for (let k = 0; k < 4; k++) { const a = k * Math.PI / 2; cm.add('castle', 1.4, 1.4, 1.4, x + Math.cos(a) * 2.7, 22.7, z + Math.sin(a) * 2.7); }
-    for (let k = 0; k < 6; k++) cm.add('roofblue', 7.2 - k * 1.2, 1.1, 7.2 - k * 1.2, x, 23.6 + k * 1.1, z);
+    if (RB()) cm.add('roofblue', 0, 0, 0, x, 23.2 + 4.5, z, null, { geo: pyrGeo(5.4, 9, 4) }); else for (let k = 0; k < 6; k++) cm.add('roofblue', 7.2 - k * 1.2, 1.1, 7.2 - k * 1.2, x, 23.6 + k * 1.1, z);
     cm.add('log', 0.25, 4, 0.25, x, 31.5, z); cf.add('red', 2.4, 1.4, 0.12, x + 1.3, 32.6, z, null, { mo: {} });
     for (const yy of [8, 15]) cm.add('window', 1.2, 1.8, 0.2, x, yy, z + 3.25, null, { mo: { e: 0xffffff, ei: 1.1 } });
   }
   cm.add('castle', 16, 28, 11, 0, 14, -2); for (let k = 0; k < 8; k++) { cm.add('castle', 1.4, 1.4, 1.4, -7 + k * 2, 28.7, 3.5); cm.add('castle', 1.4, 1.4, 1.4, -7 + k * 2, 28.7, -7.5); }
-  cm.add('castle', 7, 14, 7, 0, 35, -2); for (let k = 0; k < 7; k++) cm.add('roofblue', 8 - k * 1.25, 1.3, 8 - k * 1.25, 0, 42.6 + k * 1.3, -2);
+  cm.add('castle', 7, 14, 7, 0, 35, -2); if (RB()) cm.add('roofblue', 0, 0, 0, 0, 42 + 5.5, -2, null, { geo: pyrGeo(6.2, 11, 4) }); else for (let k = 0; k < 7; k++) cm.add('roofblue', 8 - k * 1.25, 1.3, 8 - k * 1.25, 0, 42.6 + k * 1.3, -2);
   cm.add('log', 0.3, 6, 0.3, 0, 54, -2); cf.add('yellow', 3.4, 2, 0.14, 1.8, 55.6, -2, null, { mo: {} });
   for (const x of [-5, 0, 5]) for (const y of [12, 19, 25]) cm.add('window', 1.4, 2, 0.2, x, y, 3.55, null, { mo: { e: 0xffffff, ei: 1.1 } });
   for (const x of [-9, 9]) cf.add('red', 2.2, 6, 0.14, x, 6.5, 10.1, null, { mo: {} });

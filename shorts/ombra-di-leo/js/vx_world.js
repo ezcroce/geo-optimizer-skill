@@ -6,7 +6,7 @@ const SPH = new Map(); function sphGeo(r, sx = 1, sy = 1) { const k = `${r},${sx
 const CYL = new Map(); function cylGeo(r, h, seg = 12) { const k = `${r},${h},${seg}`; if (!CYL.has(k)) CYL.set(k, new THREE.CylinderGeometry(r, r, h, seg)); return CYL.get(k); }
 
 // ---------------------------------------------------------------- edifici
-function house(mg, b, o = {}) {
+export function house(mg, b, o = {}) {
   const w = o.w ?? 8, d = o.d ?? 7, h1 = o.h1 ?? 3.5, h2 = o.h2 ?? 3, wall = o.wall ?? 'stonebrick', up = o.upper ?? 'planks', roof = o.roof ?? 'roofred';
   mg.add('cobble', w + 0.6, 0.5, d + 0.6, 0, 0.25, 0, b);
   mg.add(wall, w, h1, d, 0, 0.5 + h1 / 2, 0, b);
@@ -25,23 +25,23 @@ function house(mg, b, o = {}) {
   }
   if (o.chimney) mg.add('cobble', 0.9, 3, 0.9, w / 4, 0.5 + h1 + h2 + 2.0, -d / 4, b);
 }
-function tree(mg, x, z, s, r) {
+export function tree(mg, x, z, s, r) {
   const h = 4 + s;
   if (RB()) { mg.add('log', 0, 0, 0, x, h / 2, z, null, { geo: cylGeo(0.45, h) }); mg.add('leaves', 0, 0, 0, x, h + 0.6, z, null, { geo: sphGeo(2.6, 1, 0.9) }); if (r() > 0.35) mg.add('leaves', 0, 0, 0, x + 1.4, h - 0.4, z + 0.8, null, { geo: sphGeo(1.7) }); mg.add('leaves', 0, 0, 0, x - 0.6, h + 2.0, z - 0.5, null, { geo: sphGeo(1.6) }); return; } mg.add('log', 1, h, 1, x, h / 2, z);
   mg.add('leaves', 5, 2.4, 5, x, h, z); mg.add('leaves', 3.4, 1.6, 3.4, x, h + 1.9, z); mg.add('leaves', 1.6, 1, 1.6, x, h + 3.1, z);
   if (r() > 0.4) mg.add('leaves', 2, 1.4, 2, x + 2.4, h - 0.6, z + 0.4);
 }
-function stall(mg, b, cloth) {
+export function stall(mg, b, cloth) {
   for (const sx of [-1, 1]) for (const sz of [-1, 1]) mg.add('log', 0.3, 3.2, 0.3, sx * 1.6, 1.6, sz * 1.0, b);
   mg.add('planks', 3.6, 0.9, 1.4, 0, 0.45, 0.3, b);
   for (let k = 0; k < 6; k++) mg.add(k % 2 ? 'wool' : cloth, 0.62, 0.25, 2.8, -1.55 + k * 0.62, 3.25, 0, b);
   const cols = ['red', 'yellow', 'red', 'hay']; for (let k = 0; k < 4; k++) mg.add(cols[k], 0.6, 0.4, 0.6, -1.2 + k * 0.8, 1.1, 0.4, b);
 }
-function torchPost(mg, flames, x, z, h = 2.6) { mg.add('log', 0.3, h, 0.3, x, h / 2, z); mg.add('planks', 0.7, 0.2, 0.7, x, h, z); flames.add('flame', 0.4, 0.5, 0.4, x, h + 0.35, z, null, { mo: { e: 0xffffff, ei: 2.2 }, shadow: false }); }
-function clockTex() {
+export function torchPost(mg, flames, x, z, h = 2.6) { mg.add('log', 0.3, h, 0.3, x, h / 2, z); mg.add('planks', 0.7, 0.2, 0.7, x, h, z); flames.add('flame', 0.4, 0.5, 0.4, x, h + 0.35, z, null, { mo: { e: 0xffffff, ei: 2.2 }, shadow: false }); }
+export function clockTex() {
   return pxTex('clock', 32, 32, (x) => { P(x, 0, 0, '#3c2a19', 32, 32); P(x, 3, 3, '#f2ead6', 26, 26); P(x, 15, 6, '#222', 2, 10); P(x, 15, 15, '#222', 8, 2); for (let k = 0; k < 12; k++) { const a = k / 12 * 6.283; P(x, 15 + Math.round(Math.sin(a) * 11), 15 - Math.round(Math.cos(a) * 11), '#222', 2, 2); } });
 }
-function bannerTex(c1, c2) {
+export function bannerTex(c1, c2) {
   return pxTex('ban' + c1 + c2, 8, 16, (x) => { speckle(x, 8, 16, c1, 0.12, 900); P(x, 2, 4, c2, 4, 4); P(x, 3, 9, c2, 2, 3); P(x, 0, 14, shade(c1, 0.7), 8, 2); });
 }
 

@@ -14,11 +14,11 @@ export let STYLE = 'vx';
 export function setStyle(s) { STYLE = s; }
 export const TL = { lines: [], dur: 90 };
 
-export async function boot() {
+export async function boot(tlPath = 'data/timeline_vx.json') {
   const fonts = [['Mont', 'montserrat-latin-800-normal', '800'], ['Mont', 'montserrat-latin-900-normal', '900'], ['Bebas', 'bebas-neue-latin-400-normal', '400']];
   for (const [fam, f, w] of fonts) { const ff = new FontFace(fam, `url(fonts/${f}.woff2)`, { weight: w }); await ff.load(); document.fonts.add(ff); }
   await document.fonts.load('20px Luckiest');
-  Object.assign(TL, await (await fetch('data/timeline_vx.json')).json());
+  Object.assign(TL, await (await fetch(tlPath)).json());
   GL = document.createElement('canvas'); GL.width = RW; GL.height = RH;
   R = new THREE.WebGLRenderer({ canvas: GL, antialias: true, preserveDrawingBuffer: true });
   R.setPixelRatio(1); R.setSize(RW, RH, false);
@@ -316,8 +316,9 @@ export function pose(A, p) {
     lL = s * a; lR = -s * a; aL = -s * a * 0.9; aR = s * a * 0.9; bob = Math.abs(Math.cos(p.walk)) * 0.08 * (1 + (p.run ?? 0)); lean += (p.run ?? 0) * 0.22;
   }
   const t = p.t ?? 0, breathe = Math.sin(t * 2.4 + (o.seed || 0)) * 0.012;
-  r.position.set(p.x ?? 0, (p.y ?? 0) + (p.jump ?? 0) + bob * o.scale, p.z ?? 0); r.rotation.set(0, p.ry ?? 0, p.roll ?? 0);
-  const sq = p.squash ?? 0; r.scale.set(o.scale * (1 + sq * 0.5), o.scale * (1 - sq), o.scale * (1 + sq * 0.5));
+  r.position.set(p.x ?? 0, (p.y ?? 0) + (p.jump ?? 0) + bob * o.scale * (p.size ?? 1), p.z ?? 0); r.rotation.set(p.pitch ?? 0, p.ry ?? 0, p.roll ?? 0, 'YXZ');
+  const sq = p.squash ?? 0, SZ = o.scale * (p.size ?? 1); r.scale.set(SZ * (1 + sq * 0.5), SZ * (1 - sq), SZ * (1 + sq * 0.5));
+  if (A.pony) A.pony.rotation.set(0.15 + 0.12 * Math.sin(t * 3.1 + 1) + (p.run ? 0.35 : 0) + (p.ponyX || 0), 0, 0.1 * Math.sin(t * 2.3));
   A.hips.position.y = o.leg - (p.sitDrop ?? 0) - (p.kneel ? o.leg * 0.5 * p.kneel : 0) - (p.crouch ?? 0);
   A.torso.rotation.set(lean + breathe, p.twist ?? 0, 0);
   const hd = p.head || [0, 0, 0]; A.neck.rotation.set(hd[0] || 0, hd[1] || 0, hd[2] || 0);
@@ -698,19 +699,42 @@ const SHIRT = {
     x.strokeStyle = '#efe0b8'; x.lineWidth = 3; x.beginPath(); x.moveTo(w * 0.44, h * 0.06); x.lineTo(w * 0.56, h * 0.16); x.moveTo(w * 0.56, h * 0.06); x.lineTo(w * 0.44, h * 0.16); x.stroke();
     if (o.apron) { x.fillStyle = '#f1e9d8'; x.beginPath(); rr(x, w * 0.2, h * 0.5, w * 0.6, h * 0.5, 10); x.fill(); }
     x.fillStyle = o.belt || '#4a3020'; x.fillRect(0, h * 0.62, w, h * 0.09); x.fillStyle = '#d6b25a'; x.fillRect(w * 0.44, h * 0.62, w * 0.12, h * 0.09); },
+  mia: (x, w, h, o) => { x.fillStyle = o.shirt; x.fillRect(0, 0, w, h); x.fillStyle = shade(o.shirt, 0.78); x.beginPath(); x.moveTo(w * 0.22, 0); x.quadraticCurveTo(w / 2, h * 0.2, w * 0.78, 0); x.lineTo(w * 0.7, 0); x.quadraticCurveTo(w / 2, h * 0.12, w * 0.3, 0); x.fill();
+    x.strokeStyle = '#f4f0ff'; x.lineWidth = 4; x.beginPath(); x.moveTo(w * 0.43, h * 0.08); x.lineTo(w * 0.42, h * 0.3); x.moveTo(w * 0.57, h * 0.08); x.lineTo(w * 0.58, h * 0.3); x.stroke();
+    x.fillStyle = shade(o.shirt, 0.85); x.beginPath(); rr(x, w * 0.24, h * 0.56, w * 0.52, h * 0.24, 12); x.fill(); x.fillStyle = shade(o.shirt, 0.7); x.fillRect(w * 0.24, h * 0.56, w * 0.52, 3);
+    x.fillStyle = '#ffd84a'; x.beginPath(); for (let k = 0; k < 5; k++) { const a = -Math.PI / 2 + k * 1.2566, b = a + 0.628; x.lineTo(w * 0.5 + Math.cos(a) * 14, h * 0.4 + Math.sin(a) * 14); x.lineTo(w * 0.5 + Math.cos(b) * 6, h * 0.4 + Math.sin(b) * 6); } x.fill();
+    x.fillStyle = shade(o.shirt, 0.8); x.fillRect(0, h * 0.9, w, h * 0.1); },
+  tommi: (x, w, h, o) => { x.fillStyle = o.shirt; x.fillRect(0, 0, w, h); x.fillStyle = shade(o.shirt, 0.8); for (let y = 0.12; y < 1; y += 0.2) x.fillRect(0, h * y, w, h * 0.07);
+    x.fillStyle = o.skin; x.beginPath(); x.moveTo(w * 0.38, 0); x.quadraticCurveTo(w / 2, h * 0.1, w * 0.62, 0); x.fill();
+    x.fillStyle = '#2a2a33'; x.beginPath(); rr(x, w * 0.28, h * 0.34, w * 0.44, h * 0.2, 16); x.fill(); x.fillStyle = '#7dff6a'; x.fillRect(w * 0.34, h * 0.42, w * 0.1, h * 0.03); x.fillRect(w * 0.375, h * 0.395, w * 0.03, h * 0.08);
+    x.fillStyle = '#ff4d6d'; x.beginPath(); x.arc(w * 0.6, h * 0.41, 4, 0, 6.283); x.fill(); x.fillStyle = '#4dd0ff'; x.beginPath(); x.arc(w * 0.66, h * 0.45, 4, 0, 6.283); x.fill(); },
+  monster: (x, w, h, o) => { x.fillStyle = '#17121f'; x.fillRect(0, 0, w, h); const r = seeded(41); for (let k = 0; k < 60; k++) { x.fillStyle = r() < 0.5 ? '#231a33' : '#0e0b14'; const s2 = 6 + (r() * 3 | 0) * 6; x.fillRect((r() * w / 6 | 0) * 6, (r() * h / 6 | 0) * 6, s2, s2); }
+    for (let k = 0; k < 22; k++) { x.fillStyle = r() < 0.6 ? '#3af0ff' : '#ff3aa8'; x.fillRect((r() * w / 6 | 0) * 6, (r() * h / 6 | 0) * 6, 6, 6); }
+    const g = x.createRadialGradient(w / 2, h * 0.42, 2, w / 2, h * 0.42, w * 0.2); g.addColorStop(0, '#ffffff'); g.addColorStop(0.4, '#3af0ff'); g.addColorStop(1, 'rgba(40,200,255,0)'); x.fillStyle = g; x.fillRect(0, 0, w, h); },
   giant: (x, w, h, o) => { softNoise(x, w, o.shirt, 0.18, 505, 20, 0.25); x.strokeStyle = 'rgba(20,20,26,0.55)'; x.lineWidth = 3; const r = seeded(17);
     for (let k = 0; k < 6; k++) { let X = r() * w, Y = r() * h; x.beginPath(); x.moveTo(X, Y); for (let j = 0; j < 4; j++) { X += (r() - 0.5) * 30; Y += r() * 22; x.lineTo(X, Y); } x.stroke(); }
     for (let k = 0; k < 7; k++) { x.fillStyle = 'rgba(85,140,55,0.75)'; x.beginPath(); x.ellipse(r() * w, r() * h * 0.4, 12 + r() * 14, 7 + r() * 6, 0, 0, 6.283); x.fill(); }
     const g = x.createRadialGradient(w / 2, h * 0.42, 2, w / 2, h * 0.42, w * 0.16); g.addColorStop(0, '#f0e0ff'); g.addColorStop(0.5, '#9a5cff'); g.addColorStop(1, 'rgba(90,40,200,0)'); x.fillStyle = g; x.fillRect(0, 0, w, h); },
 };
 function limbTex(top, bottom, split, w = 32, h = 96, extra) { return canvasMat(w, h, (x) => { x.fillStyle = top; x.fillRect(0, 0, w, h * split); x.fillStyle = bottom; x.fillRect(0, h * split, w, h); x.fillStyle = 'rgba(0,0,0,0.12)'; x.fillRect(0, h * split - 2, w, 2); if (extra) extra(x, w, h); }); }
+function monsterSkin(front = false) {    // pelle del Glitch gigante: pixel scuri + crepe luminose (mappa emissiva separata)
+  const n = 128, c = document.createElement('canvas'), e = document.createElement('canvas'); c.width = e.width = n; c.height = e.height = front ? 192 : n;
+  const x = c.getContext('2d'), y = e.getContext('2d'), H2 = c.height, r = seeded(front ? 61 : 60);
+  x.fillStyle = '#17121f'; x.fillRect(0, 0, n, H2); y.fillStyle = '#000'; y.fillRect(0, 0, n, H2);
+  for (let k = 0; k < 90; k++) { x.fillStyle = r() < 0.5 ? '#251c36' : '#0c0a12'; const s2 = 8 * (1 + (r() * 3 | 0)); x.fillRect((r() * n / 8 | 0) * 8, (r() * H2 / 8 | 0) * 8, s2, s2); }
+  for (let k = 0; k < 7; k++) { let X = r() * n, Y = r() * H2; const col = r() < 0.65 ? '#3af0ff' : '#ff3aa8'; for (const g of [x, y]) { g.strokeStyle = col; g.lineWidth = 3; } x.beginPath(); y.beginPath(); x.moveTo(X, Y); y.moveTo(X, Y);
+    for (let j = 0; j < 5; j++) { X += (r() < 0.5 ? 1 : -1) * 10; if (r() < 0.5) Y += 10; x.lineTo(X, Y); y.lineTo(X, Y); } x.stroke(); y.stroke(); }
+  for (let k = 0; k < 26; k++) { const col = r() < 0.6 ? '#3af0ff' : '#ff3aa8', X = (r() * n / 8 | 0) * 8, Y = (r() * H2 / 8 | 0) * 8; x.fillStyle = y.fillStyle = col; x.fillRect(X, Y, 8, 8); y.fillRect(X, Y, 8, 8); }
+  if (front) { for (const g of [x, y]) { const gr = g.createRadialGradient(n / 2, H2 * 0.42, 2, n / 2, H2 * 0.42, n * 0.22); gr.addColorStop(0, '#ffffff'); gr.addColorStop(0.4, '#3af0ff'); gr.addColorStop(1, 'rgba(40,200,255,0)'); g.fillStyle = gr; g.fillRect(0, 0, n, H2); } }
+  return new THREE.MeshStandardMaterial({ map: smoothTex(c), emissive: 0xffffff, emissiveMap: smoothTex(e), emissiveIntensity: 1.8, roughness: 0.55 });
+}
 export function avatarR(o) {
   o = Object.assign({ skin: '#f2c79b', hair: '#5a3a22', shirt: '#3aa34a', pants: '#2b2f3a', shoes: '#3a2a1e', sleeve: null, style: 'leo', scale: 1,
     bw: 0.5, bd: 0.25, body: 0.75, leg: 0.75, arm: 0.75, limb: 0.25, head: 0.5 }, o);
   if (o.style !== 'giant') o.skin = mix(o.skin, '#ffdcb4', 0.35);
   const A = { o, rbx: true, root: new THREE.Group() }; A.root.scale.setScalar(o.scale);
   const sleeve = o.sleeve || o.shirt, giant = o.style === 'giant';
-  const skinM = giant ? canvasMat(128, 128, (x, w) => { softNoise(x, w, o.skin, 0.2, 700, 22, 0.25); const r = seeded(8); for (let k = 0; k < 8; k++) { x.fillStyle = 'rgba(85,140,55,0.7)'; x.beginPath(); x.ellipse(r() * w, r() * w, 10 + r() * 16, 6 + r() * 8, 0, 0, 6.283); x.fill(); } }, { r: 0.8 }) : plastic(o.skin, { r: 0.45 });
+  const skinM = o.glitchy ? monsterSkin() : giant ? canvasMat(128, 128, (x, w) => { softNoise(x, w, o.skin, 0.2, 700, 22, 0.25); const r = seeded(8); for (let k = 0; k < 8; k++) { x.fillStyle = 'rgba(85,140,55,0.7)'; x.beginPath(); x.ellipse(r() * w, r() * w, 10 + r() * 16, 6 + r() * 8, 0, 0, 6.283); x.fill(); } }, { r: 0.8 }) : plastic(o.skin, { r: 0.45 });
   A.skinM = skinM; A.skinCol = new THREE.Color(o.skin);
   const mk = (geo, mats, parent, y) => { const m = new THREE.Mesh(geo, mats); m.position.y = y; m.castShadow = true; m.receiveShadow = true; parent.add(m); return m; };
   // gambe: pantaloni + scarpe
@@ -719,12 +743,12 @@ export function avatarR(o) {
   for (const sd of [1, -1]) { const lg = new THREE.Group(); lg.position.x = sd * o.bw / 4; A.hips.add(lg); mk(new THREE.BoxGeometry(o.limb * 0.98, o.leg, o.limb * 0.98), [legM, legM, legTop, legBot, legM, legM], lg, -o.leg / 2); A[sd === 1 ? 'legL' : 'legR'] = lg; }
   // busto: maglietta stampata davanti, tinta unita sugli altri lati
   A.torso = new THREE.Group(); A.hips.add(A.torso);
-  const front = canvasMat(128, 192, (x, w, h) => SHIRT[o.outfit || o.style](x, w, h, o), { r: 0.55 });
+  const front = o.glitchy ? monsterSkin(true) : canvasMat(128, 192, (x, w, h) => SHIRT[o.outfit || o.style](x, w, h, o), { r: 0.55 });
   const sideM = giant ? skinM : plastic(o.shirt, { r: 0.55 });
-  const backM = canvasMat(128, 192, (x, w, h) => { if (giant) softNoise(x, w, o.shirt, 0.18, 506); else { x.fillStyle = o.shirt; x.fillRect(0, 0, w, h); if (o.style === 'nonno') { x.fillStyle = '#3a2716'; x.fillRect(0, h * 0.9, w, h * 0.1); } else if (o.style === 'vill') { x.fillStyle = o.belt || '#4a3020'; x.fillRect(0, h * 0.62, w, h * 0.09); } } }, { r: 0.55 });
+  const backM = o.glitchy ? skinM : canvasMat(128, 192, (x, w, h) => { if (giant) softNoise(x, w, o.shirt, 0.18, 506); else { x.fillStyle = o.shirt; x.fillRect(0, 0, w, h); if (o.style === 'nonno') { x.fillStyle = '#3a2716'; x.fillRect(0, h * 0.9, w, h * 0.1); } else if (o.style === 'vill') { x.fillStyle = o.belt || '#4a3020'; x.fillRect(0, h * 0.62, w, h * 0.09); } } }, { r: 0.55 });
   A.bodyMesh = mk(new RBGeo(o.bw, o.body, o.bd, 2, 0.025), [sideM, sideM, sideM, sideM, front, backM], A.torso, o.body / 2);
   // braccia: manica + mano (Leo ha la maglietta a maniche corte)
-  const split = o.style === 'leo' ? 0.4 : giant ? 1 : 0.8;
+  const split = o.style === 'leo' || o.style === 'tommi' ? 0.4 : giant ? 1 : 0.8;
   const armM = giant ? skinM : limbTex(sleeve, o.skin, split); const armTop = plastic(giant ? o.skin : sleeve, { r: 0.55 }), armBot = plastic(o.skin, { r: 0.45 });
   for (const sd of [1, -1]) {
     const ar = new THREE.Group(); ar.position.set(sd * (o.bw / 2 + o.limb / 2), o.body - o.limb / 2, 0); A.torso.add(ar);
@@ -763,16 +787,50 @@ export function avatarR(o) {
     if (o.strawhat) { const sh = plastic('#e3c46a', { r: 0.8 }); mk(new THREE.CylinderGeometry(hw * 0.95, hw * 0.95, 0.04, 24), sh, A.neck, H0); mk(new THREE.CylinderGeometry(hw * 0.5, hw * 0.55, hh * 0.32, 24), sh, A.neck, H0 + hh * 0.16); }
     else if (o.hood) { const hm = plastic(o.hood, { r: 0.7 }); mk(new RBGeo(hw * 1.1, hh * 0.4, hw * 1.08, 3, 0.08), hm, A.neck, H0 - hh * 0.1); mk(new RBGeo(hw * 1.1, hh * 0.8, hw * 0.25, 3, 0.06), hm, A.neck, H0 - hh * 0.45).position.z = -hw * 0.45; }
     else { mk(new RBGeo(hw * 1.05, hh * 0.26, hw * 1.03, 3, 0.06), hairM, A.neck, H0 - hh * 0.1); mk(new RBGeo(hw * 1.05, hh * 0.55, hw * 0.22, 3, 0.05), hairM, A.neck, H0 - hh * 0.38).position.z = -hw * 0.43; }
+  } else if (o.style === 'mia') {    // capelli neri lunghi con coda di cavallo e frangetta
+    mk(new RBGeo(hw * 1.07, hh * 0.32, hw * 1.05, 3, 0.07), hairM, A.neck, H0 - hh * 0.08);
+    mk(new RBGeo(hw * 1.07, hh * 0.85, hw * 0.26, 3, 0.06), hairM, A.neck, H0 - hh * 0.48).position.z = -hw * 0.42;
+    for (const sd of [-1, 1]) mk(new RBGeo(hw * 0.12, hh * 0.7, hw * 0.75, 2, 0.04), hairM, A.neck, H0 - hh * 0.42).position.set(sd * hw * 0.52, H0 - hh * 0.42, -hw * 0.08);
+    const bang = mk(new RBGeo(hw * 0.7, hh * 0.2, hw * 0.2, 2, 0.05), hairM, A.neck, H0 - hh * 0.16); bang.position.set(-hw * 0.17, H0 - hh * 0.17, hw * 0.43); bang.rotation.z = 0.22;
+    A.pony = new THREE.Group(); A.pony.position.set(0, H0 - hh * 0.12, -hw * 0.56); A.neck.add(A.pony);
+    mk(new THREE.CylinderGeometry(0.075, 0.075, 0.07, 14), plastic('#ff4d8d'), A.pony, 0).rotation.x = Math.PI / 2;
+    const pt = mk(new RBGeo(hw * 0.3, hh * 0.9, hw * 0.26, 3, 0.1), hairM, A.pony, -hh * 0.42); pt.position.z = -0.06; pt.rotation.x = 0.12;
+  } else if (o.style === 'tommi') {  // capelli rossi a spazzola
+    mk(new RBGeo(hw * 1.05, hh * 0.28, hw * 1.03, 3, 0.06), hairM, A.neck, H0 - hh * 0.07);
+    mk(new RBGeo(hw * 1.05, hh * 0.5, hw * 0.22, 3, 0.05), hairM, A.neck, H0 - hh * 0.3).position.z = -hw * 0.43;
+    for (const [x0, rz] of [[-0.12, 0.35], [0.05, -0.15], [0.18, -0.45]]) { const t2 = mk(new THREE.BoxGeometry(hw * 0.26, hh * 0.24, hw * 0.3), hairM, A.neck, H0 + hh * 0.02); t2.position.x = x0 * hw / 0.6; t2.rotation.set(-0.2, 0, rz); }
+    if (o.hooded) {                  // il Glitch: cappuccio nero, maschera con occhi luminosi, mantello (si può togliere)
+      const blk = plastic('#121218', { r: 0.75 }), blk2 = plastic('#1b1b24', { r: 0.7 }); A.hoodParts = [];
+      const hp = (m) => { A.hoodParts.push(m); return m; };
+      hp(mk(new RBGeo(hw * 1.24, hh * 1.18, hw * 1.2, 4, hw * 0.24), blk, A.neck, hh / 2 + 0.07)).position.z = -0.03;
+      const peak = hp(mk(new RBGeo(hw * 1.1, hh * 0.22, hw * 0.3, 3, 0.06), blk, A.neck, H0 + 0.0)); peak.position.z = hw * 0.48; peak.rotation.x = 0.35;
+      const mc = document.createElement('canvas'); mc.width = mc.height = 128; const mx = mc.getContext('2d'); mx.fillStyle = '#050508'; mx.fillRect(0, 0, 128, 128);
+      const ec = document.createElement('canvas'); ec.width = ec.height = 128; const ex2 = ec.getContext('2d'); ex2.fillStyle = '#000'; ex2.fillRect(0, 0, 128, 128);
+      for (const g2 of [mx, ex2]) { g2.fillStyle = '#3af0ff'; for (const cx of [38, 74]) { g2.fillRect(cx, 50, 16, 12); g2.fillRect(cx + 4, 46, 8, 20); } g2.fillStyle = '#ff3aa8'; g2.fillRect(40, 92, 48, 4); }
+      A.maskM = new THREE.MeshStandardMaterial({ map: smoothTex(mc), emissive: 0xffffff, emissiveMap: smoothTex(ec), emissiveIntensity: 2.2, roughness: 0.6 });
+      const mask = hp(new THREE.Mesh(new THREE.PlaneGeometry(hw * 0.95, hh * 0.95), A.maskM)); mask.position.set(0, 0, hw * 0.6 - 0.015); A.headMesh.add(mask);
+      hp(mk(new RBGeo(o.bw * 1.12, o.body * 1.04, o.bd * 1.3, 2, 0.03), blk2, A.torso, o.body / 2 - 0.01));
+      for (const nm of ['armL', 'armR']) { const sh = hp(new THREE.Mesh(new THREE.BoxGeometry(o.limb * 1.12, o.arm * 1.01, o.limb * 1.12), blk2)); sh.position.y = -(o.arm / 2 - o.limb / 2); sh.castShadow = true; A[nm].add(sh); }
+      for (const nm of ['legL', 'legR']) { const sh = hp(new THREE.Mesh(new THREE.BoxGeometry(o.limb * 1.1, o.leg * 1.0, o.limb * 1.1), blk)); sh.position.y = -o.leg / 2; sh.castShadow = true; A[nm].add(sh); }
+      A.setHood = (on) => { for (const m of A.hoodParts) m.visible = on; };
+    }
+  } else if (o.glitchy) {           // il vero Glitch: gigante di pixel con crepe luminose
+    const sp = plastic('#0e0b14', { r: 0.5, e: 0x3af0ff, ei: 1.6 }); A.spikes = [];
+    for (let k = 0; k < 7; k++) { const c2 = mk(new THREE.BoxGeometry(o.head * 0.22, o.head * (0.3 + (k % 3) * 0.14), o.head * 0.22), sp, A.neck, H0 + 0.05); c2.position.x = (k - 3) * o.head * 0.17; c2.rotation.z = (k - 3) * 0.12; A.spikes.push(c2); }
   } else if (giant) {               // gigante di pietra: muschio sulla testa e sulle spalle
     const moss = plastic('#5a8f3a', { r: 0.9 }); mk(new RBGeo(hw * 1.04, hh * 0.18, hw * 1.02, 2, 0.05), moss, A.neck, H0 - hh * 0.05);
     for (const sd of [-1, 1]) { const m2 = new THREE.Mesh(new RBGeo(o.limb * 1.15, o.limb * 0.3, o.limb * 1.15, 2, 0.03), moss); m2.position.set(sd * (o.bw / 2 + o.limb / 2), o.body + 0.02, 0); m2.castShadow = true; A.torso.add(m2); }
   }
   if (o.staff) { const st = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.05, 1.55, 10), plastic('#7a5230', { r: 0.7 })); st.position.set(0, -0.15, 0.05); A.handL.add(st); st.castShadow = true;
     const kn = new THREE.Mesh(new THREE.SphereGeometry(0.075, 12, 8), plastic('#5e3d22', { r: 0.7 })); kn.position.y = 0.78; st.add(kn); A.staff = st; }
+  if (o.tablet) { const tb = new THREE.Group(); tb.position.set(0.0, -0.05, 0.16); A.handR.add(tb);
+    const pm = new THREE.MeshStandardMaterial({ color: 0x23232b, roughness: 0.35 }), sm = new THREE.MeshStandardMaterial({ color: 0x000000, emissive: 0x7dffb0, emissiveIntensity: 1.5 });
+    const body = new THREE.Mesh(new RBGeo(0.36, 0.26, 0.03, 2, 0.02), [pm, pm, pm, pm, sm, pm]); body.rotation.x = -0.9; tb.add(body); A.tablet = tb; A.tabletScreen = sm; }
   if (o.phone) { const ph = new THREE.Group(); ph.position.set(0, -0.06, 0.12); A.handR.add(ph);
     const pm = new THREE.MeshStandardMaterial({ color: 0x15161a, roughness: 0.3 }), sm = new THREE.MeshStandardMaterial({ color: 0x000000, emissive: 0x9fd4ff, emissiveIntensity: 1.6 });
     const body = new THREE.Mesh(new RBGeo(0.17, 0.3, 0.035, 2, 0.015), [pm, pm, pm, pm, sm, sm]); body.rotation.x = -0.25; ph.add(body); A.phone = ph; A.phoneScreen = sm; }
   A.root.traverse(m => { if (m.isMesh && m !== A.decal) m.castShadow = true; });
+  if (A.setHood) A.setHood(false);
   drawFaceR(A, { expr: 'neutral' });
   return A;
 }
@@ -791,7 +849,7 @@ export function drawFaceR(A, st) {
   const ell = (cx, cy, rx, ry, col) => { x.fillStyle = col; x.beginPath(); x.ellipse(cx, cy, rx, ry, 0, 0, 6.283); x.fill(); };
   const browL = (y0, tilt, w = 6) => { L(w, brow); for (const [i, cx] of E.entries()) { const sg = i ? -1 : 1; x.beginPath(); x.moveTo(cx - 11, y0 + tilt * sg); x.lineTo(cx + 11, y0 - tilt * sg); x.stroke(); } };
   if (giant) {
-    const gold = (st.glow || 0) > 0.5, c = ex === 'angry' ? '#ff4a1c' : gold ? '#ffd84a' : '#d8c8ff';
+    const gold = (st.glow || 0) > 0.5, c = F.glitchy ? (ex === 'angry' ? '#3af0ff' : '#ff3aa8') : ex === 'angry' ? '#ff4a1c' : gold ? '#ffd84a' : '#d8c8ff';
     for (const [i, cx] of E.entries()) { const sg = i ? -1 : 1;
       x.fillStyle = c; x.beginPath(); if (ex === 'angry') { x.moveTo(cx - 13, EY - 6 * sg); x.lineTo(cx + 13, EY + 6 * sg); x.lineTo(cx + 11, EY + 12); x.lineTo(cx - 11, EY + 12); } else x.ellipse(cx, EY + 2, 10, 9, 0, 0, 6.283); x.fill();
       if (g) { g.fillStyle = c; g.beginPath(); if (ex === 'angry') { g.moveTo(cx - 13, EY - 6 * sg); g.lineTo(cx + 13, EY + 6 * sg); g.lineTo(cx + 11, EY + 12); g.lineTo(cx - 11, EY + 12); } else g.ellipse(cx, EY + 2, 10, 9, 0, 0, 6.283); g.fill(); } }
@@ -822,6 +880,10 @@ export function drawFaceR(A, st) {
   else if (ex === 'grin') { open(17, 9, true, false); }
   else if (ex === 'angry' || ex === 'worry' || ex === 'sad') { L(5); x.beginPath(); x.arc(64, MY + 12, 14, 1.2 * Math.PI, 1.8 * Math.PI); x.stroke(); }
   else { L(5); x.beginPath(); x.arc(64, MY - 10, 14, 0.25 * Math.PI, 0.75 * Math.PI); x.stroke(); }
+  if (s === 'mia' && !(bl && !['laugh', 'happy'].includes(ex)) && ex !== 'laugh' && ex !== 'happy') { L(3.5); for (const [i, cx] of E.entries()) { const sg = i ? 1 : -1; x.beginPath(); x.moveTo(cx + sg * 7, EY - 8); x.lineTo(cx + sg * 13, EY - 14); x.moveTo(cx + sg * 3, EY - 11); x.lineTo(cx + sg * 6, EY - 18); x.stroke(); } }
+  if (s === 'mia') { ell(28, 76, 7, 4.5, 'rgba(255,120,150,0.35)'); ell(100, 76, 7, 4.5, 'rgba(255,120,150,0.35)'); }
+  if (s === 'tommi') { L(5, '#1a1a22'); for (const cx of E) { x.beginPath(); x.arc(cx, EY + 1, 17, 0, 6.283); x.stroke(); } x.beginPath(); x.moveTo(E[0] + 17, EY - 2); x.lineTo(E[1] - 17, EY - 2); x.stroke();
+    x.fillStyle = 'rgba(200,120,70,0.55)'; for (const [px, py] of [[30, 76], [36, 80], [26, 82], [98, 76], [92, 80], [102, 82]]) { x.beginPath(); x.arc(px, py, 1.8, 0, 6.283); x.fill(); } }
   // baffi
   if (s === 'sindaco') { x.fillStyle = '#1c140e'; for (const sg of [-1, 1]) { x.beginPath(); x.moveTo(64, MY - 9); x.quadraticCurveTo(64 + sg * 14, MY - 16, 64 + sg * 26, MY - 6); x.quadraticCurveTo(64 + sg * 16, MY - 6, 64, MY - 3); x.fill(); } }
   if (s === 'nonno') { x.fillStyle = '#f4f4f4'; for (const sg of [-1, 1]) { x.beginPath(); x.moveTo(64, MY - 10); x.quadraticCurveTo(64 + sg * 16, MY - 16, 64 + sg * 28, MY - 2); x.quadraticCurveTo(64 + sg * 14, MY - 4, 64, MY - 4); x.fill(); } }

@@ -680,7 +680,7 @@ function smoothTex(c) { const t = new THREE.CanvasTexture(c); t.colorSpace = THR
 function plastic(col, o = {}) { return new THREE.MeshStandardMaterial({ color: new THREE.Color(col), roughness: o.r ?? 0.5, metalness: 0, map: o.map || null, emissive: o.e ?? 0, emissiveIntensity: o.ei ?? 1 }); }
 function canvasMat(w, h, draw, o = {}) { const [c, x] = [document.createElement('canvas'), null]; c.width = w; c.height = h; const g = c.getContext('2d'); draw(g, w, h); return plastic('#ffffff', { ...o, map: smoothTex(c) }); }
 // magliette (davanti 128x128 = busto), come i "Shirt" di Roblox
-const SHIRT = {
+export const SHIRT = {
   leo: (x, w, h, o) => { x.fillStyle = o.shirt; x.fillRect(0, 0, w, h); x.fillStyle = shade(o.shirt, 0.82); x.beginPath(); x.moveTo(w * 0.36, 0); x.quadraticCurveTo(w / 2, h * 0.16, w * 0.64, 0); x.fill();
     x.fillStyle = o.skin; x.beginPath(); x.moveTo(w * 0.39, 0); x.quadraticCurveTo(w / 2, h * 0.12, w * 0.61, 0); x.fill();
     x.fillStyle = '#ffffff'; x.beginPath(); x.arc(w * 0.5, h * 0.48, w * 0.15, 0, 6.283); x.fill(); x.fillStyle = o.shirt; x.font = `900 ${w * 0.2}px Mont`; x.textAlign = 'center'; x.fillText('L', w * 0.5, h * 0.555);
@@ -748,7 +748,7 @@ export function avatarR(o) {
   const backM = o.glitchy ? skinM : canvasMat(128, 192, (x, w, h) => { if (giant) softNoise(x, w, o.shirt, 0.18, 506); else { x.fillStyle = o.shirt; x.fillRect(0, 0, w, h); if (o.style === 'nonno') { x.fillStyle = '#3a2716'; x.fillRect(0, h * 0.9, w, h * 0.1); } else if (o.style === 'vill') { x.fillStyle = o.belt || '#4a3020'; x.fillRect(0, h * 0.62, w, h * 0.09); } } }, { r: 0.55 });
   A.bodyMesh = mk(new RBGeo(o.bw, o.body, o.bd, 2, 0.025), [sideM, sideM, sideM, sideM, front, backM], A.torso, o.body / 2);
   // braccia: manica + mano (Leo ha la maglietta a maniche corte)
-  const split = o.style === 'leo' || o.style === 'tommi' ? 0.4 : giant ? 1 : 0.8;
+  const split = o.split ?? (o.style === 'leo' || o.style === 'tommi' ? 0.4 : giant ? 1 : 0.8);
   const armM = giant ? skinM : limbTex(sleeve, o.skin, split); const armTop = plastic(giant ? o.skin : sleeve, { r: 0.55 }), armBot = plastic(o.skin, { r: 0.45 });
   for (const sd of [1, -1]) {
     const ar = new THREE.Group(); ar.position.set(sd * (o.bw / 2 + o.limb / 2), o.body - o.limb / 2, 0); A.torso.add(ar);

@@ -144,6 +144,26 @@ Tutto è disegnato via codice (Canvas 2D), frame per frame, con rendering determ
 | `il-paese-dei-commenti-roblox.mp4` | IL PAESE DOVE I COMMENTI DIVENTANO REALTÀ, versione in stile Roblox (avatar R6, materiali lisci; stessa storia, stesse voci e stessa regia; 90 s, 9:16 1080×1920, 30 fps, sottotitoli, encode reel-safe) |
 | `il-paese-dei-commenti-roblox-copertina.png` | Copertina della versione Roblox |
 | `52-il-paese-dei-commenti-roblox.md` | Pacchetto della versione Roblox: copione, découpage, effetti, musica, titolo/descrizione/hashtag |
+| `53-il-paese-hackerato-guida.md` | IL PAESE HACKERATO (5 episodi, 3D stile Roblox): guida della serie, personaggi, regole |
+| `il-paese-hackerato-ep1.mp4` | Il paese hackerato, episodio 1/5 (90 s, 9:16 1080×1920, 30 fps, 3D, sottotitoli, cartello A/B) |
+| `il-paese-hackerato-ep1-copertina.png` | Copertina dell'episodio 1/5 |
+| `54-il-paese-hackerato-ep1.md` | Copione con tempi, découpage, indizio nascosto, musica e suoni, finale A/B, pubblicazione |
+| `il-paese-hackerato-ep2.mp4` | Il paese hackerato, episodio 2/5 (90 s, 9:16 1080×1920, 30 fps, 3D, sottotitoli, cartello A/B) |
+| `il-paese-hackerato-ep2-copertina.png` | Copertina dell'episodio 2/5 |
+| `55-il-paese-hackerato-ep2.md` | Copione con tempi, découpage, indizio nascosto, musica e suoni, finale A/B, pubblicazione |
+| `il-paese-hackerato-ep3.mp4` | Il paese hackerato, episodio 3/5 (90 s, 9:16 1080×1920, 30 fps, 3D, sottotitoli, cartello A/B) |
+| `il-paese-hackerato-ep3-copertina.png` | Copertina dell'episodio 3/5 |
+| `56-il-paese-hackerato-ep3.md` | Copione con tempi, découpage, indizio nascosto, musica e suoni, finale A/B, pubblicazione |
+| `59-il-player-sbagliato-guida.md` | IL PLAYER SBAGLIATO (3 episodi, 3D dentro il gioco PLAYWORLD): guida della serie, personaggi, regole, ricostruzione |
+| `il-player-sbagliato-ep1.mp4` | Il player sbagliato, episodio 1/3: Il giocatore sbagliato (~90 s, 9:16 1080×1920, 30 fps, 3D, sottotitoli) |
+| `il-player-sbagliato-ep1-copertina.png` | Copertina dell'episodio 1/3 |
+| `60-il-player-sbagliato-ep1.md` | Copione con tempi esatti, découpage, musica e suoni, titolo/descrizione |
+| `il-player-sbagliato-ep2.mp4` | Il player sbagliato, episodio 2/3: Il boss che aveva paura (~90 s, 9:16 1080×1920, 30 fps, 3D, sottotitoli) |
+| `il-player-sbagliato-ep2-copertina.png` | Copertina dell'episodio 2/3 |
+| `61-il-player-sbagliato-ep2.md` | Copione con tempi esatti, découpage, musica e suoni, titolo/descrizione |
+| `il-player-sbagliato-ep3.mp4` | Il player sbagliato, episodio 3/3: Il livello che non esiste (~90 s, 9:16 1080×1920, 30 fps, 3D, sottotitoli) |
+| `il-player-sbagliato-ep3-copertina.png` | Copertina dell'episodio 3/3 |
+| `62-il-player-sbagliato-ep3.md` | Copione con tempi esatti, découpage, musica e suoni, titolo/descrizione |
 
 ## Struttura
 - `stage.html` — pagina di rendering (`?m=video`, `?m=sheet`, `?m=thumb`, `&play=1` per l'anteprima live).
@@ -222,6 +242,7 @@ M=messaggio FPS=24 node render.mjs video /tmp/fm   # Il messaggio da me stesso (
 for e in fz1 fz2 fz3 fz4 fz5; do python audio_p2.py $e; M=$e FPS=24 node render.mjs video /tmp/$e; done   # Il gatto dell'orologio 1-5 (90 s) · copertine: M=thumb_fzN
 python nrb_vo.py cut && for e in nrb1 nrb2 nrb3 nrb4 nrb5; do python nrb_vo.py $e; M=$e node render.mjs meta ../data/cues_$e.json; python nrb_audio.py $e; M=$e FPS=30 node render.mjs video /tmp/$e; done   # Non rispondere al buio 1-5 (3D three.js, 30 fps) · copertine: M=thumb_nrbN
 python vx_vo.py && M=vx node render.mjs meta ../data/cues_vx.json && python vx_audio.py && M=vx FPS=30 node render.mjs video /tmp/vx   # Il paese dove i commenti diventano realtà (voxel 3D, 30 fps) · copertina: M=thumb_vx
+python ps_vo.py && for n in 1 2 3; do M=ps$n node render.mjs meta ../data/cues_ps$n.json; python ps_audio.py $n; M=ps$n FPS=30 node render.mjs video /tmp/ps$n; done   # Il player sbagliato 1-3 (3D, 30 fps) · copertine: M=thumb_psN · pacchetti: python ps_md.py
 ```
 Anteprima live: `stage.html?m=g2a&play=1` e `stage.html?m=g2b&play=1`.
 

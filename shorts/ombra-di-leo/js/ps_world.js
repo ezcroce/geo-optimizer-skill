@@ -114,7 +114,7 @@ function makePixel() {
   mesh(rbox(0.68, 0.08, 0.54, 0.03), bl, P.body, 0, -0.17, 0);
   const fc = document.createElement('canvas'); fc.width = 256; fc.height = 160; P.fx = fc.getContext('2d'); P.faceTex = new THREE.CanvasTexture(fc); P.faceTex.colorSpace = THREE.SRGBColorSpace;
   const scr = mesh(new THREE.PlaneGeometry(0.54, 0.34), new THREE.MeshStandardMaterial({ color: 0x000000, emissive: 0xffffff, emissiveMap: P.faceTex, emissiveIntensity: 1.5, roughness: 0.2 }), P.body, 0, 0.04, 0.262, { cast: false });
-  mesh(rbox(0.6, 0.4, 0.02, 0.01), plastic('#0a1520', { r: 0.2 }), P.body, 0, 0.04, 0.255, { cast: false });
+  mesh(rbox(0.6, 0.4, 0.02, 0.01), plastic('#0a1520', { r: 0.2 }), P.body, 0, 0.04, 0.24, { cast: false });
   mesh(new THREE.CylinderGeometry(0.015, 0.015, 0.2, 6), plastic('#9aa4b0'), P.body, 0.12, 0.36, 0);
   P.tip = mesh(new THREE.SphereGeometry(0.045, 10, 8), glowM('#5ff0ff', 3), P.body, 0.12, 0.47, 0, { cast: false });
   for (const sd of [-1, 1]) { mesh(new THREE.CylinderGeometry(0.11, 0.11, 0.06, 16), bl, P.body, sd * 0.35, 0.02, 0, { rz: Math.PI / 2 }); mesh(new THREE.CylinderGeometry(0.06, 0.06, 0.07, 12), glowM('#5ff0ff', 2.5), P.body, sd * 0.37, 0.02, 0, { rz: Math.PI / 2, cast: false }); }

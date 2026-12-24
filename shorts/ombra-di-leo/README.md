@@ -154,6 +154,12 @@ Tutto è disegnato via codice (Canvas 2D), frame per frame, con rendering determ
 | `il-paese-hackerato-ep3.mp4` | Il paese hackerato, episodio 3/5 (90 s, 9:16 1080×1920, 30 fps, 3D, sottotitoli, cartello A/B) |
 | `il-paese-hackerato-ep3-copertina.png` | Copertina dell'episodio 3/5 |
 | `56-il-paese-hackerato-ep3.md` | Copione con tempi, découpage, indizio nascosto, musica e suoni, finale A/B, pubblicazione |
+| `il-paese-hackerato-ep4.mp4` | Il paese hackerato, episodio 4/5 (90 s, 9:16 1080×1920, 30 fps, 3D, sottotitoli, cartello A/B) |
+| `il-paese-hackerato-ep4-copertina.png` | Copertina dell'episodio 4/5 |
+| `57-il-paese-hackerato-ep4.md` | Copione con tempi, découpage, musica e suoni, finale A/B, pubblicazione |
+| `il-paese-hackerato-ep5.mp4` | Il paese hackerato, episodio 5/5 (finale) (90 s, 9:16 1080×1920, 30 fps, 3D, sottotitoli, cartello A/B) |
+| `il-paese-hackerato-ep5-copertina.png` | Copertina dell'episodio 5/5 |
+| `58-il-paese-hackerato-ep5.md` | Copione con tempi, découpage, musica e suoni, finale A/B, pubblicazione |
 | `59-il-player-sbagliato-guida.md` | IL PLAYER SBAGLIATO (3 episodi, 3D dentro il gioco PLAYWORLD): guida della serie, personaggi, regole, ricostruzione |
 | `il-player-sbagliato-ep1.mp4` | Il player sbagliato, episodio 1/3: Il giocatore sbagliato (~90 s, 9:16 1080×1920, 30 fps, 3D, sottotitoli) |
 | `il-player-sbagliato-ep1-copertina.png` | Copertina dell'episodio 1/3 |

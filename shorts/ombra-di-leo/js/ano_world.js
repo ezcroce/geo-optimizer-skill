@@ -247,10 +247,10 @@ function buildTemple(S) {
     const m = new THREE.Mesh(new THREE.CylinderGeometry(0.72, 0.72, 0.8, 16, 1, true), addGlow(new THREE.MeshBasicMaterial({ map: runeTexture('#7ae8ff', i * 2 + s + 9, 512, 64, 1), color: '#ffffff', opacity: 0.9 })));
     m.position.set(T[0] + s * 5.6, 3.2, z); S.scene.add(m); S.inscr.push(m); }
   // iscrizioni sulle pareti
-  for (const s of [-1, 1]) for (let i = 0; i < 3; i++) { const m = plane(S, 9, 1.4, addGlow(new THREE.MeshBasicMaterial({ map: runeTexture('#7ae8ff', 70 + i + s * 5, 1024, 128, 2), color: '#ffffff', opacity: 0.8 })), [T[0] + s * 7.45, 8.5, T[2] - 6 - i * 11], [0, -s * Math.PI / 2, 0]); S.inscr.push(m); }
+  for (const s of [-1, 1]) for (let i = 0; i < 3; i++) { if (s < 0 && i >= 1) continue; const m = plane(S, 9, 1.4, addGlow(new THREE.MeshBasicMaterial({ map: runeTexture('#7ae8ff', 70 + i + s * 5, 1024, 128, 2), color: '#ffffff', opacity: 0.8 })), [T[0] + s * 7.45, 8.5, T[2] - 6 - i * 11], [0, -s * Math.PI / 2, 0]); S.inscr.push(m); }
   // statue di antichi eroi
-  for (let i = 0; i < 4; i++) for (const s of [-1, 1]) statue(S, [T[0] + s * 6.6, 0.8, T[2] - 5 - i * 9.5], -s * Math.PI / 2, 'npc', 10 + i * 2 + (s > 0 ? 1 : 0));
-  for (let i = 0; i < 4; i++) for (const s of [-1, 1]) mesh(rbox(1.6, 0.8, 1.6, 0.08), toon('#4a4c58'), S.scene, [T[0] + s * 6.6, 0.4, T[2] - 5 - i * 9.5], null, 0.02);
+  for (let i = 0; i < 4; i++) for (const s of [-1, 1]) if (!(s < 0 && i === 2)) statue(S, [T[0] + s * 6.6, 0.8, T[2] - 5 - i * 9.5], -s * Math.PI / 2, 'npc', 10 + i * 2 + (s > 0 ? 1 : 0));
+  for (let i = 0; i < 4; i++) for (const s of [-1, 1]) if (!(s < 0 && i === 2)) mesh(rbox(1.6, 0.8, 1.6, 0.08), toon('#4a4c58'), S.scene, [T[0] + s * 6.6, 0.4, T[2] - 5 - i * 9.5], null, 0.02);
   // muro dei nomi (parete sinistra, a metà sala) — texture disegnata dall'episodio
   S.nameTex = canvasTex(1024, 1024, () => {});
   S.nameWall = plane(S, 9, 9, new THREE.MeshBasicMaterial({ map: S.nameTex, toneMapped: false }), [T_WALL[0] - 1.0, 5, T_WALL[2]], [0, Math.PI / 2, 0]);

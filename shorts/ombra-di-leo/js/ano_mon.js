@@ -106,7 +106,7 @@ export function golem(o = {}) {
   mesh(rbox(1.7, 1.2, 1.0, 0.25), mS, torso, [0, 0.75, 0], null, 0.035);
   mesh(rbox(1.2, 0.5, 0.9, 0.15), mD, torso, [0, 0.15, 0.05], null, 0.03);
   const core = new THREE.Mesh(new THREE.IcosahedronGeometry(0.2, 0), glowMat(o.core ?? '#3af0ff')); core.position.set(0, 0.8, 0.52); torso.add(core); G.core = core;
-  const head = new THREE.Group(); head.position.set(0, 1.45, 0.15); torso.add(head); G.head = head;
+  const head = new THREE.Group(); head.position.set(0, 1.45, 0.15); torso.add(head); G.head = head; G.skull = head;
   mesh(rbox(0.55, 0.45, 0.5, 0.12), mS, head, [0, 0.15, 0], null, 0.025);
   const eye = new THREE.Mesh(new THREE.SphereGeometry(0.08, 12, 8).scale(1.8, 0.7, 0.5), glowMat(o.eye ?? '#3af0ff')); eye.position.set(0, 0.17, 0.25); head.add(eye); G.eye = eye;
   G.arm = {}; G.fore = {};

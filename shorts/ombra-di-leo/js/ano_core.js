@@ -18,6 +18,7 @@ export async function start(ep) {
   S.kaelGlow = new THREE.Sprite(new THREE.SpriteMaterial({ map: S.soft, color: '#ffc040', transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false, opacity: 0.6 })); S.kaelGlow.position.set(0, 0.1, 0.14); S.kaelGlow.scale.set(0.42, 0.16, 1); S.kael.head.add(S.kaelGlow);
 }
 export function setEpisode(e) { EP = e; if (e.cues) e.cues(); }
+export const getEP = () => EP;
 
 // ---------------------------------------------------------------- atmosfere
 export const ENV = {

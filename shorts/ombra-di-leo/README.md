@@ -164,6 +164,16 @@ Tutto è disegnato via codice (Canvas 2D), frame per frame, con rendering determ
 | `il-player-sbagliato-ep3.mp4` | Il player sbagliato, episodio 3/3: Il livello che non esiste (~90 s, 9:16 1080×1920, 30 fps, 3D, sottotitoli) |
 | `il-player-sbagliato-ep3-copertina.png` | Copertina dell'episodio 3/3 |
 | `62-il-player-sbagliato-ep3.md` | Copione con tempi esatti, découpage, musica e suoni, titolo/descrizione |
+| `63-l-anomalia-guida.md` | L'ANOMALIA (anime fantasy 3D in un mondo MMORPG, 3 episodi): guida della serie, personaggi, regole, ricostruzione |
+| `l-anomalia-ep1.mp4` | L'anomalia, episodio 1/3: La classe che non esiste (~87 s, 9:16 1080×1920, 30 fps, 3D, sottotitoli) |
+| `l-anomalia-ep1-copertina.png` | Copertina dell'episodio 1/3 |
+| `64-l-anomalia-ep1.md` | Copione con tempi esatti, découpage, musica e suoni, titolo/descrizione |
+| `l-anomalia-ep2.mp4` | L'anomalia, episodio 2/3: Il potere proibito (~85 s, 9:16 1080×1920, 30 fps, 3D, sottotitoli) |
+| `l-anomalia-ep2-copertina.png` | Copertina dell'episodio 2/3 |
+| `65-l-anomalia-ep2.md` | Copione con tempi esatti, découpage, musica e suoni, titolo/descrizione |
+| `l-anomalia-ep3.mp4` | L'anomalia, episodio 3/3: Il livello nascosto (~90 s, 9:16 1080×1920, 30 fps, 3D, sottotitoli) |
+| `l-anomalia-ep3-copertina.png` | Copertina dell'episodio 3/3 |
+| `66-l-anomalia-ep3.md` | Copione con tempi esatti, découpage, musica e suoni, titolo/descrizione |
 
 ## Struttura
 - `stage.html` — pagina di rendering (`?m=video`, `?m=sheet`, `?m=thumb`, `&play=1` per l'anteprima live).

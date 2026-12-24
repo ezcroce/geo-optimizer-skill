@@ -229,7 +229,7 @@ function R3(ctx, t, c) {
 export function draw(ctx, t) {
   for (const l of Object.values(S.lights)) l.intensity = 0;
   for (const A of [S.leo, S.aria, S.kael, S.guer, ...S.npcs, S.cityMon, S.plazaMon, ...S.wolves, ...S.shades, S.mother, S.golem]) A.root.visible = false;
-  const s = shot(t, EP.shots); EP.stage(t); const c = s.f(t, s.u, s.d); R3(ctx, t, c);
+  const s = shot(t, EP.shots); EP.stage(t); const c = s.f(t, clamp(s.u / Math.max(0.01, s.d)), s.d); R3(ctx, t, c);
   if (t < EP.endT) post(ctx, t, EP.post ? EP.post(t) : {});
   EP.overlays(ctx, t);
   if (t < EP.endT) subs(ctx, t, { skip: EP.skipSub || (() => false), y: EP.subY ? EP.subY(t) : 1500 });

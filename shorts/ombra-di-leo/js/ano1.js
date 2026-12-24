@@ -103,7 +103,7 @@ function stage(t) {
   if (cityAtk) { K.light('fire', [0, 5, -42], 34); K.light('fire2', [-8, 3, -40], 22); }
   if (t >= CER && t < ADM) K.light('ritual', [0, 4, 0], (t > ERR && t < LAUGH ? 0 : 7) + (t > GU && t < LEO_IN + 3 ? 8 : 0));
   if (t >= ERR && t < BURST) K.light('red', [0, 5, -8], 18 * (t < LAUGH ? 1 : 0.5));
-  if (t >= ASSIM - 1 && t < ADM) K.light('magic', K.partPos(S.leo.hand.R, [0, -0.3, 0.3]), 4 * (t < ASSIM ? clamp((t - DISS) / 2) : 1));
+  if (t >= ASSIM - 1 && t < ADM) K.light('magic', K.partPos(S.leo.hand.R, [0, -0.4, 0.8]), 1.5 * (t < ASSIM ? clamp((t - DISS) / 2) : 1));
   if (ad) K.light('screen', [K.ADMIN[0], 4, K.ADMIN[2] + 1], 16);
   // pilastro di luce del rituale
   const slot = SLOT.findIndex(([a, b]) => t >= a && t < b);
@@ -278,7 +278,7 @@ function cues() {
   C(PULL, 'whoosh', 0.5); C(ADM, 'hum', 0.35, 0, 3.6); C(ADM + 0.2, 'type', 0.3, 0, 1.5); C(81.2, 'zoom_hit', 0.5); C(BLK - 0.6, 'glitch', 0.6); C(ENDT + 0.2, 'sting', 0.6);
 }
 export async function init() {
-  await K.start(1); S = K.S;
+  await K.start(1); S = K.S; K.meta.DUR = 87;
   // spada abbandonata sul pavimento della piazza
   const sw = K.S.leoSword.clone(); sw.visible = false; sw.position.set(-0.4, 0.64, 3.25); sw.rotation.set(-Math.PI / 2, 0, 0.7); S.scene.add(sw); S.floorSword = sw; sw.traverse(m => { m.visible = true; }); sw.visible = false;
   // macerie della casa sfondata

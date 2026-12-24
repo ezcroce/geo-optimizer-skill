@@ -178,9 +178,9 @@ function buildForest(S) {
   const pt = canvasTex(64, 256, (x) => { x.fillStyle = '#3a3428'; x.fillRect(0, 0, 64, 256); const r = seeded(2); for (let i = 0; i < 200; i++) { x.fillStyle = r() < 0.5 ? '#4a4232' : '#2a2620'; x.fillRect(r() * 64, r() * 256, 3, 3); } }); pt.wrapT = THREE.RepeatWrapping; pt.repeat.set(1, 8);
   plane(S, 5, 160, toon('#ffffff', { map: pt }), [F[0], 0.03, F[2] - 40], [-Math.PI / 2, 0, 0]).receiveShadow = true;
   const r = seeded(11);
-  for (let i = 0; i < 90; i++) { const z = F[2] + 40 - r() * 170, side = r() < 0.5 ? -1 : 1, x = F[0] + side * (5 + r() * 40); tree(S, x, z, 0.9 + r() * 0.8, r() * 6, z < INFEST[2] + 25 && r() < 0.6); }
+  for (let i = 0; i < 90; i++) { const z = F[2] + 40 - r() * 170, side = r() < 0.5 ? -1 : 1, x = F[0] + side * (5 + r() * 40); if (Math.hypot(x - INFEST[0], z - INFEST[2]) < 19) continue; tree(S, x, z, 0.9 + r() * 0.8, r() * 6, z < INFEST[2] + 25 && r() < 0.6); }
   // funghi luminosi e lucciole
-  for (let i = 0; i < 40; i++) { const z = F[2] + 30 - r() * 140, x = F[0] + (r() < 0.5 ? -1 : 1) * (3 + r() * 9);
+  for (let i = 0; i < 40; i++) { const z = F[2] + 30 - r() * 140, x = F[0] + (r() < 0.5 ? -1 : 1) * (3 + r() * 9); if (Math.hypot(x - INFEST[0], z - INFEST[2]) < 12) continue;
     const m = new THREE.Mesh(new THREE.SphereGeometry(0.18 + r() * 0.15, 10, 6, 0, Math.PI * 2, 0, Math.PI / 2), glowMat(r() < 0.5 ? '#3af0d0' : '#5ab8ff')); m.position.set(x, 0.15, z); S.scene.add(m);
     mesh(new THREE.CylinderGeometry(0.05, 0.07, 0.2, 6), toon('#c8d8d0'), S.scene, [x, 0.08, z], null, 0); }
   S.flies = new THREE.InstancedMesh(new THREE.SphereGeometry(0.05, 6, 4), glowMat('#c8ff9a'), 120); S.flies.frustumCulled = false; S.scene.add(S.flies);

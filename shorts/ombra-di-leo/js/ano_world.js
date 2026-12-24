@@ -137,9 +137,9 @@ function buildCity(S) {
   // case attorno alla piazza
   const roofs = ['#3a5ab8', '#b83a32', '#2f8a8a', '#5a3a8a', '#c86a2a'];
   let k = 0;
-  for (let i = 0; i < 22; i++) { const a = i / 22 * Math.PI * 2, R = 24 + (i % 3) * 1.5; if (Math.abs(Math.sin(a)) < 0.12 && Math.cos(a) < 0) continue;
+  for (let i = 0; i < 22; i++) { const a = i / 22 * Math.PI * 2, R = 24 + (i % 3) * 1.5; if (Math.abs(Math.sin(a)) < 0.3 && Math.cos(a) < 0) continue;
     house(S, Math.sin(a) * R, Math.cos(a) * R, a + Math.PI, 6 + (i % 2) * 2, 5 + (i % 3) * 1.6, 6, roofs[i % 5], i); k++; }
-  for (let i = 0; i < 26; i++) { const a = (i + 0.5) / 26 * Math.PI * 2, R = 38 + (i % 2) * 3; house(S, Math.sin(a) * R, Math.cos(a) * R, a + Math.PI, 7, 7 + (i % 4) * 1.5, 7, roofs[(i + 2) % 5], i + 30); }
+  for (let i = 0; i < 26; i++) { const a = (i + 0.5) / 26 * Math.PI * 2, R = 38 + (i % 2) * 3; if (Math.abs(a - Math.PI) < 0.45) continue; house(S, Math.sin(a) * R, Math.cos(a) * R, a + Math.PI, 7, 7 + (i % 4) * 1.5, 7, roofs[(i + 2) % 5], i + 30); }
   for (const [x, z, h] of [[-30, -32, 16], [32, -30, 18], [-36, 26, 14], [34, 30, 15]]) tower(S, x, z, 2.6, h, '#3a5ab8');
   // castello sullo sfondo
   const cast = new THREE.Group(); cast.position.set(0, 0, -110); S.scene.add(cast);
@@ -154,7 +154,7 @@ function buildCity(S) {
     const ln = new THREE.Mesh(new THREE.SphereGeometry(0.22, 10, 8), glowMat('#ffd890')); ln.position.set(Math.sin(a) * R, 6.2, Math.cos(a) * R); S.scene.add(ln); }
   // zona dell'attacco (porta nord, z ≈ -46): case in fiamme, macerie
   for (const [x, z, s] of [[-9, -44, 1.6], [8, -47, 2.0], [-18, -40, 1.3], [17, -41, 1.5], [2, -55, 2.4], [-4, -36, 1.0]]) fire(S, [x, 0.3, z], s, (t) => S.fireOn ? S.fireOn(t) : 1);
-  for (let i = 0; i < 18; i++) { const r = seeded(i + 40); mesh(rbox(0.6 + r() * 1.2, 0.4 + r() * 0.8, 0.6 + r() * 1.2, 0.1), toon('#7a7068'), S.scene, [(r() - 0.5) * 30, 0.3, -36 - r() * 16], [r(), r() * 3, r()], 0.02); }
+  for (let i = 0; i < 18; i++) { const r = seeded(i + 40); mesh(rbox(0.6 + r() * 1.2, 0.4 + r() * 0.8, 0.6 + r() * 1.2, 0.1), toon('#7a7068'), S.scene, [(r() < 0.5 ? -1 : 1) * (8 + r() * 12), 0.3, -36 - r() * 16], [r(), r() * 3, r()], 0.02); }
   // mura con la porta
   const mt = tileTex('#a8a49a', '#6a665e', 21, 256, 6); mt.repeat.set(8, 2);
   for (const s of [-1, 1]) mesh(rbox(40, 10, 3, 0.2), toon('#ffffff', { map: mt }), S.scene, [s * 28, 5, -62], null, 0.06);
@@ -278,15 +278,15 @@ function buildTemple(S) {
 function buildAdmin(S) {
   const A = ADMIN;
   plane(S, 40, 40, toon('#0a0a10'), [A[0], 0.01, A[2]], [-Math.PI / 2, 0, 0]).receiveShadow = true;
-  S.adminTex = canvasTex(1024, 512, () => {});
+  S.adminTex = canvasTex(1024, 512, () => {}); S.adminTex.wrapS = THREE.RepeatWrapping; S.adminTex.repeat.x = -1; S.adminTex.offset.x = 1;
   const scr = new THREE.Mesh(new THREE.CylinderGeometry(9, 9, 6, 40, 1, true, -0.9, 1.8), new THREE.MeshBasicMaterial({ map: S.adminTex, side: THREE.BackSide, toneMapped: false }));
   scr.position.set(A[0], 4, A[2] + 2); S.scene.add(scr); S.adminScr = scr;
   // poltrona e figura di spalle
   const ch = new THREE.Group(); ch.position.set(A[0], 0, A[2] - 3); S.scene.add(ch); S.chair = ch;
-  mesh(rbox(1.3, 2.6, 0.3, 0.1), toon('#15131c'), ch, [0, 1.6, -0.5], null, 0.02); mesh(rbox(1.2, 0.3, 1.0, 0.08), toon('#15131c'), ch, [0, 0.75, 0], null, 0.02);
+  mesh(rbox(1.2, 0.9, 0.25, 0.1), toon('#15131c'), ch, [0, 1.05, -0.5], null, 0.02); mesh(rbox(1.2, 0.3, 1.0, 0.08), toon('#15131c'), ch, [0, 0.75, 0], null, 0.02);
   mesh(new THREE.CylinderGeometry(0.1, 0.1, 0.6, 8), toon('#2a2a30'), ch, [0, 0.3, 0], null, 0.01);
   const fig = character({ kind: 'kael', seed: 9, lod: 0, pal: Object.assign({}, PAL.kael, { robe: '#0c0a12', hood: '#08070c', trim: '#6a1a22' }) }); S.admin = fig; ch.add(fig.root);
-  pose(fig, { x: 0, y: -0.25, z: 0.1, ry: Math.PI, lL: [1.5, 0.1, 1.5], lR: [1.5, 0.1, 1.5], aL: [0.6, 0, 0.2, 0.8], aR: [0.6, 0, 0.2, 0.8] });
+  pose(fig, { x: 0, y: 0.3, z: 0.1, ry: 0, lL: [1.5, 0.1, 1.5], lR: [1.5, 0.1, 1.5], aL: [0.6, 0, 0.2, 0.8], aR: [0.6, 0, 0.2, 0.8] });
 }
 
 // ---------------------------------------------------------------- cast

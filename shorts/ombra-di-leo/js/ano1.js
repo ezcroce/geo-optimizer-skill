@@ -17,7 +17,7 @@ const kf = (keys, t) => { let i = 0; while (i < keys.length - 2 && keys[i + 1][0
   return { x: lerp(a[1], b[1], u), y: lerp(a[2], b[2], u), z: lerp(a[3], b[3], u), ry: lerp(a[4], b[4], u), mv: t > a[0] && t < b[0] && Math.hypot(b[1] - a[1], b[3] - a[3]) > 0.05 }; };
 
 // ---------------------------------------------------------------- tracce
-const LEO = [[0, 0, 0, 6.2, Math.PI], [LEO_IN, 0, 0, 6.2, Math.PI], [LEO_IN + 1.5, 0, 0.6, 0.6, Math.PI], [FLEE + 0.8, 0, 0.6, 0.6, Math.PI], [FALL, 0.6, 0.6, 1.4, Math.PI / 2], [LUNGE, 0.6, 0.6, 1.4, Math.PI / 2],
+const LEO = [[0, 0, 0, 6.2, Math.PI], [LEO_IN, 0, 0, 6.2, Math.PI], [LEO_IN + 1.5, 0, 0.6, 0, Math.PI], [FLEE + 0.8, 0, 0.6, 0, Math.PI], [FALL, 0.6, 0.6, 1.4, Math.PI / 2], [LUNGE, 0.6, 0.6, 1.4, Math.PI / 2],
   [LUNGE + 0.5, -0.6, 0.6, 3.0, Math.PI / 2], [GRAB, -0.6, 0.6, 3.0, Math.PI / 2], [GUARD, -0.2, 0.6, 2.4, Math.PI / 2 + 0.4], [CLASH, 0, 0.6, 2.0, Math.PI / 2 + 0.2], [CLASH + 0.35, -1.6, 0.6, 2.4, Math.PI / 2 + 0.2],
   [BITE, -1.6, 0.6, 2.4, Math.PI / 2 + 0.2], [BITE + 0.4, -1.4, 0.6, 3.6, Math.PI / 2], [LEAP - 0.1, 3.0, 0.6, 1.4, Math.PI / 2 + 0.25], [STAB, 4.6, 2.2, 0.9, Math.PI / 2 + 0.2], [DISS + 0.3, 4.4, 0.6, 1.0, Math.PI / 2 + 0.2], [99, 4.4, 0.6, 1.0, Math.PI / 2 + 0.2]];
 const MON = [[0, 30, 0, -1, -Math.PI / 2], [BURST, 22, 0, -0.5, -Math.PI / 2], [BURST + 1.6, 12, 0, 0.5, -Math.PI / 2 - 0.1], [FALL + 1.6, 8.6, 0, 1.0, -Math.PI / 2], [LUNGE, 8.4, 0, 1.2, -Math.PI / 2], [LUNGE + 0.4, 5.6, 0, 1.6, -Math.PI / 2],
@@ -44,13 +44,13 @@ function stage(t) {
       p = { x: lerp(st[0], 0, ease(walkIn)), y: walkIn > 0.7 ? 0.6 : 0, z: lerp(st[1], 0, ease(walkIn)), ry: Math.PI, walk: walkIn < 1 ? t * 7 : null, t, expr: i === 0 ? 'smirk' : 'calm', head: [-0.25, 0, 0], aL: [0.2, 0, 0.35, 0.3], aR: [0.2, 0, 0.35, 0.3] };
     } else if (t < FLEE) p = { x: LINE[i][0], z: LINE[i][1], ry: Math.PI + (t > LEO_IN ? (LINE[i][0] > 0 ? 0.6 : -0.6) : 0), t, expr: t > LAUGH && t < 36 ? 'smirk' : 'calm', mouth: t > LAUGH && t < 31 ? 0.5 + 0.3 * Math.sin(t * 18 + i) : 0 };
     else { const u = t - FLEE; p = { x: LINE[i][0] - u * 5.5, z: LINE[i][1] + u * 1.5, ry: -Math.PI / 2 - 0.3, walk: t * 13, run: 1, t, expr: 'shock' }; }
-    if (A === S.guer) { p.mouth = K.mouth(t, 'guer'); if (t > 31 && t < FLEE) { p.ry = Math.PI + 0.9; p.aR = [0.15, 0, 0.5, 1.6]; p.expr = 'smirk'; } if (t >= FLEE && t < FLEE + 1.8) { p.x = LINE[0][0] - 0.3; p.z = LINE[0][1]; p.walk = null; p.ry = -Math.PI / 2; p.expr = 'shock'; p.aR = [2.0, 0, 0.3, 0.2]; p.head = [0, 0.5, 0]; } else if (t >= FLEE + 1.8) { const u = t - FLEE - 1.8; p.x = LINE[0][0] - 0.3 - u * 6; p.z = LINE[0][1] + u; p.walk = t * 13; p.run = 1; } }
+    if (A === S.guer) { p.mouth = K.mouth(t, 'guer'); if (t > 31 && t < FLEE) { p.ry = Math.PI - 0.45; p.aR = [0.15, 0, 0.5, 1.6]; p.expr = 'smirk'; } if (t >= FLEE && t < FLEE + 1.8) { p.x = LINE[0][0] - 0.3; p.z = LINE[0][1]; p.walk = null; p.ry = -Math.PI / 2; p.expr = 'shock'; p.aR = [2.0, 0, 0.3, 0.2]; p.head = [0, 0.5, 0]; } else if (t >= FLEE + 1.8) { const u = t - FLEE - 1.8; p.x = LINE[0][0] - 0.3 - u * 6; p.z = LINE[0][1] + u; p.walk = t * 13; p.run = 1; } }
     pose(A, p);
   });
   // folla attorno al cerchio
   S.npcs.forEach((A, k) => {
     if (k >= 1 && k <= 3) return;
-    const a = Math.PI * 0.18 + (k / 16) * Math.PI * 1.64, R = 9.6 + (k % 3) * 1.1; const bx = Math.sin(a) * R, bz = Math.cos(a) * R;
+    const a = -Math.PI * 0.8 + (k / 15) * Math.PI * 1.6, R = 9.6 + (k % 3) * 1.1; const bx = Math.sin(a) * R, bz = Math.cos(a) * R;
     if (cityAtk) { pose(A, { x: bx * 0.6 + (k % 2 ? 3 : -3), z: -32 - (k % 4) * 2 + t * 1.5 * (k % 2 ? 1 : -1) * 0.2, ry: Math.PI + (k % 3 - 1) * 0.3, t, walk: k % 3 === 0 ? t * 12 : null, run: 1, aR: [k % 2 ? 2.0 : 1.4, 0, 0.2, 0.5], expr: 'angry' }); return; }
     if (t < FLEE) { const laugh = t > LAUGH && t < 32; pose(A, { x: bx, z: bz, ry: Math.atan2(-bx, -bz), t, expr: laugh ? 'smirk' : t > ERR ? 'shock' : 'calm', mouth: laugh ? 0.5 + 0.4 * Math.sin(t * 16 + k) : 0, lean: laugh ? 0.12 * Math.sin(t * 14 + k) : 0,
       aR: laugh && k % 3 === 0 ? [1.6, 0, 0.1, 1.8] : [0, 0, 0, 0.2] }); return; }
@@ -63,7 +63,7 @@ function stage(t) {
   if (L.mv && t < FLEE) { lp.walk = t * 7; }
   if (t > LEO_IN + 1.5 && t < ERR) { lp.head = [-0.35, 0, 0]; lp.expr = 'calm'; lp.lookY = -0.6; }
   if (t >= ERR && t < LAUGH) { lp.expr = 'shock'; lp.head = [-0.3, 0, 0]; }
-  if (t >= LAUGH && t < BURST) { lp.expr = t < 31 ? 'worry' : 'focus'; lp.head = t < 35.8 ? [0.15, 0, 0] : [0.5, 0, 0]; lp.ry = t > 31.6 && t < 35.8 ? Math.PI - 0.7 : Math.PI; if (t > 35.8) { lp.aR = [0.9, 0, 0.1, 1.3]; lp.aL = [0.9, 0, 0.1, 1.3]; } if (t > 37.6) { lp.head = [-0.1, 0.4, 0]; lp.expr = 'shock'; } }
+  if (t >= LAUGH && t < BURST) { lp.expr = t < 31 ? 'worry' : 'focus'; lp.head = t < 35.8 ? [0.15, 0, 0] : [0.5, 0, 0]; lp.ry = t > 31.4 && t < 35.8 ? lerp(Math.PI, Math.PI * 2 - 0.45, ease(clamp((t - 31.4) / 0.5))) : t >= 35.8 && t < 37.6 ? Math.PI * 2 - 0.45 : Math.PI; if (t > 35.8) { lp.aR = [0.9, 0, 0.1, 1.3]; lp.aL = [0.9, 0, 0.1, 1.3]; } if (t > 37.6) { lp.head = [-0.1, 0.4, 0]; lp.expr = 'shock'; } }
   if (t >= BURST && t < FALL) { lp.expr = 'shock'; lp.ry = Math.PI / 2 + 0.3; lp.head = [0, 0.3, 0]; if (t > FLEE + 0.8) { const u = clamp((t - FLEE - 0.8) / 1.2); lp.lean = -u * 0.6; lp.crouch = u * 0.9; lp.aL = [-0.4 * u, 0, 0.6 * u, 0]; lp.aR = [-0.4 * u, 0, 0.6 * u, 0]; } }
   if (t >= FALL && t < LUNGE) { const u = clamp((t - FALL) / 0.4); lp.crouch = 0.9 + 0.1 * u; lp.lean = -0.6; lp.y = 0.6 - 0.25 * u; lp.lL = [1.2, 0.2, 1.4]; lp.lR = [0.9, 0.1, 0.8]; lp.aL = [-0.8, 0, 0.6, 0.2]; lp.aR = [-0.8, 0, 0.6, 0.2];
     lp.expr = t > 45 ? 'pain' : 'shock'; if (t > 45.2) { const s = Math.sin(t * 9) * 0.08; lp.lean = -0.4 + s; lp.crouch = 0.8; } }
@@ -76,12 +76,12 @@ function stage(t) {
   if (t >= LEAP - 0.1 && t < DISS) { const u = clamp((t - LEAP + 0.1) / 0.6); lp.aR = [2.0 + u * 0.4, 0, 0.1, 0.1]; lp.aL = [1.4, 0, 0.4, 0.8]; lp.lL = [0.9, 0, 1.2]; lp.lR = [-0.4, 0, 0.5]; lp.lean = -0.2; lp.expr = 'angry'; lp.mouth = Math.max(lp.mouth, 0.6); lp.head = [-0.4, 0, 0]; }
   if (t >= DISS && t < ASSIM) { const u = clamp((t - DISS) / 0.3); lp.crouch = 0.8 * u; lp.lL = [1.1, 0.1, 1.6]; lp.lR = [-0.6, 0.1, 1.8]; lp.aR = [0.5, 0, 0.6, 0.1]; lp.aL = [0.6, 0, 0.1, 0.6]; lp.expr = t > 61 ? 'shock' : 'pain'; lp.head = [t > 61 ? -0.2 : 0.3, 0, 0]; }
   if (t >= ASSIM && t < PULL + 1) { const u = clamp((t - ASSIM) / 2); lp.crouch = 0.8 * (1 - u) + 0.05; lp.aR = [0.9 + 0.3 * u, 0, 0.2, 1.4]; lp.aL = [0.9 + 0.3 * u, 0, 0.2, 1.4]; lp.head = [0.55, 0, 0]; lp.lookY = 0.8; lp.expr = t > 68.7 ? 'focus' : 'shock';
-    lp.ry = Math.PI / 2 + 0.2 + u * 0.8; if (t > 74.4) { lp.head = [0, 0, 0]; lp.lookY = 0; lp.expr = 'worry'; } }
+    lp.ry = Math.PI / 2 + 0.2 + u * 0.8; if (t > 70.4) { lp.aR = [0.45, 0, 0.25, 1.1]; lp.aL = [0.45, 0, 0.25, 1.1]; lp.head = [0.1, 0, 0]; lp.lookY = 0; } if (t > 74.4) { lp.head = [0, 0, 0]; lp.lookY = 0; lp.expr = 'worry'; } }
   if (t >= PULL + 1) { lp.ry = Math.PI; lp.head = [-0.4, 0, 0]; lp.expr = 'calm'; lp.aR = [0.3, 0, 0.2, 0.5]; lp.aL = [0.3, 0, 0.2, 0.5]; }
   lp.glow = t >= EYES ? clamp((t - EYES) / 1.2) : 0; lp.blink = t >= EYES ? false : undefined;
   pose(S.leo, lp);
   S.leoSword.visible = t >= GRAB + 0.25 && t < ASSIM + 1.2;
-  S.eyeGlow.material.opacity = lp.glow * 0.8;
+  S.eyeGlow.material.opacity = lp.glow * 0.45;
   const hg = t >= ASSIM ? clamp((t - ASSIM) / 1.5) : 0; S.handGlow.forEach(sp => { sp.visible = hg > 0.01; sp.material.opacity = hg * (0.7 + 0.3 * Math.sin(t * 6)); sp.scale.setScalar(0.45 + 0.1 * Math.sin(t * 5)); });
   // spada a terra (prima che Leo la raccolga)
   S.floorSword.visible = t >= FLEE && t < GRAB + 0.25;
@@ -103,7 +103,7 @@ function stage(t) {
   if (cityAtk) { K.light('fire', [0, 5, -42], 34); K.light('fire2', [-8, 3, -40], 22); }
   if (t >= CER && t < ADM) K.light('ritual', [0, 4, 0], (t > ERR && t < LAUGH ? 0 : 7) + (t > GU && t < LEO_IN + 3 ? 8 : 0));
   if (t >= ERR && t < BURST) K.light('red', [0, 5, -8], 18 * (t < LAUGH ? 1 : 0.5));
-  if (t >= ASSIM - 1 && t < ADM) K.light('magic', K.partPos(S.leo.hand.R), 10 * (t < ASSIM ? clamp((t - DISS) / 2) : 1));
+  if (t >= ASSIM - 1 && t < ADM) K.light('magic', K.partPos(S.leo.hand.R, [0, -0.3, 0.3]), 4 * (t < ASSIM ? clamp((t - DISS) / 2) : 1));
   if (ad) K.light('screen', [K.ADMIN[0], 4, K.ADMIN[2] + 1], 16);
   // pilastro di luce del rituale
   const slot = SLOT.findIndex(([a, b]) => t >= a && t < b);
@@ -116,14 +116,18 @@ function stage(t) {
   if (ad) drawAdminScreen(t);
 }
 function drawAdminScreen(t) {
-  const x = S.adminTex.userData.x, w = 1024, h = 512; x.fillStyle = '#12030a'; x.fillRect(0, 0, w, h);
+  const x = S.adminTex.userData.x, w = 1024, h = 512; const gg = x.createLinearGradient(0, 0, 0, h); gg.addColorStop(0, '#2a060e'); gg.addColorStop(1, '#5a0c1a'); x.fillStyle = gg; x.fillRect(0, 0, w, h);
   x.strokeStyle = 'rgba(255,60,80,0.25)'; x.lineWidth = 2; for (let i = 0; i < 24; i++) { x.beginPath(); x.moveTo(0, i * 22); x.lineTo(w, i * 22); x.stroke(); }
-  x.fillStyle = '#ff3a4a'; x.font = '900 46px Mont'; x.textAlign = 'center'; x.fillText('ANOMALIA RILEVATA', w / 2, 90);
+  // colonne di dati ai lati (fuori dal centro)
+  x.font = '700 18px Mont'; x.fillStyle = 'rgba(255,120,140,0.5)'; x.textAlign = 'left'; const r = K.seeded(Math.floor(t * 8)); for (let i = 0; i < 20; i++) { x.fillText('0x' + Math.floor(r() * 1e8).toString(16).toUpperCase(), 20, 40 + i * 23); x.fillText('ERR_' + Math.floor(r() * 9999), 860, 40 + i * 23); }
+  x.fillStyle = '#ff3a4a'; x.font = '900 40px Mont'; x.textAlign = 'center'; x.fillText('ANOMALIA RILEVATA', w / 2, 100);
+  x.fillStyle = '#ff3a4a'; x.fillRect(300, 118, 424, 4);
   // ritratto di Leo stilizzato
-  x.fillStyle = '#2a0810'; x.fillRect(120, 140, 240, 300); x.fillStyle = '#ff3a4a'; x.beginPath(); x.arc(240, 260, 70, 0, 7); x.fill(); x.fillRect(150, 340, 180, 100);
-  x.fillStyle = '#12030a'; x.beginPath(); x.arc(215, 260, 10, 0, 7); x.arc(265, 260, 10, 0, 7); x.fill();
-  x.textAlign = 'left'; x.font = '800 40px Mont'; x.fillStyle = '#ff8a9a';
-  [['NOME', 'LEO'], ['LIVELLO', '1'], ['CLASSE', 'ERRORE'], ['STATO', Math.sin(t * 6) > 0 ? '???' : '']].forEach(([k, v], i) => { x.fillStyle = '#ff8a9a'; x.fillText(k, 420, 190 + i * 70); x.fillStyle = '#ffffff'; x.fillText(v, 680, 190 + i * 70); });
+  x.fillStyle = '#1a0408'; x.fillRect(300, 150, 130, 170); x.fillStyle = '#ff3a4a'; x.beginPath(); x.arc(365, 215, 38, 0, 7); x.fill(); x.fillRect(320, 262, 90, 58);
+  x.fillStyle = '#1a0408'; x.beginPath(); x.arc(352, 215, 6, 0, 7); x.arc(378, 215, 6, 0, 7); x.fill();
+  x.textAlign = 'left'; x.font = '800 30px Mont';
+  [['NOME', 'LEO'], ['LIVELLO', '1'], ['CLASSE', 'ERRORE'], ['STATO', Math.sin(t * 6) > 0 ? '???' : '']].forEach(([k, v], i) => { x.fillStyle = '#ff8a9a'; x.fillText(k, 450, 180 + i * 44); x.fillStyle = '#ffffff'; x.fillText(v, 600, 180 + i * 44); });
+  x.textAlign = 'center'; x.font = '900 30px Mont'; x.fillStyle = Math.sin(t * 5) > 0 ? '#ffffff' : '#ff3a4a'; x.fillText('PRIORITÀ: MASSIMA', w / 2, 380);
   S.adminTex.needsUpdate = true;
 }
 
@@ -135,43 +139,43 @@ function mkShots() {
   return [
     // gancio: la battaglia
     [0, (t, u) => ({ pos: [5, 1.2, -27], look: [0, 9 + u * 1.5, -50], fov: 52, shake: 0.25, tgt: [0, 0, -40] })],
-    [1.6, (t, u) => { const h = hd(S.guer); return { pos: [h[0] + 1.6 - u * 0.3, h[1] - 0.1, h[2] + 2.6 - u * 1.2], look: [h[0] - 0.5, h[1] + 0.5, h[2] - 6], fov: 44, shake: 0.12, tgt: [0, 0, -40] }; }],
+    [1.6, (t, u) => ({ pos: [-6.8 + u * 0.4, 0.8, -32.5 - u * 1.2], look: [-1.5, 6.5, -52], fov: 48, shake: 0.12, tgt: [0, 0, -40] })],
     [3.6, (t, u) => ({ pos: [-9 + u * 1.2, 3, -30], look: [0, 4.5, -47], fov: 48, shake: 0.35, tgt: [0, 0, -40] })],
     [5.6, (t, u) => ({ pos: [30 - u * 6, 34 - u * 4, 18 - u * 6], look: [0, 6, -40], fov: 44, tgt: [0, 0, -30] })],
     // la piazza
     [8.4, (t, u) => ({ pos: [lerp(-14, -10, u), lerp(18, 13, u), lerp(16, 12, u)], look: [0, 2, -2], fov: 44, tgt: C0 })],
     [CER, (t, u) => ({ pos: [lerp(5, 3, u), lerp(7, 5.5, u), lerp(-15, -13, u)], look: [0, 1.5, 2], fov: 46, tgt: C0 })],
-    [16.35, (t, u) => ({ pos: [0.3, 1.95, -2.4 + u * 0.4], look: [0, 1.95, 0], fov: 34, tgt: C0 })],
-    [MA, (t, u) => ({ pos: [-0.4, 1.85, -2.0 + u * 0.4], look: [0, 1.8, 0], fov: 32, tgt: C0 })],
-    [AS, (t, u) => ({ pos: [0.5, 1.6, -2.2 + u * 0.5], look: [0, 1.85, 0], fov: 32, tgt: C0, roll: 0.06 })],
-    [AR, (t, u) => ({ pos: [-0.3, 2.1, -2.2 + u * 0.4], look: [0, 1.85, 0], fov: 32, tgt: C0, roll: -0.05 })],
+    [16.35, (t, u) => Object.assign(K.CU(S.guer, { d: 1.25 - u * 0.15, ang: 0.15 }), { tgt: C0 })],
+    [MA, (t, u) => Object.assign(K.CU(S.npcs[1], { d: 1.2 - u * 0.1, ang: -0.2 }), { tgt: C0 })],
+    [AS, (t, u) => Object.assign(K.CU(S.npcs[2], { d: 1.2, ang: 0.25, up: -0.15 }), { tgt: C0, roll: 0.06 })],
+    [AR, (t, u) => Object.assign(K.CU(S.npcs[3], { d: 1.2, ang: -0.15, up: 0.15 }), { tgt: C0, roll: -0.05 })],
     [LEO_IN, (t, u) => ({ pos: [1.6, 1.4, 8.8 - u * 0.8], look: [0, 1.6, 0], fov: 40, tgt: C0 })],
-    [24.4, (t, u) => ({ pos: [0.15, 2.05, -1.55 + u * 0.25], look: [0, 2.0, 0], fov: 30, tgt: C0, shake: t > ERR ? 0.03 : 0 })],
+    [24.4, (t, u) => Object.assign(K.CU(S.leo, { d: 1.25 - u * 0.2 }), { tgt: C0, shake: t > ERR ? 0.03 : 0 })],
     [26.4, (t, u) => ({ pos: [2.2, 0.9, -5.0], look: [0, 3.6, -9.5], fov: 44, tgt: C0, shake: 0.05 })],
     [LAUGH, (t, u) => ({ pos: [lerp(-6, 6, u), 2.2, 4.8], look: [lerp(-8, 8, u), 1.6, 9.5], fov: 40, tgt: C0 })],
-    [30.0, (t, u) => ({ pos: [0.6, 2.0, -1.5], look: [0, 2.0, 0.2], fov: 30, tgt: C0 })],
-    [31.6, (t, u) => { const g = hd(S.guer), l = hd(S.leo); return { pos: [l[0] + 0.5, l[1] + 0.1, l[2] - 0.7], look: [g[0], g[1] - 0.1, g[2]], fov: 34, tgt: C0 }; }],
-    [33.6, (t, u) => { const g = hd(S.guer); return { pos: [g[0] - 0.9 - u * 0.2, g[1], g[2] - 1.1], look: [g[0], g[1] - 0.05, g[2]], fov: 30, tgt: C0 }; }],
-    [35.8, (t, u) => { const l = hd(S.leo); return { pos: [l[0] + 0.1, l[1] + 0.05 - u * 0.1, l[2] - 1.25 + u * 0.35], look: [l[0], l[1] - 0.05, l[2]], fov: 30, tgt: C0 }; }],
+    [30.0, (t, u) => Object.assign(K.CU(S.leo, { d: 1.3, ang: 0.3 }), { tgt: C0 })],
+    [31.6, (t, u) => Object.assign(K.OTS(S.leo, S.guer, { side: -1 }), { tgt: C0 })],
+    [33.6, (t, u) => Object.assign(K.CU(S.guer, { d: 1.35 + u * 0.15, ang: 0.2 }), { tgt: C0 })],
+    [35.8, (t, u) => Object.assign(K.CU(S.leo, { d: 1.3 - u * 0.25, up: -0.05 }), { tgt: C0 })],
     [BURST, (t, u) => ({ pos: [-3, 2.0, 6.5], look: [14, 3.0, -0.5], fov: 46, tgt: C0, shake: 0.5 * (1 - u * 0.5) })],
     [FLEE, (t, u) => { const g = hd(S.guer); return { pos: [g[0] - 1.6, g[1] - 0.15, g[2] + 0.4], look: [g[0], g[1] - 0.1, g[2]], fov: 36, tgt: C0, shake: 0.12 }; }],
     [FLEE + 1.8, (t, u) => ({ pos: [-2.0, 1.0, 3.4], look: [8, 2.6, 0.6], fov: 44, tgt: C0, shake: 0.15 })],
-    [45.2, (t, u) => { const l = hd(S.leo); return { pos: [l[0] - 0.9, l[1] + 0.1, l[2] + 0.55], look: [l[0], l[1] - 0.05, l[2]], fov: 32, tgt: C0, shake: 0.06 }; }],
-    [LUNGE, (t, u) => ({ pos: [1.5, 1.1, 8.0], look: [2.5, 1.2, 1.5], fov: 42, tgt: C0, shake: u < 0.25 ? 0.3 : 0.05 })],
-    [GRAB - 0.5, (t, u) => ({ pos: [-1.6, 0.9, 3.9], look: [-0.8, 0.6, 2.8], fov: 38, tgt: C0 })],
+    [45.2, (t, u) => Object.assign(K.CU(S.leo, { d: 1.35, ang: -0.45, up: 0.1 }), { tgt: C0, shake: 0.06 })],
+    [LUNGE, (t, u) => ({ pos: [0.2, 1.7, 9.6], look: [1.0, 1.2, 1.8], fov: 50, tgt: C0, shake: u < 0.25 ? 0.3 : 0.05 })],
+    [GRAB - 0.5, (t, u) => Object.assign(K.MS(S.leo, { ang: -0.7, d: 2.6, dy: -0.55, up: 0.3 }), { tgt: C0 })],
     [GUARD, (t, u) => { const l = hd(S.leo); return { pos: [l[0] - 1.6, l[1] - 0.6, l[2] + 1.4], look: [l[0], l[1] - 0.2, l[2]], fov: 38, tgt: C0 }; }],
     [52.2, (t, u) => { const l = hd(S.leo), c = crys(); return { pos: [l[0] - 0.8, l[1] + 0.15, l[2] + 0.35], look: c, fov: K.zoom(u, 44, 30, 0.8), tgt: C0 }; }],
     [CLASH - 0.3, (t, u) => ({ pos: [-1.0, 1.5, 6.6], look: [2.0, 1.7, 1.8], fov: 44, tgt: C0, shake: t > CLASH && t < CLASH + 0.5 ? 0.35 : 0.05 })],
     [BITE, (t, u) => { const l = hd(S.leo); return { pos: [l[0] - 2.4, 1.4, l[2] + 2.4], look: [l[0] + 1.5, 1.4, l[2] - 0.5], fov: 44, tgt: C0, shake: 0.12 }; }],
     [LEAP - 0.1, (t, u) => ({ pos: [2.6, 0.7, 4.0], look: [5.0, 2.6, 1.0], fov: 46, tgt: C0, shake: t > STAB ? 0.4 : 0.1 })],
     [DISS, (t, u) => ({ pos: [lerp(-3, -4.5, u), lerp(2.0, 3.0, u), lerp(6.5, 8, u)], look: [5, 1.8, 1.0], fov: 42, tgt: C0, shake: 0.15 * (1 - u) })],
-    [ASSIM, (t, u) => { const h = K.partPos(S.leo.hand.R); return { pos: [h[0] - 0.9 + u * 0.2, h[1] + 0.35, h[2] + 0.8], look: [h[0] + 0.1, h[1], h[2] - 0.1], fov: 34, tgt: C0 }; }],
-    [65.6, (t, u) => { const l = hd(S.leo, -0.5); return K.ORB(l, 3.0 - u * 0.4, 0.4 + u * 1.2, 0.7, { fov: 40, ly: 0.1 }); }],
-    [70.4, (t, u) => { const l = hd(S.leo); const ry = S.leo.root.rotation.y; return { pos: [l[0] + Math.sin(ry) * (1.5 - u * 0.4), l[1] - 0.1, l[2] + Math.cos(ry) * (1.5 - u * 0.4)], look: [l[0], l[1] - 0.12, l[2]], fov: 32, tgt: C0 }; }],
-    [74.4, (t, u) => { const l = hd(S.leo); const ry = S.leo.root.rotation.y; return { pos: [l[0] + Math.sin(ry) * 0.95, l[1] + 0.02, l[2] + Math.cos(ry) * 0.95], look: [l[0], l[1] - 0.02, l[2]], fov: 30, tgt: C0 }; }],
+    [ASSIM, (t, u) => Object.assign(K.MS(S.leo, { d: 2.6 - u * 0.4, dy: -0.3, ang: 0.3, ly: 0.45 }), { tgt: C0 })],
+    [65.6, (t, u) => { const l = hd(S.leo, -0.5); return Object.assign(K.ORB(l, 3.0 - u * 0.4, S.leo.root.rotation.y - 0.9 + u * 1.3, 0.5, { fov: 40, ly: 0.85 }), { tgt: C0 }); }],
+    [70.4, (t, u) => Object.assign(K.CU(S.leo, { d: 1.6 - u * 0.25, up: -0.05, ly: 0.05 }), { tgt: C0 })],
+    [74.4, (t, u) => Object.assign(K.CU(S.leo, { d: 1.3, ang: 0.2 }), { tgt: C0 })],
     [PULL, (t, u) => { const l = hd(S.leo); return { pos: [l[0] + 2 + u * 6, l[1] + 1 + ease(u) * 22, l[2] + 3 + u * 10], look: [l[0], l[1] - 1, l[2]], fov: 40, tgt: C0 }; }],
-    [ADM, (t, u) => ({ pos: [K.ADMIN[0] + 0.4, 1.9, K.ADMIN[2] - 7.5 + u * 1.5], look: [K.ADMIN[0], 2.6, K.ADMIN[2] + 3], fov: 46, tgt: K.ADMIN })],
-    [81.2, (t, u) => ({ pos: [K.ADMIN[0] - 2.0, 3.6, K.ADMIN[2] + 3.0], look: [K.ADMIN[0] - 2.6, 3.8, K.ADMIN[2] + 11], fov: K.zoom(u, 40, 26, 1), tgt: K.ADMIN })],
+    [ADM, (t, u) => ({ pos: [K.ADMIN[0] + 1.6 - u * 0.5, 1.15, K.ADMIN[2] - 7.8 + u * 1.2], look: [K.ADMIN[0] - 0.2, 2.8, K.ADMIN[2] + 4], fov: 52, tgt: K.ADMIN })],
+    [81.2, (t, u) => ({ pos: [K.ADMIN[0], 4.2, K.ADMIN[2] - 1.0], look: [K.ADMIN[0], 5.2, K.ADMIN[2] + 11], fov: K.zoom(u, 60, 52, 1), tgt: K.ADMIN })],
     [BLK, (t, u) => ({ pos: [K.ADMIN[0], 2, K.ADMIN[2] - 7], look: [K.ADMIN[0], 2, K.ADMIN[2]], fov: 40, tgt: K.ADMIN })],
   ];
 }

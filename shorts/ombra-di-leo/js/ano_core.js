@@ -14,7 +14,7 @@ export async function start(ep) {
   S = buildWorld(); initSlash(S.scene);
   S.blade = energyBlade(); S.leo.hand.R.add(S.blade); S.blade.position.set(0, -0.03, 0.01); S.blade.rotation.x = -Math.PI / 2; S.blade.visible = false;
   S.handGlow = ['L', 'R'].map(sd => { const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: S.soft, color: '#4ab8ff', transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false })); sp.scale.setScalar(0.5); sp.visible = false; S.leo.hand[sd].add(sp); return sp; });
-  S.eyeGlow = new THREE.Sprite(new THREE.SpriteMaterial({ map: S.soft, color: '#4ab8ff', transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false, opacity: 0 })); S.eyeGlow.position.set(0, 0.1, 0.12); S.eyeGlow.scale.set(0.5, 0.22, 1); S.leo.head.add(S.eyeGlow);
+  S.eyeGlow = new THREE.Sprite(new THREE.SpriteMaterial({ map: S.soft, color: '#4ab8ff', transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false, opacity: 0 })); S.eyeGlow.position.set(0, 0.1, 0.12); S.eyeGlow.scale.set(0.34, 0.1, 1); S.leo.head.add(S.eyeGlow);
   S.kaelGlow = new THREE.Sprite(new THREE.SpriteMaterial({ map: S.soft, color: '#ffc040', transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false, opacity: 0.6 })); S.kaelGlow.position.set(0, 0.1, 0.14); S.kaelGlow.scale.set(0.42, 0.16, 1); S.kael.head.add(S.kaelGlow);
 }
 export function setEpisode(e) { EP = e; if (e.cues) e.cues(); }
@@ -22,7 +22,7 @@ export function setEpisode(e) { EP = e; if (e.cues) e.cues(); }
 // ---------------------------------------------------------------- atmosfere
 export const ENV = {
   golden: { top: '#3a5aa8', mid: '#ffc89a', bot: '#5a4a40', sunCol: '#ffe0a8', sunI: 2.6, sunC: '#ffe2b8', hs: '#c8d0ff', hg: '#5a4038', hi: 1.05, fog: '#e8c0a0', fn: 60, ff: 320, exp: 1.0, grade: 'rgba(255,170,90,0.06)', bloom: 0.35 },
-  attack: { top: '#2a1418', mid: '#c8502a', bot: '#3a2018', sunCol: '#ff8a4a', sunI: 2.2, sunC: '#ffa070', hs: '#ff9a7a', hg: '#3a1a14', hi: 0.9, fog: '#7a3a28', fn: 25, ff: 200, exp: 1.05, grade: 'rgba(255,80,30,0.08)', bloom: 0.45 },
+  attack: { top: '#2a1418', mid: '#c8502a', bot: '#3a2018', sunCol: '#ff8a4a', sunI: 2.2, sunC: '#ffa070', hs: '#ff9a7a', hg: '#3a1a14', hi: 0.9, fog: '#6a3024', fn: 6, ff: 110, exp: 1.05, grade: 'rgba(255,80,30,0.08)', bloom: 0.45 },
   ritual: { top: '#141a40', mid: '#7a5aa8', bot: '#2a2438', sunCol: '#d8b8ff', sunI: 1.5, sunC: '#c8b0ff', hs: '#8aa0ff', hg: '#2a2030', hi: 0.95, fog: '#4a3a6a', fn: 50, ff: 260, exp: 1.08, grade: 'rgba(90,60,200,0.08)', bloom: 0.45 },
   error: { top: '#200810', mid: '#6a1a2a', bot: '#1a0a10', sunCol: '#ff3a4a', sunI: 1.2, sunC: '#ff6a7a', hs: '#ff7a8a', hg: '#2a0a10', hi: 0.8, fog: '#3a0a18', fn: 40, ff: 220, exp: 1.1, grade: 'rgba(255,20,40,0.12)', bloom: 0.5 },
   night: { top: '#03060f', mid: '#0f1c3a', bot: '#05060a', sunCol: '#9ab8ff', sunI: 0.9, sunC: '#8aa8ff', hs: '#3a5a9a', hg: '#10141a', hi: 0.7, fog: '#0a1428', fn: 14, ff: 95, exp: 1.25, grade: 'rgba(40,80,200,0.1)', bloom: 0.5 },
@@ -228,6 +228,7 @@ function R3(ctx, t, c) {
 }
 export function draw(ctx, t) {
   for (const l of Object.values(S.lights)) l.intensity = 0;
+  for (const A of [S.leo, S.aria, S.kael, S.guer, ...S.npcs, S.cityMon, S.plazaMon, ...S.wolves, ...S.shades, S.mother, S.golem]) A.root.visible = false;
   const s = shot(t, EP.shots); EP.stage(t); const c = s.f(t, s.u, s.d); R3(ctx, t, c);
   if (t < EP.endT) post(ctx, t, EP.post ? EP.post(t) : {});
   EP.overlays(ctx, t);

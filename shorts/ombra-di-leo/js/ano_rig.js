@@ -390,5 +390,5 @@ export function pose(A, p) {
 }
 // posizione mondiale di una parte (per camere e effetti)
 const _v = new THREE.Vector3();
-export function partPos(obj, off = [0, 0, 0]) { obj.updateMatrixWorld(true); _v.set(...off); obj.localToWorld(_v); return [_v.x, _v.y, _v.z]; }
+export function partPos(obj, off = [0, 0, 0]) { obj.updateWorldMatrix(true, false); _v.set(...off); obj.localToWorld(_v); return [_v.x, _v.y, _v.z]; }
 export function headPos(A) { return partPos(A.skull, [0, 0.01, 0.02]); }

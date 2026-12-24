@@ -1,0 +1,71 @@
+# L'ANOMALIA — serie anime fantasy 3D in 3 episodi ambientata in un mondo che funziona come un MMORPG (9:16, ~90 s ciascuno)
+# Copione condiviso: lo usano ano_vo.py (voci e timeline), gli episodi js/ano1..3.js (tramite data/timeline_anoN.json) e i pacchetti .md
+# (chi, testo, inizio [s] — se la battuta precedente non è finita slitta dopo di lei, fx)
+# chi: narr (narratore epico) · leo · aria · kael (la voce dall'oscurità, occhi dorati) · sys (la voce del Sistema)
+#      admin (l'amministratore nella sala oscura) · mostro (creature che parlano) · guer (giovane guerriero alla cerimonia)
+# fx: '' normale · 'urlo' · 'fiato' (sotto sforzo) · 'sys' (Sistema: freddo, digitale) · 'syserr' (Sistema che si guasta)
+#     'admin' (profondo, distorto) · 'mostro' (creatura che sussurra) · 'kael' (dall'oscurità, eco del tempio) · 'narr' (narratore, riverbero ampio)
+TITLE = "L'ANOMALIA"
+EPS = {
+ 1: dict(title="LA CLASSE CHE NON ESISTE", lines=[
+  ('narr', "In questo mondo, ogni persona nasce con un livello, una classe e un destino già scritto dal Sistema.", 1.6, 'narr'),
+  ('narr', "E chi non riceve una classe... non conta niente.", 8.6, 'narr'),
+  ('sys', "Cerimonia delle classi. Primo candidato.", 13.2, 'sys'),
+  ('sys', "Classe assegnata: guerriero.", 15.8, 'sys'),
+  ('sys', "Maga.", 18.4, 'sys'),
+  ('sys', "Assassino.", 19.6, 'sys'),
+  ('sys', "Arciere.", 20.9, 'sys'),
+  ('sys', "Ultimo candidato: Leo.", 22.6, 'sys'),
+  ('sys', "Errore. Classe non trovata.", 26.4, 'syserr'),
+  ('guer', "Senza una classe non sopravviverai nemmeno al primo mostro.", 31.6, ''),
+  ('guer', "Il mostro! Scappate!", 39.6, 'urlo'),
+  ('leo', "Muoviti... muoviti!", 45.2, 'fiato'),
+  ('leo', "Il cristallo sul petto. È il suo punto debole.", 51.0, 'fiato'),
+  ('leo', "Adesso!", 58.6, 'urlo'),
+  ('sys', "Nemico sconfitto. Abilità speciale sbloccata: Assimilazione.", 62.6, 'sys'),
+  ('sys', "Consente di acquisire frammenti delle abilità delle creature sconfitte.", 67.8, 'sys'),
+  ('leo', "Che cosa... sono diventato?", 73.6, ''),
+  ('admin', "L'anomalia è riapparsa.", 79.2, 'admin'),
+ ]),
+ 2: dict(title="IL POTERE PROIBITO", lines=[
+  ('leo', "Tre insieme? Non è giusto!", 0.3, 'urlo'),
+  ('sys', "Abilità assimilata attivata: velocità aumentata.", 2.4, 'sys'),
+  ('leo', "Va bene. Adesso tocca a me.", 6.4, ''),
+  ('sys', "Livello aumentato: tre.", 14.4, 'sys'),
+  ('leo', "Ogni creatura lascia un frammento... e io lo assorbo.", 17.2, ''),
+  ('aria', "Un livello tre, da solo, nella Foresta Nera? O sei coraggioso, o sei pazzo.", 23.4, ''),
+  ('leo', "Tutte e due, probabilmente.", 29.0, ''),
+  ('aria', "Ho visto cosa hai fatto. Non hai idea di cosa stai facendo. Il tuo potere è pericoloso.", 31.0, ''),
+  ('leo', "Allora insegnami a controllarlo.", 37.0, ''),
+  ('aria', "Bene. Vediamo se sopravvivi.", 39.6, ''),
+  ('sys', "Attenzione: zona infestata.", 42.4, 'sys'),
+  ('aria', "Leo! Sono troppi!", 50.8, 'urlo'),
+  ('leo', "Velocità... e artiglio d'ombra. Insieme.", 53.6, 'fiato'),
+  ('leo', "Ora!", 58.2, 'urlo'),
+  ('sys', "Nuova tecnica creata: Taglio dell'Anomalia. Livello: cinque.", 61.4, 'sys'),
+  ('mostro', "Tu sei uno dei cancellati...", 68.6, 'mostro'),
+  ('aria', "Cancellati? Leo... dobbiamo scoprire chi sei davvero.", 73.4, ''),
+ ]),
+ 3: dict(title="IL LIVELLO NASCOSTO", lines=[
+  ('sys', "Zona non registrata. Accesso riservato.", 0.4, 'syserr'),
+  ('aria', "Nessuna mappa segna questo posto.", 3.6, ''),
+  ('leo', "Eppure... mi sembra di conoscerlo.", 6.0, ''),
+  ('aria', "Queste iscrizioni sono più antiche del Sistema.", 14.4, ''),
+  ('leo', "Aria. Guarda questi nomi.", 20.4, ''),
+  ('aria', "Giocatori scomparsi. Centinaia.", 22.8, ''),
+  ('aria', "Come è possibile?", 30.0, ''),
+  ('leo', "Non lo so. Ma qualcuno ha cercato di nascondere la mia esistenza.", 31.6, ''),
+  ('sys', "Intrusione rilevata. Guardiano attivato.", 37.6, 'syserr'),
+  ('aria', "Leo, indietro!", 43.4, 'urlo'),
+  ('leo', "Aria!", 48.6, 'urlo'),
+  ('leo', "Velocità. Artiglio. E la sua stessa pietra.", 51.0, 'fiato'),
+  ('leo', "Taglio dell'Anomalia!", 55.0, 'urlo'),
+  ('sys', "Livello dieci raggiunto. Nuova funzione sbloccata: Analisi delle abilità.", 58.8, 'sys'),
+  ('leo', "Posso vedere dentro i frammenti... e cambiarli.", 64.4, ''),
+  ('aria', "Quello è il simbolo del tuo potere.", 68.4, ''),
+  ('kael', "Leo... finalmente.", 73.2, 'kael'),
+  ('leo', "Chi sei?", 76.0, ''),
+  ('kael', "Questa volta non permetteremo al Sistema di cancellarti.", 77.4, 'kael'),
+  ('sys', "Nuova missione disponibile. Obiettivo: ricordare chi sei.", 82.4, 'sys'),
+ ]),
+}
